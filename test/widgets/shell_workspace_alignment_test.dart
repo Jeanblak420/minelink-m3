@@ -22,6 +22,8 @@
 // centred `Stack`). Neither was the cause; both are covered here because any of
 // the three reintroduces the same symptom on its own.
 import 'package:flutter/material.dart';
+
+import 'package:flutter_application_1/core/design/components/ml_build_credit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/design/shell/ml_app_shell.dart';
@@ -201,8 +203,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       final ground = tester.getSize(find.byKey(key)).height;
-      // 1200 window − 72 app bar.
-      expect(ground, closeTo(1200 - 72, 2),
+      // 1200 window − 72 app bar − the build-credit footer (2026-12-14), which
+      // is the last thing in the workspace and sits flush with its bottom.
+      final footer = tester.getRect(find.byType(MlShellFooter));
+      expect(footer.bottom, closeTo(1200, 1),
+          reason: 'the credit footer must sit at the foot of the workspace');
+      expect(tester.getRect(find.byKey(key)).bottom, closeTo(footer.top, 1),
+          reason: 'the page must run down to the footer, leaving no gap');
+      expect(ground, closeTo(1200 - 72 - footer.height, 2),
           reason: 'the page paints its own ground for only '
               '${ground.toStringAsFixed(0)}px of a '
               '${(1200 - 72).toStringAsFixed(0)}px workspace, so the shell '

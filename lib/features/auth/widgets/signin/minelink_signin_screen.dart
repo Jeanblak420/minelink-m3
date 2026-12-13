@@ -20,6 +20,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 
+import 'package:flutter_application_1/core/design/components/ml_build_credit.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/legal/legal_documents.dart';
 
@@ -469,6 +470,12 @@ class _MineLinkSignInScreenState extends State<MineLinkSignInScreen> {
                   ),
                   const SizedBox(height: 18),
                   _legal(context),
+                  const SizedBox(height: 14),
+                  const MlBuildCredit(
+                    fontSize: 11,
+                    textColor: MlAuth.inkXlo,
+                    nameColor: MlAuth.inkHi,
+                  ),
                 ],
               ),
             ),

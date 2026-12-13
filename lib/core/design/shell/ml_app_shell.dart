@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:flutter_application_1/core/design/components/ml_build_credit.dart';
 import 'package:flutter_application_1/core/design/nav/ml_nav_node.dart';
 import 'package:flutter_application_1/core/design/shell/ml_nav_rail.dart';
 import 'package:flutter_application_1/core/design/shell/ml_window_class.dart';
@@ -925,7 +926,8 @@ class _WorkspaceState extends State<_Workspace>
     // asserting, and so a page TALLER than the viewport still scrolls.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final canvas = _paintedCanvas(context);
+        final canvas =
+            _paintedCanvas(context, bounded: constraints.hasBoundedHeight);
         if (!constraints.hasBoundedHeight) return canvas;
         return ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
@@ -935,7 +937,7 @@ class _WorkspaceState extends State<_Workspace>
     );
   }
 
-  Widget _paintedCanvas(BuildContext context) {
+  Widget _paintedCanvas(BuildContext context, {required bool bounded}) {
     final content = widget.constrain
         // `Align(topCenter)`, not `Center`. The centring wanted here is
         // HORIZONTAL — cap the content at a readable measure and put it in the
@@ -965,13 +967,33 @@ class _WorkspaceState extends State<_Workspace>
       // mounts two subtrees at once and the routed widget.child underneath carries
       // go_router's shell-navigator GlobalKey, so a cross-fade put the same
       // global key in the tree twice on every navigation.
-      child: FadeTransition(
-        opacity: CurvedAnimation(
-          parent: _fade,
-          curve: MlMotion.curveOf(context, MlMotion.decelerate),
-        ),
-        child: content,
+      //
+      // The build credit (Jean, 2026-12-14) is the last thing INSIDE the
+      // painted canvas, under the routed page: outside the page so no screen
+      // can scroll it away or forget it, and inside the canvas so the strip
+      // is not a flat band of canvasBase under the texture.
+      child: Column(
+        mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _flexIf(
+            bounded,
+            FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _fade,
+                curve: MlMotion.curveOf(context, MlMotion.decelerate),
+              ),
+              child: content,
+            ),
+          ),
+          const MlShellFooter(),
+        ],
       ),
     );
   }
+
+  /// Under a bounded height the page takes all the room the footer leaves;
+  /// unbounded (a workspace nested in a scrollable), it keeps its own height.
+  static Widget _flexIf(bool bounded, Widget child) =>
+      bounded ? Expanded(child: child) : child;
 }
