@@ -42,6 +42,8 @@ import 'package:flutter_application_1/features/portal/screens/stockpile_audit_sc
 import 'package:flutter_application_1/features/portal/screens/tons_out_detail_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_drivers_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_request_tracking_screen.dart';
+import 'package:flutter_application_1/features/portal/screens/transporter_reconciliations_screen.dart';
+import 'package:flutter_application_1/core/design/components/ml_section_title.dart';
 import 'package:flutter_application_1/features/portal/screens/fuel_costs_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/compliance_screen.dart';
 
@@ -394,6 +396,21 @@ void main() {
     final lines = painted(tester);
     expect(lines.where((l) => l.contains('admin review')), isEmpty,
         reason: 'a transporter is told about "your requests" in review');
+  });
+
+  // Transporter review #20 (2026-08-23): "Reconciliation batches" was a bare
+  // titleMedium w800 SANS `Text` — the buyer's identical band is an
+  // `MlSectionTitle` with an icon and a count.
+  testWidgets('reconciliation batches is a section title, like the buyer',
+      (tester) async {
+    await pump(tester, const TransporterReconciliationsScreen(), height: 2600);
+    expect(
+      find.ancestor(
+        of: find.text('Reconciliation batches'),
+        matching: find.byType(MlSectionTitle),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',

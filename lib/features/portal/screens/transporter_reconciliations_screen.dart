@@ -59,15 +59,14 @@ class TransporterReconciliationsScreen extends ConsumerWidget {
             // Transporters are non-initiators — view-only per §4 (the server
             // also rejects their save_recon_upload).
             ReconUploadsPanel(companyId: companyId, canEdit: false),
-            const SizedBox(height: 20),
-            Text(
+            const SizedBox(height: 24),
+            // The buyer's band, word for word (transporter review #20): this
+            // was a bare titleMedium w800 sans `Text`.
+            MlSectionTitle(
               'Reconciliation batches',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              icon: Icons.balance_outlined,
+              meta: mlCount(snap.reconciliations.length, 'batch', 'batches'),
             ),
-            const SizedBox(height: 12),
             if (snap.reconciliations.isEmpty)
               MlCard(
                 child: MlEmptyState(

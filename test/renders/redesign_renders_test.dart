@@ -1710,6 +1710,48 @@ void main() {
       );
     });
 
+    // The whole page, down to the batches band: the light desktop picture
+    // stops above it, so "Reconciliation batches" had never been photographed
+    // (transporter review #20 and its missing-renders list, 2026-12-14).
+    testWidgets('transporter reconciliations — desktop dark, whole page', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterReconciliationsScreen(),
+          title: 'Fixture Haulage',
+          subtitle: 'Reconciliations',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/reconciliations',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 2050),
+        'screen-transporter-reconciliations-desktop-dark',
+      );
+    });
+
+    // The whole page, down to the batches band: the light desktop picture
+    // stops above it, so "Reconciliation batches" had never been photographed
+    // (transporter review #20 and its missing-renders list, 2026-12-14).
+    testWidgets('transporter reconciliations — phone dark, whole page', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterReconciliationsScreen(),
+          title: 'Fixture Haulage',
+          subtitle: 'Reconciliations',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/reconciliations',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 6650),
+        'screen-transporter-reconciliations-phone-dark',
+      );
+    });
+
     testWidgets('buyer reconciliations — phone dark', (tester) async {
       await shoot(
         tester,
