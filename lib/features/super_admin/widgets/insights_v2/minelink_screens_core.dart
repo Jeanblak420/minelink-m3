@@ -235,11 +235,15 @@ class MlTransporter {
 
 @immutable
 class MlDonutSegment {
-  const MlDonutSegment(this.label, this.value, this.color);
+  const MlDonutSegment(this.label, this.value, this.color, {this.valueLabel});
 
   final String label;
   final double value;
   final Color color;
+
+  /// What the donut's legend prints for [value] — e.g. `"120.5 t"`. Null
+  /// prints the bare number.
+  final String? valueLabel;
 }
 
 @immutable

@@ -488,6 +488,7 @@ class _TransporterPortalDashboardScreenState
                 MlTone.warn.colors(brightness).fg),
           ],
           trackColor: s.surfaceSunken,
+          legend: true,
           centre: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

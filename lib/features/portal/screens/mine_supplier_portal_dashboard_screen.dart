@@ -489,14 +489,17 @@ class _MineSupplierPortalDashboardScreenState
       body = Center(
         child: MlDonut(
           segments: [
-            MlDonutSegment('Filled', filled, MlTone.done.colors(brightness).fg),
+            MlDonutSegment('Filled', filled, MlTone.done.colors(brightness).fg,
+                valueLabel: '${_tons(filled)} t'),
             MlDonutSegment(
               'Remaining',
               (capacity - filled).clamp(0, capacity).toDouble(),
               MlTone.neutral.colors(brightness).fg.withValues(alpha: 0.35),
+              valueLabel: '${_tons((capacity - filled).clamp(0, capacity))} t',
             ),
           ],
           trackColor: s.surfaceSunken,
+          legend: true,
           centre: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

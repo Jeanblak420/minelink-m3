@@ -833,6 +833,7 @@ class MlDonut extends StatelessWidget {
     this.size = 160,
     this.thickness = 18,
     this.centre,
+    this.legend = false,
   });
 
   final List<MlDonutSegment> segments;
@@ -841,8 +842,20 @@ class MlDonut extends StatelessWidget {
   final double thickness;
   final Widget? centre;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Names every segment beside the ring — a colour dot, the label and its
+  /// value — as the reference does (docs/design-reference.md, "Donut").
+  /// Without it a multi-hue ring says nothing about which colour is which;
+  /// that was the portal dashboards until 2026-12-14 (transporter review #3).
+  ///
+  /// Beside the ring when there is room, under it when there is not. Under a
+  /// bounded height the ring is the part that gives way (scaled down), never
+  /// the legend: the legend is what makes the ring readable.
+  final bool legend;
+
+  static const double _legendMinWidth = 140;
+  static const double _gap = 24;
+
+  Widget _ring() {
     return SizedBox(
       width: size,
       height: size,
@@ -856,6 +869,100 @@ class MlDonut extends StatelessWidget {
           if (centre != null) centre!,
         ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!legend) return _ring();
+    return LayoutBuilder(
+      builder: (context, c) {
+        final list = _DonutLegend(segments: segments);
+        if (c.maxWidth >= size + _gap + _legendMinWidth) {
+          // The ring keeps its full size — the branch is only taken when it
+          // and a usable legend both fit — and the legend takes what is left,
+          // capped so a wide card does not push the values far from their
+          // names. Scaling the ring here instead shrank it to ~95px on a phone
+          // and made its centre figure unreadable (measured 2026-12-14).
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              FittedBox(fit: BoxFit.scaleDown, child: _ring()),
+              const SizedBox(width: _gap),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: list,
+                ),
+              ),
+            ],
+          );
+        }
+        if (!c.hasBoundedHeight) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [_ring(), const SizedBox(height: 16), list],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(
+              child: FittedBox(fit: BoxFit.scaleDown, child: _ring()),
+            ),
+            const SizedBox(height: 12),
+            list,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DonutLegend extends StatelessWidget {
+  const _DonutLegend({required this.segments});
+
+  final List<MlDonutSegment> segments;
+
+  static String _value(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = MlSemantic.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < segments.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: segments[i].color,
+                  borderRadius: MlShape.radiusExtraSmall,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  segments[i].label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.mlText.bodySmall.copyWith(color: s.textBody),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                segments[i].valueLabel ?? _value(segments[i].value),
+                style: context.mlText.code(color: s.textStrong, size: 12),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
