@@ -1,0 +1,28 @@
+# MineLink web app — served at minelink.org/app/
+#
+# The app uses Flutter's HASH url strategy (minelink.org/app/#/portal/...),
+# so every route is in the fragment and the server only ever sees /app/.
+# No rewrite rules are needed, and the site's own clean-URL rules in
+# ../.htaccess leave this real directory alone (its rule 1).
+
+Options -Indexes
+DirectoryIndex index.html
+
+# The entry files keep the same names across releases (main.dart.js is not
+# content-hashed), so they must be revalidated on every load. Without this a
+# browser can keep running last week's app against today's database.
+<IfModule mod_headers.c>
+  <FilesMatch "(^index\.html$|^flutter_bootstrap\.js$|^flutter\.js$|^main\.dart\.js$|^version\.json$|^manifest\.json$|^flutter_service_worker\.js$|\.json$)">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(ttf|otf|woff2?|wasm|png|webp|jpg|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/javascript .mjs
+</IfModule>
