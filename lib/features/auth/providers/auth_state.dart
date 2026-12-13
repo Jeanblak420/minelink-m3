@@ -373,35 +373,21 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> updatePassword(String resetToken, String newPassword) async {
-    try {
-      state = state.copyWith(isLoading: true, error: null);
-      await _authService.updatePassword(resetToken, newPassword);
-      state = state.copyWith(isLoading: false);
-    } catch (e) {
-      String errorMessage;
-      if (e.toString().contains('Exception:')) {
-        errorMessage = e.toString().split('Exception:').last.trim();
-        if (errorMessage.isEmpty ||
-            errorMessage.contains('An unexpected error occurred')) {
-          errorMessage =
-              'An error occurred while updating your password. Please try again or request a new password reset link.';
-        }
-      } else if (e.toString().contains('Invalid JWT')) {
-        errorMessage =
-            'Your password reset link has expired. Please request a new password reset link.';
-      } else if (e.toString().contains('Invalid user')) {
-        errorMessage =
-            'Invalid user. Please request a new password reset link.';
-      } else {
-        errorMessage =
-            'An error occurred while updating your password. Please try again or request a new password reset link.';
-      }
+  /// See [AuthService.verifyPasswordRecovery]. The reset screen shows its own
+  /// error text, so nothing is written to [state] here.
+  Future<void> verifyPasswordRecovery({
+    String? tokenHash,
+    String? email,
+    String? code,
+  }) => _authService.verifyPasswordRecovery(
+    tokenHash: tokenHash,
+    email: email,
+    code: code,
+  );
 
-      state = state.copyWith(isLoading: false, error: errorMessage);
-      rethrow;
-    }
-  }
+  /// See [AuthService.setNewPassword].
+  Future<void> setNewPassword(String newPassword) =>
+      _authService.setNewPassword(newPassword);
 
   void setError(String errorMessage) {
     state = state.copyWith(error: errorMessage, isLoading: false);

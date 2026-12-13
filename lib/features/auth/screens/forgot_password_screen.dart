@@ -155,7 +155,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'We\'ve sent password reset instructions to your email address. Click the link in the email to set a new password.',
+          'We\'ve sent an email with a reset link and an 8-digit code. Open the link, or enter the code here.',
           textAlign: TextAlign.center,
           style: context.mlText.bodyLarge.copyWith(color: semantic.textBody),
         ),
@@ -167,9 +167,19 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 24),
         MlButton.primary(
-          label: 'Back to sign in',
+          label: 'Enter the code',
           expand: true,
+          onPressed: () => AppRouter.router.go(
+            Uri(
+              path: '/reset-password',
+              queryParameters: {'email': _emailController.text.trim()},
+            ).toString(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
           onPressed: () => AppRouter.router.go('/login'),
+          child: const Text('Back to sign in'),
         ),
       ],
     );

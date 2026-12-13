@@ -468,9 +468,26 @@ class MockAuthStateNotifier extends _i1.Mock implements _i2.AuthStateNotifier {
           as _i4.Future<void>);
 
   @override
-  _i4.Future<void> updatePassword(String? resetToken, String? newPassword) =>
+  _i4.Future<void> verifyPasswordRecovery({
+    String? tokenHash,
+    String? email,
+    String? code,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#updatePassword, [resetToken, newPassword]),
+            Invocation.method(#verifyPasswordRecovery, [], {
+              #tokenHash: tokenHash,
+              #email: email,
+              #code: code,
+            }),
+            returnValue: _i4.Future<void>.value(),
+            returnValueForMissingStub: _i4.Future<void>.value(),
+          )
+          as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> setNewPassword(String? newPassword) =>
+      (super.noSuchMethod(
+            Invocation.method(#setNewPassword, [newPassword]),
             returnValue: _i4.Future<void>.value(),
             returnValueForMissingStub: _i4.Future<void>.value(),
           )

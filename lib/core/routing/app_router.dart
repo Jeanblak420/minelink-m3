@@ -718,19 +718,14 @@ class AppRouter {
       GoRoute(
         path: '/reset-password',
         builder: (context, state) {
-          final token = state.uri.queryParameters['token'];
-          final code = state.uri.queryParameters['code'];
-          final resetToken = token ?? code;
-
-          if (resetToken == null || resetToken.isEmpty) {
-            _logger.w(
-              'No reset token found in URL. Query parameters: ${state.uri.queryParameters}',
-            );
-            return const ForgotPasswordScreen();
-          }
-
-          _logger.i('Reset token found: $resetToken');
-          return ResetPasswordScreen(resetToken: resetToken);
+          // `token_hash` comes from the link in the recovery email; `email`
+          // from "Check your email" → "Enter the code instead". With neither,
+          // the code form still works — it just starts with an empty address.
+          final q = state.uri.queryParameters;
+          return ResetPasswordScreen(
+            tokenHash: q['token_hash'],
+            email: q['email'],
+          );
         },
       ),
       GoRoute(

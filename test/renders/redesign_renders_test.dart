@@ -881,7 +881,7 @@ void main() {
     testWidgets('reset password — phone dark', (tester) async {
       await shoot(
         tester,
-        bareAuth(const ResetPasswordScreen(resetToken: 'FIXTURE-token')),
+        bareAuth(const ResetPasswordScreen(tokenHash: 'FIXTURE-token')),
         const Size(412, 915),
         'screen-reset-password-phone-dark',
       );
@@ -890,7 +890,7 @@ void main() {
     testWidgets('reset password — desktop dark', (tester) async {
       await shoot(
         tester,
-        bareAuth(const ResetPasswordScreen(resetToken: 'FIXTURE-token')),
+        bareAuth(const ResetPasswordScreen(tokenHash: 'FIXTURE-token')),
         const Size(1440, 900),
         'screen-reset-password-desktop-dark',
       );

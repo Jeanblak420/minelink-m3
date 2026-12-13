@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/features/auth/providers/auth_state.dart';
@@ -8,10 +11,27 @@ import 'package:flutter_application_1/core/routing/app_router.dart';
 import 'package:flutter_application_1/core/utils/logger.dart';
 import 'package:flutter_application_1/core/design/components/ml_components.dart';
 
+/// Sets a new password after a recovery email.
+///
+/// Two ways in, because the email carries both (recovery template, 2026-12-14):
+///
+/// * **the link** — `#/reset-password?token_hash=…`, which passes [tokenHash].
+///   Only the new password is asked for.
+/// * **the code** — the 8 digits printed in the same email, typed here. This is
+///   the only way in on Android and Windows, where no link can open the app.
+///   [email] pre-fills the address when the user arrives from "Check your
+///   email".
+///
+/// The recovery is verified once and then remembered for this screen: the
+/// token is single-use, so a password the server rejects (too weak, same as
+/// the old one) must be retried without verifying again.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
-  final String resetToken;
+  final String? tokenHash;
+  final String? email;
 
-  const ResetPasswordScreen({super.key, required this.resetToken});
+  const ResetPasswordScreen({super.key, this.tokenHash, this.email});
+
+  bool get usesLink => tokenHash != null && tokenHash!.isNotEmpty;
 
   @override
   ConsumerState<ResetPasswordScreen> createState() =>
@@ -19,27 +39,26 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  static const _expiredMessage =
+      'This reset link or code is invalid or has expired. Please request a new one.';
+
   final _logger = LoggerFactory.getLogger('ResetPasswordScreen');
   final _formKey = GlobalKey<FormState>();
+  late final _emailController = TextEditingController(text: widget.email);
+  final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
+  bool _verified = false;
   String? _errorMessage;
   bool _resetSuccess = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
   @override
-  void initState() {
-    super.initState();
-    // Log the reset token for debugging
-    _logger.d(
-      'ResetPasswordScreen initialized with token: ${widget.resetToken}',
-    );
-  }
-
-  @override
   void dispose() {
+    _emailController.dispose();
+    _codeController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -53,57 +72,41 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _errorMessage = null;
     });
 
+    final auth = ref.read(authStateProvider.notifier);
     try {
-      _logger.d('Submitting password reset with token: ${widget.resetToken}');
-
-      // Check if the token is valid
-      if (widget.resetToken.isEmpty) {
-        throw Exception(
-          'Invalid reset token. Please request a new password reset link.',
+      if (!_verified) {
+        await auth.verifyPasswordRecovery(
+          tokenHash: widget.tokenHash,
+          email: _emailController.text,
+          code: _codeController.text,
         );
+        _verified = true;
       }
-
-      await ref
-          .read(authStateProvider.notifier)
-          .updatePassword(widget.resetToken, _passwordController.text);
-
+      await auth.setNewPassword(_passwordController.text);
       _logger.i('Password reset successful');
-      if (mounted) {
-        setState(() {
-          _resetSuccess = true;
-        });
-      }
+      if (mounted) setState(() => _resetSuccess = true);
     } catch (e) {
-      _logger.e('Error resetting password', e);
-
-      // Format the error message for better user experience
-      String errorMessage;
-      if (e.toString().contains('Exception:')) {
-        // Extract the message after "Exception:"
-        errorMessage = e.toString().split('Exception:').last.trim();
-      } else if (e.toString().contains('Invalid or expired')) {
-        errorMessage =
-            'Your password reset link has expired. Please request a new one.';
-      } else if (e.toString().contains('Invalid token')) {
-        errorMessage =
-            'Invalid reset link. Please request a new password reset link.';
-      } else {
-        errorMessage =
-            'An error occurred while resetting your password. Please try again or request a new reset link.';
-      }
-
-      if (mounted) {
-        setState(() {
-          _errorMessage = errorMessage;
-        });
-      }
+      _logger.w('Password reset failed: ${e.runtimeType}');
+      if (mounted) setState(() => _errorMessage = _messageFor(e));
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// A fixed sentence for every failure — never the server's own text.
+  String _messageFor(Object e) {
+    if (e is TimeoutException) {
+      return 'MineLink took too long to answer. Check your connection and try again.';
+    }
+    if (!_verified) return _expiredMessage;
+    final raw = e.toString().toLowerCase();
+    if (raw.contains('different from the old')) {
+      return 'Your new password must be different from your old one.';
+    }
+    if (raw.contains('weak') || raw.contains('at least')) {
+      return 'That password is too weak. Please choose a stronger one.';
+    }
+    return 'Your password could not be changed. Please try again.';
   }
 
   @override
@@ -111,8 +114,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AuthShell(
       title: _resetSuccess ? 'Password updated' : 'Create a new password',
       subtitle: _resetSuccess
-          ? 'Your password has been reset. You can sign in again now.'
-          : 'Choose a strong password for your account.',
+          ? 'Your password has been changed and you are signed in.'
+          : widget.usesLink
+          ? 'Choose a strong password for your account.'
+          : 'Enter the 8-digit code from the email we sent you, then choose a new password.',
       showBackButton: true,
       onBack: () => AppRouter.router.go('/login'),
       child: _resetSuccess ? _buildSuccessMessage() : _buildForm(),
@@ -120,26 +125,61 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   }
 
   Widget _buildForm() {
+    final showExpiredAction = _errorMessage == _expiredMessage;
     return Form(
       key: _formKey,
       child: AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (!widget.usesLink) ...[
+              TextFormField(
+                controller: _emailController,
+                enabled: !_verified,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                enableSuggestions: false,
+                validator: Validators.validateEmail,
+                autofillHints: const [AutofillHints.email],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _codeController,
+                enabled: !_verified,
+                decoration: const InputDecoration(
+                  labelText: 'Code from the email',
+                  prefixIcon: Icon(Icons.pin_outlined),
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                validator: (value) {
+                  final v = value?.trim() ?? '';
+                  if (v.length < 6) return 'Enter the code from the email';
+                  return null;
+                },
+                autofillHints: const [AutofillHints.oneTimeCode],
+              ),
+              const SizedBox(height: 16),
+            ],
             TextFormField(
               controller: _passwordController,
               decoration: InputDecoration(
                 labelText: 'New password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
+                  tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                   icon: Icon(
                     _obscurePassword ? Icons.visibility_off : Icons.visibility,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                 ),
               ),
               obscureText: _obscurePassword,
@@ -153,19 +193,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 labelText: 'Confirm new password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
+                  tooltip: _obscureConfirmPassword
+                      ? 'Show password'
+                      : 'Hide password',
                   icon: Icon(
                     _obscureConfirmPassword
                         ? Icons.visibility_off
                         : Icons.visibility,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _obscureConfirmPassword = !_obscureConfirmPassword;
-                    });
-                  },
+                  onPressed: () => setState(
+                    () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                  ),
                 ),
               ),
               obscureText: _obscureConfirmPassword,
+              onFieldSubmitted: (_) => _isLoading ? null : _submit(),
               validator: (value) {
                 if (value != _passwordController.text) {
                   return 'Passwords do not match';
@@ -187,23 +229,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    // If the error is about an invalid or expired token, show a button to request a new one
-                    if (_errorMessage!.contains('expired') ||
-                        _errorMessage!.contains('invalid') ||
-                        _errorMessage!.contains('Invalid'))
+                    if (showExpiredAction)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: TextButton(
                           onPressed: () =>
                               AppRouter.router.go('/forgot-password'),
-                          child: const Text('Request New Reset Link'),
+                          child: const Text('Request a new email'),
                         ),
                       ),
                   ],
                 ),
               ),
             MlButton.primary(
-              label: _isLoading ? 'Resetting…' : 'Reset password',
+              label: _isLoading ? 'Saving…' : 'Set new password',
               expand: true,
               onPressed: _isLoading ? null : _submit,
             ),
@@ -225,13 +264,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Your password has been reset successfully. You can now log in with your new password.',
+          'Use your new password the next time you sign in.',
           textAlign: TextAlign.center,
           style: context.mlText.bodyLarge.copyWith(color: semantic.textBody),
         ),
         const SizedBox(height: 24),
+        // `/login` with a session is the router's "where does this user
+        // belong" address: it applies every gate and lands on their dashboard.
         MlButton.primary(
-          label: 'Back to sign in',
+          label: 'Continue to MineLink',
           expand: true,
           onPressed: () => AppRouter.router.go('/login'),
         ),

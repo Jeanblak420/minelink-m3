@@ -254,27 +254,20 @@ class AuthService {
     }
   }
 
+  /// Sends the recovery email.
+  ///
+  /// No `redirectTo`: the recovery template (Supabase Auth config, set
+  /// 2026-12-14) builds its own link from the Site URL and `{{ .TokenHash }}`
+  /// — `https://minelink.org/app/#/reset-password?token_hash=…&type=recovery`
+  /// — and prints the 8-digit `{{ .Token }}` beside it. A token hash is
+  /// verified by [verifyPasswordRecovery] in whatever browser opens it, so the
+  /// link works on a different device from the one that asked for it, which
+  /// the old PKCE `?code=` redirect could never do. The code is what the
+  /// Android and Windows apps use: they have no address a link could open.
   Future<void> resetPassword(String email) async {
     try {
-      final baseUrl = Uri.base.toString();
-
-      String resetUrl;
-      if (baseUrl.contains('?')) {
-        resetUrl = baseUrl.split('?')[0];
-      } else if (baseUrl.contains('#')) {
-        resetUrl = baseUrl.split('#')[0];
-      } else {
-        resetUrl = baseUrl;
-      }
-
-      if (!resetUrl.endsWith('/')) {
-        resetUrl += '/';
-      }
-
-      resetUrl += '#/reset-password';
-
       await _supabase.auth
-          .resetPasswordForEmail(email, redirectTo: resetUrl)
+          .resetPasswordForEmail(email.trim())
           .timeout(authTimeout);
     } on TimeoutException {
       rethrow;
@@ -283,26 +276,55 @@ class AuthService {
     }
   }
 
-  Future<void> updatePassword(String resetToken, String newPassword) async {
+  /// Proves the recovery, from the emailed link ([tokenHash]) or from the
+  /// emailed code ([email] + [code]). On success the user is signed in, which
+  /// is what lets [setNewPassword] run.
+  ///
+  /// Deliberately separate from [setNewPassword]: the token is single-use, so
+  /// verifying again after a rejected password would fail with "expired" and
+  /// send the user back for a new email for no reason.
+  Future<void> verifyPasswordRecovery({
+    String? tokenHash,
+    String? email,
+    String? code,
+  }) async {
+    final AuthResponse response;
     try {
-      try {
-        final response = await _supabase.auth.verifyOTP(
-          type: OtpType.recovery,
-          token: resetToken,
-        );
-
-        if (response.session == null) {
-          throw Exception(
-            'Failed to verify reset token. Please request a new password reset link.',
-          );
-        }
-      } catch (_) {
-        throw Exception(
-          'Invalid or expired reset token. Please request a new password reset link.',
-        );
+      if (tokenHash != null && tokenHash.isNotEmpty) {
+        response = await _supabase.auth
+            .verifyOTP(type: OtpType.recovery, tokenHash: tokenHash)
+            .timeout(authTimeout);
+      } else {
+        response = await _supabase.auth
+            .verifyOTP(
+              type: OtpType.recovery,
+              email: (email ?? '').trim(),
+              token: (code ?? '').replaceAll(RegExp(r'\s'), ''),
+            )
+            .timeout(authTimeout);
       }
+    } on TimeoutException {
+      rethrow;
+    } catch (_) {
+      throw Exception(
+        'This reset link or code is invalid or has expired. Please request a new one.',
+      );
+    }
+    if (response.session == null) {
+      throw Exception(
+        'This reset link or code is invalid or has expired. Please request a new one.',
+      );
+    }
+  }
 
-      await _supabase.auth.updateUser(UserAttributes(password: newPassword));
+  /// Sets the signed-in user's password. Call after [verifyPasswordRecovery].
+  Future<void> setNewPassword(String newPassword) async {
+    try {
+      await _supabase.auth
+          .updateUser(UserAttributes(password: newPassword))
+          .timeout(authTimeout);
+    } on TimeoutException {
+      rethrow;
     } catch (e) {
       throw _handleError(e);
     }
