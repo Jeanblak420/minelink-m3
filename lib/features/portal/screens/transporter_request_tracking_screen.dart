@@ -31,11 +31,21 @@ class TransporterRequestTrackingScreen extends ConsumerWidget {
             meta: tracked.valueOrNull == null
                 ? null
                 : mlCount(tracked.value!.length, 'request'),
-            description:
-                'Where each of your requests sits in the admin review — '
-                'submitted, sent back for revision, approved or linked.',
+            // What a TRANSPORTER sees here: the requests it was dispatched
+            // on. The old line — "where each of your requests sits in the
+            // admin review" — described a requester's screen; a transporter
+            // submits no requests (transporter review #18).
+            description: RequestTrackingView.explanation,
+            actions: [
+              IconButton(
+                tooltip: 'Refresh',
+                onPressed: () =>
+                    ref.invalidate(requestTrackingProvider(companyId)),
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ],
           ),
-          RequestTrackingView(companyId: companyId),
+          RequestTrackingView(companyId: companyId, showHeading: false),
           const SizedBox(height: 60),
         ],
       ),

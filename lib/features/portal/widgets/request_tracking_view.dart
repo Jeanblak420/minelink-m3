@@ -14,10 +14,25 @@ import 'package:flutter_application_1/core/time/ml_time.dart';
 /// through to completion (all trips completed). [companyId] null = the
 /// super-admin's platform-wide view.
 class RequestTrackingView extends ConsumerWidget {
-  const RequestTrackingView({super.key, required this.companyId});
+  const RequestTrackingView({
+    super.key,
+    required this.companyId,
+    this.showHeading = true,
+  });
 
   final String? companyId;
 
+  /// False when the page's own header already names this table — the
+  /// transporter's Tracking screen is nothing BUT this view, and showed
+  /// "Request tracking · N requests" twice, one above the other (transporter
+  /// review #18). That page then owns the refresh action and the explanation.
+  final bool showHeading;
+
+  /// The one sentence that says what this table holds. The page that hides
+  /// [showHeading] uses it as its own description, so it is said once.
+  static const String explanation =
+      'Every request you are part of, followed to completion — a '
+      'request completes when all of its trips are completed.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,29 +49,30 @@ class RequestTrackingView extends ConsumerWidget {
           // (CLAUDE.md 10.4) and squeezes the Expanded title to whatever is
           // left, which on a phone is less than the title needs. The slot
           // drops the action under the title instead.
-          MlSectionTitle(
-            'Request tracking',
-            meta: async.valueOrNull == null
-                ? null
-                : mlCount(async.value!.length, 'request'),
-            icon: Icons.track_changes_outlined,
-            margin: EdgeInsets.zero,
-            action: IconButton(
-              tooltip: 'Refresh',
-              onPressed: () =>
-                  ref.invalidate(requestTrackingProvider(companyId)),
-              icon: const Icon(Icons.refresh_rounded, size: 20),
+          if (showHeading) ...[
+            MlSectionTitle(
+              'Request tracking',
+              meta: async.valueOrNull == null
+                  ? null
+                  : mlCount(async.value!.length, 'request'),
+              icon: Icons.track_changes_outlined,
+              margin: EdgeInsets.zero,
+              action: IconButton(
+                tooltip: 'Refresh',
+                onPressed: () =>
+                    ref.invalidate(requestTrackingProvider(companyId)),
+                icon: const Icon(Icons.refresh_rounded, size: 20),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Every request you are part of, followed to completion — a '
-            'request completes when all of its trips are completed.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: semantic.textMuted),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 4),
+            Text(
+              explanation,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: semantic.textMuted),
+            ),
+            const SizedBox(height: 14),
+          ],
           async.when(
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -117,10 +133,7 @@ class RequestTrackingView extends ConsumerWidget {
                               : r.tonsDelivered.toStringAsFixed(2),
                         ),
                         _statusChip(context, r),
-                        _text(
-                          context,
-                          MlTime.day(r.updatedAt),
-                        ),
+                        _text(context, MlTime.day(r.updatedAt)),
                       ],
                   ],
                 ),
@@ -134,11 +147,8 @@ class RequestTrackingView extends ConsumerWidget {
 
   Widget _wideUnlessPhone(BuildContext context, Widget table) =>
       MlWindowClass.of(context).usesBottomNav
-          ? table
-          : MlWideTable(
-              minWidth: 1200,
-              child: SizedBox(width: 1200, child: table),
-            );
+      ? table
+      : MlWideTable(minWidth: 1200, child: SizedBox(width: 1200, child: table));
 
   Widget _statusChip(BuildContext context, RequestTrackingRow r) {
     final tone = r.isCompleted
@@ -166,17 +176,22 @@ class RequestTrackingView extends ConsumerWidget {
   /// them is not available: this table already pins itself to 1200px and
   /// scrolls, and the columns it would take the width from are the trip counts
   /// and the tonnage.
-  Widget _text(BuildContext context, String text,
-          {bool strong = false, int lines = 1}) =>
-      Text(
-        text,
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
-        style: context.mlText.titleSmall.copyWith(
-          color: strong ? MlSemantic.of(context).textStrong : MlSemantic.of(context).textBody,
-          fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
-        ),
-      );
+  Widget _text(
+    BuildContext context,
+    String text, {
+    bool strong = false,
+    int lines = 1,
+  }) => Text(
+    text,
+    maxLines: lines,
+    overflow: TextOverflow.ellipsis,
+    style: context.mlText.titleSmall.copyWith(
+      color: strong
+          ? MlSemantic.of(context).textStrong
+          : MlSemantic.of(context).textBody,
+      fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+    ),
+  );
 
   Widget _mono(BuildContext context, String text) => Text(
     text,

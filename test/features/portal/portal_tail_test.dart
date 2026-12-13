@@ -41,6 +41,7 @@ import 'package:flutter_application_1/features/portal/screens/portal_trip_detail
 import 'package:flutter_application_1/features/portal/screens/stockpile_audit_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/tons_out_detail_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_drivers_screen.dart';
+import 'package:flutter_application_1/features/portal/screens/transporter_request_tracking_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/fuel_costs_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/compliance_screen.dart';
 
@@ -379,6 +380,20 @@ void main() {
         reason: '"$label" is not inside an MlStatCard',
       );
     }
+  });
+
+  // Transporter review #18 (2026-08-23): the page header said "Request
+  // tracking · N requests" and the card under it said it again, same title,
+  // same meta. The page's description also told a TRANSPORTER where "your
+  // requests" sit "in the admin review" — a transporter submits none; it is
+  // dispatched on them.
+  testWidgets('request tracking names itself once, and truthfully',
+      (tester) async {
+    await pump(tester, const TransporterRequestTrackingScreen(), height: 1700);
+    expect(find.text('Request tracking'), findsOneWidget);
+    final lines = painted(tester);
+    expect(lines.where((l) => l.contains('admin review')), isEmpty,
+        reason: 'a transporter is told about "your requests" in review');
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',
