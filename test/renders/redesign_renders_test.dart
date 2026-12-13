@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // wants the design system's.
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
+import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 import 'package:flutter_application_1/core/design/shell/ml_app_shell.dart';
 import 'package:flutter_application_1/core/design/shell/ml_rail_blocks.dart';
 import 'package:flutter_application_1/core/routing/ml_route_title.dart';
@@ -5122,6 +5123,70 @@ void main() {
                   'so this render would photograph the screen behind it');
           await tester.tap(f.first, warnIfMissed: false);
           await tester.pumpAndSettle();
+        },
+      );
+    });
+
+    // The transporter's route sheet — what they read before accepting a
+    // dispatch and, once accepted, the route's metrics and trips. It had never
+    // been photographed (transporter review #27 + its missing-renders list).
+    // Asserts like the add-vehicle guard above: a missing card must fail, not
+    // quietly photograph the routes screen under a sheet's name.
+    testWidgets('transporter route sheet — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Fixture Haulage',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 915),
+        'sheet-transporter-route-phone-dark',
+        act: (tester) async {
+          final f = find.byType(DispatchRouteCard);
+          expect(f, findsWidgets,
+              reason: 'no route card to open the sheet from');
+          await tester.tap(f.first, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byTooltip('Close'), findsWidgets,
+              reason: 'the route sheet did not open');
+        },
+      );
+    });
+
+    // The transporter's route sheet — what they read before accepting a
+    // dispatch and, once accepted, the route's metrics and trips. It had never
+    // been photographed (transporter review #27 + its missing-renders list).
+    // Asserts like the add-vehicle guard above: a missing card must fail, not
+    // quietly photograph the routes screen under a sheet's name.
+    testWidgets('transporter route sheet — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Fixture Haulage',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'sheet-transporter-route-desktop-dark',
+        act: (tester) async {
+          final f = find.byType(DispatchRouteCard);
+          expect(f, findsWidgets,
+              reason: 'no route card to open the sheet from');
+          await tester.tap(f.first, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byTooltip('Close'), findsWidgets,
+              reason: 'the route sheet did not open');
         },
       );
     });

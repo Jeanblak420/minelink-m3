@@ -28,6 +28,9 @@ import 'package:flutter_application_1/core/theme/app_theme.dart';
 import 'package:flutter_application_1/features/portal/models/transportation_request.dart';
 import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 
+import 'package:flutter_application_1/core/design/components/ml_section_title.dart';
+import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
+import 'package:flutter_application_1/features/portal/portal_colors.dart';
 import '../../fixtures/portal_capture_fixtures.dart';
 import '../../test_helpers/real_fonts.dart';
 
@@ -139,7 +142,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('950'), findsNothing);
-      expect(find.text('R 410.00 / ton'), findsOneWidget);
+      expect(find.text('R410.00 / ton'), findsOneWidget);
       // The rest of the card is unchanged.
       expect(find.text('Chrome'), findsOneWidget);
       expect(find.text('620 km'), findsOneWidget);
@@ -173,7 +176,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Your price / ton'), findsOneWidget);
-      expect(find.text('R 410.00'), findsOneWidget);
+      expect(find.text('R410.00'), findsOneWidget);
 
       // The label is gone, and so is the value it used to carry.
       expect(find.text('Rate'), findsNothing);
@@ -184,5 +187,63 @@ void main() {
       expect(find.text('620 km'), findsOneWidget);
       expect(find.text('On transporter'), findsOneWidget);
     });
+  });
+
+  // Transporter review #27 (2026-08-23): the sheet's title was titleLarge
+  // w800 SANS, "Trips" a bare titleMedium Text, and the three route metrics
+  // printed in body type in PortalColors.accent — three accent figures on a
+  // sheet that is not the screen's one accent surface (design-reference §5).
+  testWidgets('the route sheet speaks the product type', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final route = kDispatches.firstWhere((d) => d.isAccepted);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.build(Brightness.dark),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showDispatchedRouteDetailSheet(
+                    context: context,
+                    ref: ref,
+                    route: route,
+                    companyId: 'co-transporter',
+                    trips: kLogistics.trips,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final title = tester.widget<Text>(find.text(route.request.routeLabel));
+    expect(title.style?.fontFamily, MlTokens.fontSerif,
+        reason: 'the sheet title is not the editorial face');
+
+    expect(
+      find.ancestor(of: find.text('Trips'), matching: find.byType(MlSectionTitle)),
+      findsOneWidget,
+    );
+
+    final loads = tester.widget<Text>(find.ancestor(
+      of: find.text('Loads'),
+      matching: find.byType(Column),
+    ).first.evaluate().isEmpty
+        ? find.text('Loads')
+        : find.descendant(
+            of: find.ancestor(of: find.text('Loads'), matching: find.byType(Column)).first,
+            matching: find.byType(Text),
+          ).first);
+    expect(loads.style?.color, isNot(PortalColors.accent),
+        reason: 'a route metric still prints in the accent colour');
+    expect(loads.style?.fontFamily, MlTokens.fontSerif,
+        reason: 'a route metric is not set as a figure');
   });
 }

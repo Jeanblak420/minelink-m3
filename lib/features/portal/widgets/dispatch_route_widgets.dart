@@ -17,7 +17,7 @@ import 'package:flutter_application_1/features/portal/widgets/premium_overview_w
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/utils/friendly_error.dart';
 import 'package:flutter_application_1/core/time/ml_time.dart';
-import 'package:flutter_application_1/core/design/components/ml_meta.dart';
+import 'package:flutter_application_1/core/design/components/ml_section_title.dart';
 
 /// Per-route delivery metrics derived from the trips created off a dispatch.
 class RouteMetrics {
@@ -73,7 +73,7 @@ class DispatchRouteCard extends StatelessWidget {
       if (r.numSlots != null) mlCountText(r.numSlots, 'truck'),
       if (mlDistanceText(r.distance) != null) mlDistanceText(r.distance)!,
       if (route.transporterPricePerTon != null)
-        'R ${route.transporterPricePerTon!.toStringAsFixed(2)} / ton',
+        '${mlRand(route.transporterPricePerTon, decimals: 2)} / ton',
     ];
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -267,11 +267,13 @@ class _RouteDetailSheet extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
+                    // The editorial face, like every page and section title
+                    // (transporter review #27: this was titleLarge w800 sans).
                     child: Text(r.routeLabel,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800)),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.mlText.editorialSmall.copyWith(
+                            color: MlSemantic.of(context).textStrong)),
                   ),
                   _DispatchStatusChip(status: route.status),
                   IconButton(
@@ -289,7 +291,7 @@ class _RouteDetailSheet extends ConsumerWidget {
                 'Tons available': mlTonsText(r.tonsAvailable),
                 'Number of Trucks Required': r.numSlots,
                 'Your price / ton': route.transporterPricePerTon != null
-                    ? 'R ${route.transporterPricePerTon!.toStringAsFixed(2)}'
+                    ? mlRand(route.transporterPricePerTon, decimals: 2)
                     : null,
                 // `'Rate': r.rate` used to sit on this line, four rows below
                 // the price above it. `rate` is the REQUESTER's figure; the
@@ -336,11 +338,12 @@ class _RouteDetailSheet extends ConsumerWidget {
                 const SizedBox(height: 20),
                 _MetricsStrip(metrics: metrics),
                 const SizedBox(height: 16),
-                Text('Trips',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800)),
+                MlSectionTitle(
+                  'Trips',
+                  icon: Icons.route_outlined,
+                  meta: mlCount(trips.length, 'trip'),
+                  margin: EdgeInsets.zero,
+                ),
                 const SizedBox(height: 8),
                 if (trips.isEmpty)
                   Text('No trips on this route yet.',
@@ -509,9 +512,13 @@ class _MetricsStrip extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // A figure, in ink — not body type in the accent colour, which
+            // spent the screen's one accent on three numbers (review #27).
             Text(value,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800, color: PortalColors.accent)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.mlText.figure(
+                    color: MlSemantic.of(context).textStrong, size: 22)),
             const SizedBox(height: 2),
             Text(label,
                 style: Theme.of(context)
