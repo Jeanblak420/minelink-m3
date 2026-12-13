@@ -125,7 +125,15 @@ class ComplianceScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
+                  // The list's own head (transporter review #29: the cards
+                  // followed the summary chips with nothing between them).
+                  // No count: the page header and the Total chip already say
+                  // it, and a third copy is the repetition #18 removed.
+                  const MlSectionTitle(
+                    'Documents',
+                    icon: Icons.description_outlined,
+                  ),
                   if (docs.isEmpty)
                     MlEmptyState(
                       icon: Icons.verified_user_outlined,

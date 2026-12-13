@@ -443,6 +443,16 @@ void main() {
             '${logFuel.right}.');
   });
 
+  // Transporter review #29 (2026-08-23): the document cards followed the
+  // summary chips with no heading and no count of their own.
+  testWidgets('compliance documents sit under a section title', (tester) async {
+    await pump(tester, const ComplianceScreen(), height: 2100);
+    expect(
+      find.ancestor(of: find.text('Documents'), matching: find.byType(MlSectionTitle)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('compliance counts days in English', (tester) async {
     await pump(tester, const ComplianceScreen(), height: 2100);
     final lines = painted(tester);
