@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/core/design/components/ml_status_badge.dart';
+import 'package:flutter_application_1/features/portal/utils/trip_status_tone.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
 
 import 'package:flutter/material.dart';
@@ -544,14 +546,27 @@ class _TripRow extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.local_shipping_outlined),
-      title: Text(trip.truckReg ?? 'Truck ${trip.transactionId.substring(0, 6)}…'),
-      subtitle: Text(
-        [
-          status.label,
-          if (trip.netTons != null) formatTons(trip.netTons!),
-        ].join(' · '),
-        style: TextStyle(color: scheme.onSurfaceVariant),
+      // Same shape as the routes screen's active trips (review #28): the
+      // plate in mono, the status as a toned badge, the tonnage beneath.
+      title: Wrap(
+        spacing: 10,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            trip.truckReg ?? 'Truck ${trip.transactionId.substring(0, 6)}…',
+            style: context.mlText.code(
+                color: MlSemantic.of(context).textStrong, size: 14),
+          ),
+          MlStatusBadge(label: status.label, tone: tripStatusTone(status)),
+        ],
       ),
+      subtitle: trip.netTons == null
+          ? null
+          : Text(
+              formatTons(trip.netTons!),
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
       trailing: canTrack
           ? TextButton.icon(
               onPressed: () => onTrack!(trip),

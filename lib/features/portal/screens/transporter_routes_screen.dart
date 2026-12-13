@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/features/portal/utils/trip_status_tone.dart';
 import 'package:flutter_application_1/features/portal/models/logistics_models.dart';
 import 'package:flutter_application_1/features/portal/models/transportation_request.dart';
 import 'package:flutter_application_1/features/portal/models/trip_status.dart';
@@ -240,19 +241,34 @@ class _ActiveTripTile extends StatelessWidget {
         size: 38,
         radius: 11,
       ),
-      title: Text(
-        trip.truckReg ?? 'Trip ${trip.id.substring(0, 6)}…',
-        style: const TextStyle(
-          fontFamily: MlTokens.fontMono,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
-          fontFeatures: [FontFeature.tabularFigures()],
-        ),
+      // The plate, then the status as a toned badge — the trips screen's
+      // shape. The status used to be the tail of the muted subtitle
+      // (transporter review #28).
+      title: Wrap(
+        spacing: 10,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            trip.truckReg ?? 'Trip ${trip.id.substring(0, 6)}…',
+            style: const TextStyle(
+              fontFamily: MlTokens.fontMono,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          MlStatusBadge(label: status.label, tone: tripStatusTone(status)),
+        ],
       ),
-      subtitle: Text(
-        [if (routeLabel != null) routeLabel!, status.label].join(' · '),
-        style: TextStyle(color: MlSemantic.of(context).textMuted),
-      ),
+      subtitle: routeLabel == null
+          ? null
+          : Text(
+              routeLabel!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: MlSemantic.of(context).textMuted),
+            ),
       trailing: onTrack == null
           ? null
           : TextButton.icon(

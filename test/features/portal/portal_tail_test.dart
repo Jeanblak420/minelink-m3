@@ -43,6 +43,8 @@ import 'package:flutter_application_1/features/portal/screens/tons_out_detail_sc
 import 'package:flutter_application_1/features/portal/screens/transporter_drivers_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_request_tracking_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_reconciliations_screen.dart';
+import 'package:flutter_application_1/features/portal/screens/transporter_routes_screen.dart';
+import 'package:flutter_application_1/core/design/components/ml_status_badge.dart';
 import 'package:flutter_application_1/core/design/components/ml_section_title.dart';
 import 'package:flutter_application_1/features/portal/screens/fuel_costs_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/compliance_screen.dart';
@@ -411,6 +413,20 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  // Transporter review #28 (2026-08-23): an active trip's status was the
+  // tail of a muted subtitle ("Iron Hills Mining → Richards Bay · En route to
+  // offload"), where the trips screen and every other portal give it a toned
+  // badge beside the plate.
+  testWidgets('an active trip carries its status as a badge', (tester) async {
+    await pump(tester, const TransporterRoutesScreen(), height: 1700);
+    final badges = tester
+        .widgetList<MlStatusBadge>(find.byType(MlStatusBadge))
+        .map((b) => b.label.toLowerCase())
+        .toList();
+    expect(badges, contains('en route to offload'),
+        reason: 'badges on the routes screen: $badges');
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',
