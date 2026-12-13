@@ -22,6 +22,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/core/design/components/ml_stat_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -362,6 +363,22 @@ void main() {
             'and 86 of that is the icon well and the padding — so the labels '
             'read "Dri…", "On…" and "Av…" beside their figures, and the '
             'status beside a plate read "D…":\n  ${cut.join('\n  ')}');
+  });
+
+  // Transporter review #14 (2026-08-23): the three tiles were a hand-rolled
+  // `_Stat` — the figure in titleLarge w800 SANS, no tone bar — beside every
+  // other portal's `MlStatCard`, whose figure is the editorial serif.
+  testWidgets('the Drivers stat tiles are the product stat card',
+      (tester) async {
+    await pump(tester, const TransporterDriversScreen(), height: 1700);
+    expect(find.byType(MlStatCard), findsNWidgets(3));
+    for (final label in ['Drivers', 'On route', 'Available']) {
+      expect(
+        find.ancestor(of: find.text(label), matching: find.byType(MlStatCard)),
+        findsOneWidget,
+        reason: '"$label" is not inside an MlStatCard',
+      );
+    }
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',

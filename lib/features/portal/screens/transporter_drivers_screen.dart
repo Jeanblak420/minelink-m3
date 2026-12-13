@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/utils/friendly_error.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/employee/providers/employee_provider.dart';
@@ -126,39 +125,26 @@ class _TransporterDriversScreenState
           // 620 is where three tiles still hold "Available" beside its
           // well, and 380 is where two do. Same arrangement the tons-out
           // summary strip already uses.
-          LayoutBuilder(builder: (context, c) {
-            const gap = 12.0;
-            final cols = c.maxWidth >= 620 ? 3 : (c.maxWidth >= 380 ? 2 : 1);
-            final w = (c.maxWidth - gap * (cols - 1)) / cols;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                SizedBox(
-                    width: w,
-                    child: _Stat(
-                        value: '$total',
-                        label: 'Drivers',
-                        tone: MlTone.neutral,
-                        icon: Icons.badge_outlined)),
-                SizedBox(
-                    width: w,
-                    child: _Stat(
-                        value: '$onRoute',
-                        label: 'On route',
-                        tone: MlTone.transit,
-                        icon: Icons.local_shipping_outlined)),
-                SizedBox(
-                    width: w,
-                    child: _Stat(
-                        value:
-                            '${assigned.length - onRoute + unassigned.length}',
-                        label: 'Available',
-                        tone: MlTone.done,
-                        icon: Icons.how_to_reg_outlined)),
-              ],
-            );
-          }),
+          MlTileGrid.columns(
+            columnsFor: (w) => w >= 620 ? 3 : (w >= 380 ? 2 : 1),
+            children: [
+              MlStatCard(
+                  value: '$total',
+                  label: 'Drivers',
+                  tone: MlTone.neutral,
+                  icon: Icons.badge_outlined),
+              MlStatCard(
+                  value: '$onRoute',
+                  label: 'On route',
+                  tone: MlTone.transit,
+                  icon: Icons.local_shipping_outlined),
+              MlStatCard(
+                  value: '${assigned.length - onRoute + unassigned.length}',
+                  label: 'Available',
+                  tone: MlTone.done,
+                  icon: Icons.how_to_reg_outlined),
+            ],
+          ),
           const SizedBox(height: 22),
           MlSectionTitle('On a truck',
               icon: Icons.link_rounded, meta: mlCount(assigned.length, 'driver')),
@@ -216,50 +202,6 @@ class _TransporterDriversScreenState
             ),
         ],
       ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String value;
-  final String label;
-  final MlTone tone;
-  final IconData icon;
-  const _Stat(
-      {required this.value,
-      required this.label,
-      required this.tone,
-      required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final semantic = MlSemantic.of(context);
-    return MlCard(
-      padding: const EdgeInsets.all(16),
-      child: Row(children: [
-        MlIconWell(icon: icon, tone: tone, size: 42, radius: 12),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.mlText.titleLarge.copyWith(
-                    color: semantic.textStrong,
-                    fontWeight: FontWeight.w800,
-                  )),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.mlText.bodyMedium.copyWith(
-                    color: semantic.textMuted,
-                  )),
-            ],
-          ),
-        ),
-      ]),
     );
   }
 }
