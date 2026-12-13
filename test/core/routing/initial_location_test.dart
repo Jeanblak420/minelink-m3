@@ -27,5 +27,34 @@ void main() {
     test('Android working directory is not a route', () {
       expect(initialLocationFrom(Uri.parse('file:///')), isNull);
     });
+
+    // minelink.org/app/ (2026-12-14). The web build is served from a
+    // sub-folder, so the folder is in the PATH while the route is in the
+    // fragment. Reading the folder as a route sent every fresh sign-in to
+    // `#/login?from=/app` and then to "That page is not here".
+    test('the deployment folder of a sub-path web build is not a route', () {
+      expect(initialLocationFrom(Uri.parse('https://minelink.org/app/')),
+          isNull);
+    });
+
+    test('the index file of a sub-path web build is not a route', () {
+      expect(
+        initialLocationFrom(Uri.parse('https://minelink.org/app/index.html')),
+        isNull,
+      );
+    });
+
+    test('a hash deep link under a sub-path is still restored', () {
+      expect(
+        initialLocationFrom(
+            Uri.parse('https://minelink.org/app/#/portal/mine/tons-out')),
+        '/portal/mine/tons-out',
+      );
+    });
+
+    test('a path-strategy deep link is still restored', () {
+      expect(initialLocationFrom(Uri.parse('http://host/portal/mine?x=1')),
+          '/portal/mine?x=1');
+    });
   });
 }

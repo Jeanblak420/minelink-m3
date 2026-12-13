@@ -74,6 +74,13 @@ String? initialLocationFrom(Uri base) {
   }
   // Path strategy, or a server that rewrites. A bare `/` carries no route.
   if (base.path.isEmpty || base.path == '/') return null;
+  // Nor does the folder the build is served from, or its index file. The
+  // web build lives at minelink.org/app/ (2026-12-14), so under the hash
+  // strategy the path is `/app/` while the route is in the empty fragment.
+  // Read as a route, it sent every fresh sign-in to `#/login?from=/app` and
+  // then to "That page is not here". No route in this app ends in `/` or
+  // names an .html file, so neither shape can be a real deep link.
+  if (base.path.endsWith('/') || base.path.endsWith('.html')) return null;
   final query = base.query;
   return _accept(query.isEmpty ? base.path : '${base.path}?$query');
 }
