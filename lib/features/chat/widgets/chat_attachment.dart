@@ -60,15 +60,26 @@ class ChatAttachment extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (spinner)
-              SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: fg.withValues(alpha: 0.5)),
-              )
-            else
-              Icon(Icons.lock_outline, size: 18, color: fg.withValues(alpha: 0.7)),
+            // The same 22px slot the resolved chip's file icon takes, so the
+            // chip does not change height when the link resolves. It did, by
+            // 2px: a thread scrolled to its bottom while a chip was loading
+            // ended 2px short of it, and which state a render caught moved
+            // the whole picture.
+            SizedBox(
+              width: 22,
+              height: 22,
+              child: Center(
+                child: spinner
+                    ? SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: fg.withValues(alpha: 0.5)),
+                      )
+                    : Icon(Icons.lock_outline,
+                        size: 18, color: fg.withValues(alpha: 0.7)),
+              ),
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

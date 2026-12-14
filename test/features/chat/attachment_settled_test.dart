@@ -47,4 +47,26 @@ void main() {
     clearAttachmentUrlCache();
     expect(settledAttachmentUrl(message.fileUrl).known, isFalse);
   });
+
+  testWidgets('the chip is the same height loading and resolved',
+      (tester) async {
+    Future<double> heightOf() async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Scaffold(
+            body: Align(
+                alignment: Alignment.topLeft,
+                child: ChatAttachment(message: message, fg: Colors.white))),
+      ));
+      return tester.getSize(find.byType(ChatAttachment)).height;
+    }
+
+    final loading = await heightOf();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.runAsync(() => resolveAttachmentUrlCached(message.fileUrl));
+    await tester.pumpWidget(const SizedBox());
+    final resolved = await heightOf();
+    expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+    expect(resolved, loading);
+  });
 }
