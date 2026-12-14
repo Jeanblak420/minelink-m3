@@ -1006,15 +1006,22 @@ class _Avatar extends StatelessWidget {
     // `MlTone.neutral` instead: a slate that resolves per brightness, so the
     // platform account still reads as a different KIND of contact from a
     // colleague without picking a colour that only works in one theme.
-    final color = isSuperAdmin
-        ? MlTone.neutral.colors(Theme.of(context).brightness).fg
-        : MlTokens.accent;
+    //
+    // And the colleague's avatar was illegible in the LIGHT theme: raw
+    // `MlTokens.accent` initials on a 14% accent well measured 1.55:1,
+    // photographed 2026-12-14 the first time this screen was shot in light.
+    // MlTone.accent resolves its ink per brightness, as neutral already did.
+    // Ink AND ground from the tone's own pair — they are chosen together to
+    // read; ink over a 14% tint of itself measured 4.04:1 on a selected row.
+    final pair = (isSuperAdmin ? MlTone.neutral : MlTone.accent)
+        .colors(Theme.of(context).brightness);
+    final color = pair.fg;
     return Container(
       width: 40,
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: pair.bg,
         shape: BoxShape.circle,
       ),
       child: isGroup

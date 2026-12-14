@@ -5281,6 +5281,56 @@ void main() {
       );
     });
 
+    // LIGHT, the four shared surfaces every role opens (shared review,
+    // missing renders): until now each had been photographed in dark only.
+    testWidgets('profile — desktop light', (tester) async {
+      await shootShared(
+        tester,
+        const ProfileScreen(),
+        const Size(1600, 2600),
+        'screen-profile-desktop-light',
+        subtitle: 'My profile',
+        selectedRoute: '/profile',
+        brightness: Brightness.light,
+      );
+    });
+
+    testWidgets('account security — desktop light', (tester) async {
+      await shootShared(
+        tester,
+        const AccountSecurityScreen(),
+        const Size(1600, 1200),
+        'screen-account-security-desktop-light',
+        subtitle: 'Account & security',
+        selectedRoute: '/account-security',
+        brightness: Brightness.light,
+      );
+    });
+
+    testWidgets('notifications — phone light', (tester) async {
+      await shootShared(
+        tester,
+        const NotificationScreen(),
+        const Size(412, 1400),
+        'screen-notifications-phone-light',
+        subtitle: 'Notifications',
+        selectedRoute: '/notifications',
+        brightness: Brightness.light,
+      );
+    });
+
+    testWidgets('messages — desktop light', (tester) async {
+      await shootShared(
+        tester,
+        const MessagesScreen(),
+        const Size(1600, 1000),
+        'screen-messages-desktop-light',
+        subtitle: 'Messages',
+        selectedRoute: '/messages',
+        brightness: Brightness.light,
+      );
+    });
+
     // --- appearance & theme ------------------------------------------------
     //
     // A MINE, because the two premium-theme sections are mine/supplier-only and
