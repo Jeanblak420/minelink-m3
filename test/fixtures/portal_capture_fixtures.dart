@@ -1405,7 +1405,34 @@ final LogisticsSnapshot kLogistics = LogisticsSnapshot(
 /// Families are overridden wholesale, so the argument (a company id) is
 /// ignored — a capture renders one org's worth of data whichever id the screen
 /// resolves.
-List<Override> portalCaptureOverrides() => [
+/// The transporter's own name in these fixtures — `co-transporter`.
+final String kTransporterSelf =
+    kTransporterCompanies.firstWhere((c) => c.id == 'co-transporter').name;
+
+/// What a signed-in TRANSPORTER can read of the shared lists: only its own
+/// rows. Every list above is the mine's or the admin's view, which spans
+/// several hauliers; `list_trip_reconciliations` and `list_request_tracking`
+/// are party-scoped, so Northline's trips never reach Roadhaul's screen
+/// (transporter review #30).
+List<TripReconciliation> get kTransporterViewReconciliations =>
+    kTripReconciliations
+        .where((r) => r.transporterName == kTransporterSelf)
+        .toList();
+
+/// The transporter-based recon table (CLAUDE.md §4): the same columns,
+/// filtered to this transporter's trucks.
+List<RawReconRow> get kTransporterViewRawRecon => kRawReconRows
+    .where((r) => r.transporterName == kTransporterSelf)
+    .toList();
+
+List<RequestTrackingRow> get kTransporterViewTracking => kRequestTracking
+    .where((r) => (r.transporterNames ?? '').contains(kTransporterSelf))
+    .toList();
+
+/// [asTransporter] swaps in the transporter-scoped lists above — for renders
+/// whose shell is the transporter's, so the screen is not shown rows its own
+/// reads could never return.
+List<Override> portalCaptureOverrides({bool asTransporter = false}) => [
       stockpilesProvider.overrideWith((ref, _) async => kStockpiles),
       mineInboundTripsProvider.overrideWith((ref, _) async => kInboundTrips),
       minePendingConfirmationsProvider
@@ -1427,7 +1454,8 @@ List<Override> portalCaptureOverrides() => [
           .overrideWith((ref, _) async => kTransporterCompanies),
       mineCompaniesProvider.overrideWith((ref, _) async => kMineCompanies),
       buyerCompaniesProvider.overrideWith((ref, _) async => kBuyerCompanies),
-      requestTrackingProvider.overrideWith((ref, _) async => kRequestTracking),
+      requestTrackingProvider.overrideWith((ref, _) async =>
+          asTransporter ? kTransporterViewTracking : kRequestTracking),
       // Only the linked request has a transporter on it. A fixture where every
       // row is dispatched cannot show the panel's own empty state.
       requestDispatchedTransportersProvider.overrideWith(
@@ -1444,9 +1472,10 @@ List<Override> portalCaptureOverrides() => [
       // photographed for the first time. Without these the whole
       // Reconciliations tab — Side A, Side B, the quality table and the
       // two-version upload pairs — rendered four error cards.
-      rawReconRowsProvider.overrideWith((ref, _) async => kRawReconRows),
-      tripReconciliationsProvider
-          .overrideWith((ref, _) async => kTripReconciliations),
+      rawReconRowsProvider.overrideWith((ref, _) async =>
+          asTransporter ? kTransporterViewRawRecon : kRawReconRows),
+      tripReconciliationsProvider.overrideWith((ref, _) async =>
+          asTransporter ? kTransporterViewReconciliations : kTripReconciliations),
       loadQualityProvider.overrideWith((ref, _) async => kLoadQuality),
       reconUploadPairsProvider
           .overrideWith((ref, _) async => kReconUploadPairs),

@@ -825,7 +825,7 @@ final List<SerialToken> kProfileTokens = [
   SerialToken(
     id: 'tok-fixture-1',
     organizationId: 'FIXTURE-company',
-    organizationName: 'Fixture Haulage (Pty) Ltd',
+    organizationName: 'Roadhaul Logistics (Pty) Ltd',
     organizationType: 'transporter',
     tokenHash: 'hash-fixture-1',
     tokenPreview: 'MLK-9C40',

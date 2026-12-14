@@ -13,7 +13,7 @@
 //
 // Widening the column would have been the wrong repair. The words were
 // carrying the card's own subject: the card sits under a heading that says
-// "Company information", beneath an avatar reading "Fixture Haulage ·
+// "Company information", beneath an avatar reading "Roadhaul Logistics ·
 // Transporter · FXH001", so "Company" and "MineLink" were each said three
 // times before a reader reached the value. One word does it, and then nothing
 // wraps at any width the card is drawn at.

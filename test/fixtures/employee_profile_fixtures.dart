@@ -38,7 +38,7 @@ class _FixtureEmployeeProfileService extends EmployeeProfileService {
         ),
         company: const ProfileCompany(
           id: 'FIXTURE-company',
-          name: 'Fixture Haulage (Pty) Ltd',
+          name: 'Roadhaul Logistics (Pty) Ltd',
           orgType: OrgType.transporter,
           seatsUsed: 4,
           seatLimit: 5,

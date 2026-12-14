@@ -68,9 +68,9 @@ void main() {
       (tester) async {
     await pumpHub(tester);
 
-    final company = find.text('Fixture Haulage (Pty) Ltd');
+    final company = find.text('Roadhaul Logistics (Pty) Ltd');
     expect(company, findsOneWidget);
-    expect(familyOf(tester, 'Fixture Haulage (Pty) Ltd'), MlTokens.fontSerif,
+    expect(familyOf(tester, 'Roadhaul Logistics (Pty) Ltd'), MlTokens.fontSerif,
         reason: 'company card heading is not in Fraunces');
 
     // The tab heading: the tab bar also says "Transactions", so find the one
@@ -93,7 +93,7 @@ void main() {
     await pumpHub(tester);
     // The hub pads 16 each side, so a full-width card ends at 1584.
     final card = tester.getRect(find.ancestor(
-      of: find.text('Fixture Haulage (Pty) Ltd'),
+      of: find.text('Roadhaul Logistics (Pty) Ltd'),
       matching: find.byType(MlCard),
     ));
     expect(card.right, closeTo(1584, 1.5),

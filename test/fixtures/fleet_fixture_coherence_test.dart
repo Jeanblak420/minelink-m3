@@ -20,7 +20,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/features/portal/models/trip_status.dart';
 
+import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'portal_capture_fixtures.dart';
+import 'portal_tail_fixtures.dart';
+import 'screen_fixtures.dart';
 
 void main() {
   // The server's own rule (CLAUDE.md §4): a truck is on route while it holds a
@@ -102,5 +105,43 @@ void main() {
     expect(kFleetStatus.where((s) => s.onRoute), isNotEmpty);
     expect(kFleetStatus.where((s) => s.available), isNotEmpty);
     expect(kFleetStatus.where((s) => s.inMaintenance), isNotEmpty);
+  });
+
+  // Transporter review #30 (2026-08-23). The cost rollup on the transporter's
+  // own Fuel & costs screen named veh-4 "TN 55 QQ GP" — a plate that is in no
+  // fleet fixture at all — while kFleetStatus says veh-4 is MN 07 PL GP.
+  test('every costed vehicle carries the plate the fleet gives it', () {
+    final plates = {
+      for (final s in kFleetStatus) s.vehicleId: s.registration,
+    };
+    for (final c in kVehicleCosts) {
+      expect(c.reg, plates[c.vehicleId],
+          reason: '${c.vehicleId}: costed as ${c.reg}, fleet says '
+              '${plates[c.vehicleId]}');
+    }
+  });
+
+  // And the transporter is one company. The shell said "Roadhaul Logistics" over
+  // rows naming the same transporter "Roadhaul Logistics" — and over rows
+  // belonging to Northline Carriers, which a transporter's RLS-scoped reads
+  // can never return.
+  test('the transporter shell and its rows name one company', () {
+    final self = kTransporterCompanies
+        .firstWhere((c) => c.id == 'co-transporter')
+        .name;
+    expect(fixtureCompany(orgType: OrgType.transporter).companyName,
+        startsWith(self));
+    for (final r in kTransporterViewReconciliations) {
+      expect(r.transporterName, self, reason: 'trip ${r.tripId}');
+    }
+    for (final r in kTransporterViewRawRecon) {
+      expect(r.transporterName, self, reason: r.waybillNumber);
+    }
+    expect(kTransporterViewRawRecon, isNotEmpty);
+    expect(kTransporterViewReconciliations, isNotEmpty);
+    expect(kTransporterViewTracking, isNotEmpty);
+    for (final r in kTransporterViewTracking) {
+      expect(r.transporterNames, contains(self), reason: r.requestId);
+    }
   });
 }

@@ -71,7 +71,7 @@ Company fixtureCompany({
       userId: 'FIXTURE-user',
       companyName: companyName ??
           switch (orgType) {
-            OrgType.transporter => 'Fixture Haulage (Pty) Ltd',
+            OrgType.transporter => 'Roadhaul Logistics (Pty) Ltd',
             OrgType.mineSupplier => 'Fixture Chrome Mine (Pty) Ltd',
             OrgType.buyer => 'Fixture Metals (Pty) Ltd',
           },
@@ -325,7 +325,7 @@ Override employeeOverride({
 const List<CompanyDirectoryEntry> kJoinableCompanies = [
   CompanyDirectoryEntry(
     id: 'co-transporter',
-    companyName: 'Fixture Haulage (Pty) Ltd',
+    companyName: 'Roadhaul Logistics (Pty) Ltd',
     orgType: OrgType.transporter,
   ),
   CompanyDirectoryEntry(
@@ -376,7 +376,7 @@ Override portalWorkspaceOverride({bool isMineSupplier = false}) {
     PortalWorkspaceModel(
       phase: PortalWorkspacePhase.ready,
       isMineSupplier: isMineSupplier,
-      workspaceName: 'Fixture Haulage (Pty) Ltd',
+      workspaceName: 'Roadhaul Logistics (Pty) Ltd',
       operatorName: 'Fixture Operator',
       roleLabel: 'Admin',
       tabs: const [

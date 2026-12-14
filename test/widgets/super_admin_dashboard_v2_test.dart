@@ -339,7 +339,7 @@ void _fabricationTests() {
     }) =>
         {
           'id': 'o-x',
-          'company_name': 'Fixture Haulage',
+          'company_name': 'Roadhaul Logistics',
           'org_type': 'transporter',
           'status': status,
           'seat_limit': 5,

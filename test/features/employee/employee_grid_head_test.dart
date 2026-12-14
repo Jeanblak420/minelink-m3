@@ -2,7 +2,7 @@
 //
 // Phase 3 mine-portal pass, 2026-08-23 (reviewer finding #40). The title was
 // `'$companyName Employees'` — the shipping app's `AppBar` title carried
-// across into an `MlPageHeader` unchanged — so it read "Fixture Haulage
+// across into an `MlPageHeader` unchanged — so it read "Roadhaul Logistics
 // Employees" while every other header in the product is sentence case, the
 // register next door reads "Employee register" and the screen one route over
 // reads "Company employees".
@@ -59,7 +59,7 @@ void main() {
           home: const Scaffold(
             body: EmployeeGridScreen(
               companyId: 'co-transporter',
-              companyName: 'Fixture Haulage',
+              companyName: 'Roadhaul Logistics',
             ),
           ),
         ),
@@ -74,9 +74,9 @@ void main() {
   ) async {
     await pump(tester, kCompanyRoster);
 
-    expect(find.text('Fixture Haulage employees'), findsOneWidget);
+    expect(find.text('Roadhaul Logistics employees'), findsOneWidget);
     expect(
-      find.text('Fixture Haulage Employees'),
+      find.text('Roadhaul Logistics Employees'),
       findsNothing,
       reason:
           'the company is a proper noun; "employees" is not. Every other '

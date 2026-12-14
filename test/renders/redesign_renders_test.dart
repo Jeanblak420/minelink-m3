@@ -692,6 +692,13 @@ void main() {
     ...portalCaptureOverrides(),
   ];
 
+  /// [allPortalOverrides] as the signed-in TRANSPORTER reads it: its own
+  /// trips and requests only (transporter review #30).
+  List<Override> transporterPortalOverrides() => [
+    ...portalTailOverrides(),
+    ...portalCaptureOverrides(asTransporter: true),
+  ];
+
   /// A portal shell for one org type and role.
   ///
   /// The BODY is deliberately an empty-state placeholder rather than a real
@@ -943,7 +950,7 @@ void main() {
   /// three text runs, and `fleet_management` painted "Company information not
   /// available."
   ///
-  /// The data is obviously fake — Fixture Haulage, FIXTURE- ids, a 2020
+  /// The data is obviously fake — Roadhaul Logistics, FIXTURE- ids, a 2020
   /// timestamp — so nothing in these images can be mistaken for a real
   /// company's figures. What is real is every pixel of layout, type, colour
   /// and shape.
@@ -1064,7 +1071,7 @@ void main() {
         screen(
           brightness: Brightness.light,
           child: const ProfileSetupScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Profile setup',
           orgType: OrgType.transporter,
           role: UserRole.driver,
@@ -1082,7 +1089,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const CompanyEmployeesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'People',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1099,7 +1106,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const FleetManagementScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Fleet',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1122,7 +1129,7 @@ void main() {
         screen(
           brightness: Brightness.light,
           child: const FleetManagementScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Fleet',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1145,7 +1152,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const OperationsHubScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Operations',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1163,7 +1170,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const CommunicationsHubScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Communications',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1185,7 +1192,7 @@ void main() {
             canManage: true,
             inPortal: true,
           ),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'People',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1209,7 +1216,7 @@ void main() {
             canManage: true,
             inPortal: true,
           ),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'People',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1228,7 +1235,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const CompanyEmployeesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'People',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1248,7 +1255,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const FleetManagementScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Fleet',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1266,7 +1273,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const OperationsHubScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Operations',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1284,7 +1291,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const ProfileSetupScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Profile setup',
           orgType: OrgType.transporter,
           role: UserRole.driver,
@@ -1369,7 +1376,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterRoutesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Routes & dispatches',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1387,7 +1394,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterMaintenanceScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Maintenance',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1405,7 +1412,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const EarningsScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Earnings',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1485,7 +1492,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TrucksOnRouteScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Trucks on route',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1696,7 +1703,7 @@ void main() {
         screen(
           brightness: Brightness.light,
           child: const TransporterReconciliationsScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Reconciliations',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1704,7 +1711,7 @@ void main() {
           // The TAIL overrides too: the reconciliation screens read
           // `partnerCompaniesProvider` to turn party ids into names, and
           // without it every card read "Unknown company".
-          extraOverrides: allPortalOverrides(),
+          extraOverrides: transporterPortalOverrides(),
         ),
         const Size(1600, 1500),
         'screen-transporter-reconciliations-desktop-light',
@@ -1720,14 +1727,14 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterReconciliationsScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Reconciliations',
           orgType: OrgType.transporter,
           role: UserRole.admin,
           selectedRoute: '/portal/transporter/reconciliations',
-          extraOverrides: allPortalOverrides(),
+          extraOverrides: transporterPortalOverrides(),
         ),
-        const Size(1600, 2050),
+        const Size(1600, 1900),
         'screen-transporter-reconciliations-desktop-dark',
       );
     });
@@ -1741,14 +1748,14 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterReconciliationsScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Reconciliations',
           orgType: OrgType.transporter,
           role: UserRole.admin,
           selectedRoute: '/portal/transporter/reconciliations',
-          extraOverrides: allPortalOverrides(),
+          extraOverrides: transporterPortalOverrides(),
         ),
-        const Size(412, 6650),
+        const Size(412, 4800),
         'screen-transporter-reconciliations-phone-dark',
       );
     });
@@ -1824,7 +1831,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterPortalDashboardScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Transporter workspace',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1887,7 +1894,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterPortalDashboardScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Transporter workspace',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -1943,7 +1950,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const DriverRoutesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Trip',
           orgType: OrgType.transporter,
           role: UserRole.driver,
@@ -1961,7 +1968,7 @@ void main() {
         screen(
           brightness: Brightness.light,
           child: const DriverRoutesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Trip',
           orgType: OrgType.transporter,
           role: UserRole.driver,
@@ -2227,7 +2234,7 @@ void main() {
           brightness: Brightness.dark,
           orgType: OrgType.transporter,
           role: UserRole.admin,
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Transporter workspace',
           roleLabel: 'Admin',
           selectedRoute: '/portal/transporter',
@@ -2287,7 +2294,7 @@ void main() {
           brightness: Brightness.dark,
           orgType: OrgType.transporter,
           role: UserRole.driver,
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Driver',
           roleLabel: 'Driver',
           selectedRoute: '/portal/driver',
@@ -2304,7 +2311,7 @@ void main() {
           brightness: Brightness.dark,
           orgType: OrgType.transporter,
           role: UserRole.admin,
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Transporter workspace',
           roleLabel: 'Admin',
           selectedRoute: '/portal/transporter',
@@ -3532,6 +3539,7 @@ void main() {
       Brightness brightness = Brightness.dark,
       Future<void> Function(WidgetTester tester)? act,
       List<Override> extra = const [],
+      bool asTransporter = false,
     }) => shoot(
       tester,
       screen(
@@ -3542,7 +3550,11 @@ void main() {
         orgType: orgType,
         role: role,
         selectedRoute: selectedRoute,
-        extraOverrides: [...tail(), ...extra],
+        extraOverrides: [
+          ...portalCaptureOverrides(asTransporter: asTransporter),
+          ...portalTailOverrides(),
+          ...extra,
+        ],
       ),
       size,
       name,
@@ -3729,7 +3741,7 @@ void main() {
         const Size(1600, 1100),
         'screen-transporter-truck-locations-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Truck locations',
         selectedRoute: '/portal/transporter/truck-locations',
       );
@@ -3904,7 +3916,7 @@ void main() {
         const Size(412, 1207),
         'screen-transporter-drivers-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Drivers',
         selectedRoute: '/portal/transporter/drivers',
       );
@@ -3917,7 +3929,7 @@ void main() {
         const Size(1600, 1300),
         'screen-transporter-drivers-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Drivers',
         selectedRoute: '/portal/transporter/drivers',
       );
@@ -3930,7 +3942,7 @@ void main() {
         const Size(412, 2232),
         'screen-fuel-costs-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Fuel & costs',
         selectedRoute: '/portal/transporter/fuel-costs',
       );
@@ -3943,7 +3955,7 @@ void main() {
         const Size(1600, 1900),
         'screen-fuel-costs-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Fuel & costs',
         selectedRoute: '/portal/transporter/fuel-costs',
       );
@@ -3956,7 +3968,7 @@ void main() {
         const Size(412, 1196),
         'screen-compliance-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Compliance',
         selectedRoute: '/portal/transporter/compliance',
       );
@@ -3969,7 +3981,7 @@ void main() {
         const Size(1600, 1500),
         'screen-compliance-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Compliance',
         selectedRoute: '/portal/transporter/compliance',
       );
@@ -3992,7 +4004,7 @@ void main() {
         const Size(412, 915),
         'screen-drop-off-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Drop-off point',
         selectedRoute: '/portal/transporter/drop-off/t-2',
       );
@@ -4005,7 +4017,7 @@ void main() {
         const Size(1600, 1500),
         'screen-own-company-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Company',
         selectedRoute: '/portal/transporter/company',
       );
@@ -4018,7 +4030,7 @@ void main() {
         const Size(412, 915),
         'screen-own-company-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Company',
         selectedRoute: '/portal/transporter/company',
       );
@@ -4105,9 +4117,10 @@ void main() {
         const Size(1600, 1200),
         'screen-transporter-request-tracking-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Request tracking',
         selectedRoute: '/portal/transporter/request-tracking',
+        asTransporter: true,
       );
     });
 
@@ -4118,9 +4131,10 @@ void main() {
         const Size(412, 915),
         'screen-transporter-request-tracking-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Request tracking',
         selectedRoute: '/portal/transporter/request-tracking',
+        asTransporter: true,
       );
     });
 
@@ -4135,7 +4149,7 @@ void main() {
         const Size(1600, 1000),
         'screen-company-details-loader-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Companies',
         selectedRoute: '/portal/transporter',
       );
@@ -4155,7 +4169,7 @@ void main() {
         const Size(1600, 900),
         'screen-home-tab-host-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Dashboard',
         selectedRoute: '/home',
         extra: [portalWorkspaceOverride()],
@@ -4180,7 +4194,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const ExpiredAccessScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Access expired',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -4198,7 +4212,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const ExpiredAccessScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Access expired',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -4221,7 +4235,7 @@ void main() {
         const Size(1600, 1000),
         'screen-expired-access-ok-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Access expired',
         selectedRoute: '/portal/transporter',
       );
@@ -4237,7 +4251,7 @@ void main() {
         const Size(1600, 1000),
         'screen-company-registry-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         // `mlRouteTitle` gives `/companies/…` the section name "Companies" and
         // `/employees/…` "Employees". Those, not the page's own heading — a
         // render that echoes the heading into the bar invents a duplicated
@@ -4258,7 +4272,7 @@ void main() {
         const Size(412, 915),
         'screen-company-registry-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Companies',
         selectedRoute: '/portal/transporter',
       );
@@ -4271,7 +4285,7 @@ void main() {
         const Size(1600, 1000),
         'screen-company-details-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Companies',
         selectedRoute: '/portal/transporter',
       );
@@ -4284,7 +4298,7 @@ void main() {
         const Size(412, 915),
         'screen-company-details-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Companies',
         selectedRoute: '/portal/transporter',
       );
@@ -4295,12 +4309,12 @@ void main() {
         tester,
         const EmployeeGridScreen(
           companyId: 'co-transporter',
-          companyName: 'Fixture Haulage',
+          companyName: 'Roadhaul Logistics',
         ),
         const Size(1600, 1000),
         'screen-employee-grid-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Employees',
         selectedRoute: '/portal/transporter',
       );
@@ -4367,7 +4381,7 @@ void main() {
         const Size(1600, 1000),
         'screen-live-trip-map-desktop-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Live map',
         selectedRoute: '/portal/transporter/live-map',
       );
@@ -4380,7 +4394,7 @@ void main() {
         const Size(412, 963),
         'screen-live-trip-map-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Live map',
         selectedRoute: '/portal/transporter/live-map',
       );
@@ -4417,12 +4431,12 @@ void main() {
         tester,
         const EmployeeGridScreen(
           companyId: 'co-transporter',
-          companyName: 'Fixture Haulage',
+          companyName: 'Roadhaul Logistics',
         ),
         const Size(412, 915),
         'screen-employee-grid-phone-dark',
         orgType: OrgType.transporter,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Employees',
         selectedRoute: '/portal/transporter',
       );
@@ -4455,7 +4469,7 @@ void main() {
       Size size,
       String name, {
       OrgType orgType = OrgType.transporter,
-      String title = 'Fixture Haulage',
+      String title = 'Roadhaul Logistics',
       required String subtitle,
       required String selectedRoute,
       UserRole role = UserRole.admin,
@@ -4920,7 +4934,7 @@ void main() {
         'dialog-log-fuel-phone-dark',
         orgType: OrgType.transporter,
         role: UserRole.admin,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Fuel & costs',
         selectedRoute: '/portal/transporter/fuel-costs',
       );
@@ -4935,7 +4949,7 @@ void main() {
         'dialog-log-cost-phone-dark',
         orgType: OrgType.transporter,
         role: UserRole.admin,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Fuel & costs',
         selectedRoute: '/portal/transporter/fuel-costs',
       );
@@ -4950,7 +4964,7 @@ void main() {
         'dialog-add-document-phone-dark',
         orgType: OrgType.transporter,
         role: UserRole.admin,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Compliance',
         selectedRoute: '/portal/transporter/compliance',
       );
@@ -5028,7 +5042,7 @@ void main() {
         'dialog-new-chat-group-phone-dark',
         orgType: OrgType.transporter,
         role: UserRole.admin,
-        title: 'Fixture Haulage',
+        title: 'Roadhaul Logistics',
         subtitle: 'Messages',
         selectedRoute: '/messages',
       );
@@ -5091,7 +5105,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const FleetManagementScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Fleet management',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -5138,7 +5152,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterRoutesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Routes & dispatches',
           orgType: OrgType.transporter,
           role: UserRole.admin,
@@ -5170,7 +5184,7 @@ void main() {
         screen(
           brightness: Brightness.dark,
           child: const TransporterRoutesScreen(),
-          title: 'Fixture Haulage',
+          title: 'Roadhaul Logistics',
           subtitle: 'Routes & dispatches',
           orgType: OrgType.transporter,
           role: UserRole.admin,
