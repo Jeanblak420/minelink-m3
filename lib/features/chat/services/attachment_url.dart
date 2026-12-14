@@ -68,17 +68,45 @@ Future<String?> resolveAttachmentUrlCached(String? stored) {
   if (hit != null && DateTime.now().difference(hit.at) < _memoTtl) {
     return hit.url;
   }
-  final future = resolveAttachmentUrl(stored);
+  final future = resolveAttachmentUrl(stored).then((url) {
+    _settled[key] = url;
+    return url;
+  });
   _memo[key] = (at: DateTime.now(), url: future);
   return future;
 }
+
+/// What [resolveAttachmentUrlCached] already settled for [stored], without
+/// waiting: `known` is false until the signing round-trip has finished once.
+///
+/// A `FutureBuilder` shows its waiting state for at least one frame even when
+/// its future completed long ago, so every bubble rebuilt after a scroll or a
+/// new message flashed its spinner again — and which frame a render caught
+/// decided whether a golden showed a spinner or a file chip (shared review
+/// F19). Seeding `initialData` from here makes a resolved attachment draw
+/// straight away.
+({bool known, String? url}) settledAttachmentUrl(String? stored) {
+  final key = stored?.trim() ?? '';
+  if (key.isEmpty) return (known: true, url: null);
+  final hit = _memo[key];
+  if (hit == null || DateTime.now().difference(hit.at) >= _memoTtl) {
+    return (known: false, url: null);
+  }
+  if (!_settled.containsKey(key)) return (known: false, url: null);
+  return (known: true, url: _settled[key]);
+}
+
+final Map<String, String?> _settled = {};
 
 const Duration _memoTtl = Duration(minutes: 45);
 final Map<String, ({DateTime at, Future<String?> url})> _memo = {};
 
 /// Drops the memo — call after signing out so one user's signed links are not
 /// handed to the next account on a shared device.
-void clearAttachmentUrlCache() => _memo.clear();
+void clearAttachmentUrlCache() {
+  _memo.clear();
+  _settled.clear();
+}
 
 Future<String?> resolveAttachmentUrl(String? stored) async {
   final value = stored?.trim();

@@ -6,6 +6,8 @@ import 'package:flutter_application_1/core/utils/friendly_error.dart';
 import 'package:flutter_application_1/core/utils/safe_ref.dart';
 import 'package:flutter_application_1/features/chat/providers/messaging_providers.dart';
 import 'package:flutter_application_1/features/company/services/company_service.dart';
+import 'package:flutter_application_1/features/company/providers/company_provider.dart';
+import 'package:flutter_application_1/features/employee/providers/employee_provider.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/core/design/components/ml_components.dart';
 
@@ -77,6 +79,12 @@ class _OrgGroupDialogState extends ConsumerState<_OrgGroupDialog> {
   Widget build(BuildContext context) {
     final semantic = MlSemantic.of(context);
     final directory = ref.watch(companyDirectoryProvider);
+    // The directory is platform-wide by design (the onboarding employer
+    // picker needs every company), so the caller's own company has to be
+    // taken out here — the doc above promised it and nothing did it
+    // (shared review F28).
+    final myCompanyId = ref.watch(companyProvider).company?.id ??
+        ref.watch(employeeProvider).employee?.companyId;
 
     return AlertDialog(
       title: const Text('New organisation group'),
@@ -113,7 +121,11 @@ class _OrgGroupDialogState extends ConsumerState<_OrgGroupDialog> {
                   error: e,
                   onRetry: () => ref.invalidate(companyDirectoryProvider),
                 ),
-                data: (companies) {
+                data: (all) {
+                  final companies = [
+                    for (final c in all)
+                      if (c.id != myCompanyId) c,
+                  ];
                   if (companies.isEmpty) {
                     return const MlEmptyState(
                       icon: Icons.domain_outlined,

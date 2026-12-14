@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/chat/widgets/chat_attachment.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
@@ -196,7 +197,7 @@ class _SegTabs extends StatelessWidget {
         color: semantic.surfaceSunken,
         borderRadius: BorderRadius.circular(MlTokens.rMd),
       ),
-      child: Row(children: [seg('Chats', 0), seg('People', 1)]),
+      child: Row(children: [seg('Conversations', 0), seg('Contacts', 1)]),
     );
   }
 }
@@ -216,7 +217,7 @@ class _ConversationsList extends ConsumerWidget {
           return const MlEmptyState(
             icon: Icons.forum_outlined,
             title: 'No conversations yet',
-            message: 'Open the People tab to start a chat.',
+            message: 'Open the Contacts tab to start a chat.',
           );
         }
         return ListView.builder(
@@ -567,6 +568,7 @@ class _ConversationPaneState extends ConsumerState<_ConversationPane> {
                   message: 'No messages yet — send the first one.',
                 );
               }
+              final byId = {for (final m in list) m.id: m};
               return ListView.builder(
                 controller: _scroll,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -575,7 +577,12 @@ class _ConversationPaneState extends ConsumerState<_ConversationPane> {
                   final m = list[i];
                   final mine = m.senderId == myId;
                   final showName = room.type != ChatRoomType.dm && !mine;
-                  return _MessageBubble(message: m, mine: mine, showName: showName);
+                  return _MessageBubble(
+                    message: m,
+                    mine: mine,
+                    showName: showName,
+                    replyTo: m.replyToId == null ? null : byId[m.replyToId],
+                  );
                 },
               );
             },
@@ -731,10 +738,14 @@ class _MessageBubble extends StatelessWidget {
   final ChatMessage message;
   final bool mine;
   final bool showName;
+
+  /// The message this one answers, when it is in the loaded thread.
+  final ChatMessage? replyTo;
   const _MessageBubble({
     required this.message,
     required this.mine,
     required this.showName,
+    this.replyTo,
   });
 
   @override
@@ -775,9 +786,20 @@ class _MessageBubble extends StatelessWidget {
                   ),
                 ),
               ),
-            Text(message.content, style: context.mlText.bodyMedium.copyWith(
-              color: fg,
-            )),
+            // The quote, the attachment and the words — the same three parts
+            // the dock's bubble draws (shared review F16). This bubble drew
+            // only the words, so a file arrived as an empty bubble.
+            if (replyTo != null) ...[
+              _ReplyQuote(of: replyTo!, fg: fg),
+              const SizedBox(height: 6),
+            ],
+            if (message.hasAttachment) ChatAttachment(message: message, fg: fg),
+            if (message.content.trim().isNotEmpty) ...[
+              if (message.hasAttachment) const SizedBox(height: 6),
+              Text(message.content, style: context.mlText.bodyMedium.copyWith(
+                color: fg,
+              )),
+            ],
             const SizedBox(height: 3),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -810,6 +832,42 @@ class _MessageBubble extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Replying to …" above a message that answers another.
+class _ReplyQuote extends StatelessWidget {
+  const _ReplyQuote({required this.of, required this.fg});
+  final ChatMessage of;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = of.content.trim().isNotEmpty
+        ? of.content.trim()
+        : (of.fileName ?? 'Attachment');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: fg.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(MlTokens.rSm),
+        border: Border(left: BorderSide(color: fg.withValues(alpha: 0.5), width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Replying to ${of.senderName}',
+              style: context.mlText.labelMedium
+                  .copyWith(color: fg, fontWeight: FontWeight.w700)),
+          Text(preview,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.mlText.bodySmall
+                  .copyWith(color: fg.withValues(alpha: 0.8))),
+        ],
       ),
     );
   }

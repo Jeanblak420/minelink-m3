@@ -5,14 +5,13 @@ import 'dart:async';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/utils/safe_ref.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
-import 'package:flutter_application_1/features/chat/services/attachment_url.dart';
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart'
     show openFile, openFiles, XTypeGroup;
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/chat/widgets/chat_attachment.dart';
 
 import 'package:flutter_application_1/core/design/tokens/m3/ml_motion.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +19,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:pasteboard/pasteboard.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/utils/logger.dart';
@@ -2060,9 +2058,11 @@ class _ThreadViewState extends ConsumerState<_ThreadView> {
       }
     }
     final typing = ref.watch(typingProvider(room.id));
-    final headerSubtitle = typing.isNotEmpty
-        ? (typing.length == 1 ? '${typing.first} is typing…' : 'Typing…')
-        : (room.type == ChatRoomType.dm
+    // Typing is announced ONCE, by the animated row below the last bubble —
+    // where the message will land. The header said it too (shared review
+    // F22), so for the length of every reply the thread said it twice and
+    // the header lost the presence it otherwise shows.
+    final headerSubtitle = (room.type == ChatRoomType.dm
             ? (partnerOnline
                 ? 'Online'
                 : (partnerLastSeen != null
@@ -2861,7 +2861,8 @@ class _Bubble extends StatelessWidget {
               ),
               const SizedBox(height: 6),
             ],
-            if (message.hasAttachment) _attachment(fg),
+            // One attachment view for every bubble (shared review F16/F17).
+            if (message.hasAttachment) ChatAttachment(message: message, fg: fg),
             if (message.content.trim().isNotEmpty) ...[
               if (message.hasAttachment) const SizedBox(height: 6),
               _MessageText(
@@ -2940,143 +2941,6 @@ class _Bubble extends StatelessWidget {
       );
   }
 
-  /// P3-52 / P3-53 (client ruling 3, 2026-08-12): `fileUrl` no longer holds a
-  /// URL. Both attachment buckets are now PRIVATE, so the stored value is a
-  /// bucket-qualified object path that has to be signed before anything can
-  /// open it. Signing is a round-trip, hence the FutureBuilder — and hence the
-  /// memoised resolver, because a chat bubble rebuilds on every new message,
-  /// reaction, hover and scroll, and re-signing on each one would flash the
-  /// image back to its placeholder every time.
-  ///
-  /// A null result means the viewer is not a participant of that room or ticket,
-  /// or the object is gone. That renders as a stated "unavailable" chip rather
-  /// than a broken image — the same rule P10-D2 settled for POD photos.
-  Widget _attachment(Color fg) {
-    return FutureBuilder<String?>(
-      future: resolveAttachmentUrlCached(message.fileUrl),
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return _attachmentPlaceholder(context, fg, spinner: true);
-        }
-        final url = snap.data;
-        if (url == null) {
-          return _attachmentPlaceholder(context, fg, spinner: false);
-        }
-        return _attachmentBody(context, fg, url);
-      },
-    );
-  }
-
-  Widget _attachmentPlaceholder(BuildContext context, Color fg,
-          {required bool spinner}) =>
-      Container(
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: fg.withValues(alpha: 0.10),
-          borderRadius: MlShape.radiusMedium,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (spinner)
-              SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: fg.withValues(alpha: 0.5)),
-              )
-            else
-              Icon(Icons.lock_outline, size: 18, color: fg.withValues(alpha: 0.7)),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                spinner
-                    ? (message.fileName ?? 'Attachment')
-                    : 'Attachment unavailable',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.mlText.titleSmall.copyWith(
-                  color: fg.withValues(alpha: spinner ? 1 : 0.7),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
-  Widget _attachmentBody(BuildContext context, Color fg, String url) {
-    if (message.fileType == 'image') {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: ClipRRect(
-          borderRadius: MlShape.radiusMedium,
-          child: GestureDetector(
-            onTap: () =>
-                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: 240, maxHeight: 220),
-              child: CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (c, _) => Container(
-                  width: 200,
-                  height: 140,
-                  color: fg.withValues(alpha: 0.08),
-                  alignment: Alignment.center,
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: fg.withValues(alpha: 0.5)),
-                  ),
-                ),
-                errorWidget: (c, _, _) => Container(
-                  width: 200,
-                  height: 100,
-                  color: fg.withValues(alpha: 0.08),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.broken_image_outlined,
-                      color: fg.withValues(alpha: 0.5)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    return GestureDetector(
-      onTap: () =>
-          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: fg.withValues(alpha: 0.10),
-          borderRadius: MlShape.radiusMedium,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.insert_drive_file_outlined, size: 22, color: fg),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                message.fileName ?? 'File',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.mlText.titleSmall.copyWith(color: fg),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.download_rounded,
-                size: 18, color: fg.withValues(alpha: 0.7)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Wraps a [_Bubble] with hover-to-react and the reaction chips below it. On

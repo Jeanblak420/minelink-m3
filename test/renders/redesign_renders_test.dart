@@ -5147,7 +5147,7 @@ void main() {
         subtitle: 'Messages',
         selectedRoute: '/messages',
         act: (tester) async {
-          await tester.tap(find.text('People'));
+          await tester.tap(find.text('Contacts'));
           await tester.pump();
         },
       );
