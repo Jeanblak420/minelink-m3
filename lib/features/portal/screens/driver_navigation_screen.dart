@@ -972,12 +972,9 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     }
   }
 
-  String _fmtMeters(double m) => m < 1000
-      ? 'In ${(m / 10).round() * 10} m'
-      : 'In ${(m / 1000).toStringAsFixed(1)} km';
+  String _fmtMeters(double m) => navInDistance(m);
 
-  String _fmtDistance(double m) =>
-      m < 1000 ? '${m.round()} m' : '${(m / 1000).toStringAsFixed(1)} km';
+  String _fmtDistance(double m) => navDistance(m);
 
   /// Puts the camera back on the truck and resumes following.
   ///
@@ -1578,7 +1575,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
       primary = '${_fmtMeters(mtm)} — ${step.instruction}';
       final nextIx = _stepIx + 1;
       if (nextIx < r.steps.length) {
-        secondary = 'then ${r.steps[nextIx].instruction}';
+        secondary = navThenLine(r.steps[nextIx].instruction);
       }
     }
 
@@ -1682,7 +1679,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
       // `est.eta` is `MlTime.now().add(...)` — already a South African wall
       // clock, so it is formatted, not converted again.
       eta = MlTime.calendarClock(etaAt);
-      mins = '${(est.timeLeftS / 60).ceil()} min';
+      mins = '${(est.timeLeftS / 60).ceil()}\u00A0min';
       dist = _fmtDistance(est.distLeftM.toDouble());
       // Late vs the session's original ETA (kept across reroutes).
       final base = _originalEta;
@@ -1690,10 +1687,10 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         final overrunMin = etaAt.difference(base).inMinutes;
         final tones = Theme.of(context).brightness;
         if (overrunMin >= 2) {
-          plan = '+$overrunMin min';
-          planColor = MlTone.error.colors(tones).fg;
+          plan = '+$overrunMin\u00A0min';
+          planColor = navPlanTone(overrunMin).colors(tones).fg;
         } else if (overrunMin <= -2) {
-          plan = '$overrunMin min';
+          plan = '$overrunMin\u00A0min';
           planColor = MlTone.done.colors(tones).fg;
         } else {
           plan = 'on time';
@@ -1832,3 +1829,38 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     );
   }
 }
+
+/// A distance on the banner and HUD — `850 m`, `4.0 km` — joined by a
+/// NO-BREAK space (driver review #12). With a plain space the HUD broke
+/// `4.0 / km` across two lines; a figure without its unit is a different
+/// figure.
+@visibleForTesting
+String navDistance(double m) => m < 1000
+    ? '${m.round()}\u00A0m'
+    : '${(m / 1000).toStringAsFixed(1)}\u00A0km';
+
+/// The banner's countdown — `In 240 m`, rounded to 10 m below a kilometre.
+@visibleForTesting
+String navInDistance(double m) => m < 1000
+    ? 'In ${(m / 10).round() * 10}\u00A0m'
+    : 'In ${(m / 1000).toStringAsFixed(1)}\u00A0km';
+
+/// The banner's second line, `then turn right onto …` (driver review #13):
+/// it continues a sentence, so a capitalised first WORD is lowered. A code
+/// or acronym (`R21`, `N4`) is a name and keeps its capitals.
+@visibleForTesting
+String navThenLine(String instruction) {
+  final lowerFirst = instruction.length > 1 &&
+      RegExp(r'^[A-Z][a-z]').hasMatch(instruction);
+  final rest = lowerFirst
+      ? instruction[0].toLowerCase() + instruction.substring(1)
+      : instruction;
+  return 'then $rest';
+}
+
+/// The HUD's "vs plan" tone (driver review #14). Running late is a warning —
+/// nothing has failed — so it is `warn`, not `error`; red on this screen is
+/// for the destination pin and critical hazards.
+@visibleForTesting
+MlTone navPlanTone(int overrunMin) =>
+    overrunMin >= 2 ? MlTone.warn : MlTone.done;
