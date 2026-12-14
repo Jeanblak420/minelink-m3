@@ -26,6 +26,11 @@ class TripPositionReporter extends ChangeNotifier {
 
   static const pingInterval = Duration(seconds: 30);
 
+  /// The longest a one-off position request may take. Without a limit a cold
+  /// receiver could hold `_sending` true for good, and every later tick
+  /// returned early: tracking looked active and sent nothing.
+  static const fixTimeout = Duration(seconds: 10);
+
   final LiveTrackingService _service;
   final _log = LoggerFactory.getLogger('TripPositionReporter');
 
@@ -33,6 +38,7 @@ class TripPositionReporter extends ChangeNotifier {
   String? _message;
   DateTime? _lastPingAt;
   Position? _latest;
+  DateTime? _latestAt;
   StreamSubscription<Position>? _sub;
   Timer? _timer;
   bool _sending = false;
@@ -68,7 +74,10 @@ class TripPositionReporter extends ChangeNotifier {
         return;
       }
       _sub = Geolocator.getPositionStream(locationSettings: _settings())
-          .listen((p) => _latest = p, onError: (Object e) {
+          .listen((p) {
+        _latest = p;
+        _latestAt = DateTime.now();
+      }, onError: (Object e) {
         _log.w('position stream error: $e');
       });
       _timer = Timer.periodic(pingInterval, (_) => _send());
@@ -124,7 +133,25 @@ class TripPositionReporter extends ChangeNotifier {
     }
     _sending = true;
     try {
-      final p = _latest ?? await Geolocator.getCurrentPosition();
+      final now = DateTime.now();
+      var p = _latest == null
+          ? null
+          : pingableFix(_latest!, receivedAt: _latestAt ?? now, now: now);
+      if (p == null) {
+        final fresh = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: fixTimeout,
+          ),
+        );
+        p = pingableFix(fresh, receivedAt: DateTime.now(), now: DateTime.now());
+      }
+      if (p == null) {
+        // No credible, current position: say nothing rather than report the
+        // truck where it was a minute ago.
+        _log.w('no fresh credible fix — ping skipped');
+        return;
+      }
       final res = await _service.recordPosition(
         lat: p.latitude,
         lng: p.longitude,
@@ -155,6 +182,7 @@ class TripPositionReporter extends ChangeNotifier {
     await _sub?.cancel();
     _sub = null;
     _latest = null;
+    _latestAt = null;
   }
 
   void _set(TripReportingStatus status, String? message) {
@@ -168,4 +196,19 @@ class TripPositionReporter extends ChangeNotifier {
     _teardown();
     super.dispose();
   }
+}
+
+/// The fix to report, or null when there is none worth reporting: older than
+/// [maxAge] since it arrived, or with more than [maxAccuracyM] of error.
+@visibleForTesting
+Position? pingableFix(
+  Position p, {
+  required DateTime receivedAt,
+  required DateTime now,
+  Duration maxAge = const Duration(seconds: 60),
+  double maxAccuracyM = 100,
+}) {
+  if (now.difference(receivedAt) > maxAge) return null;
+  if (p.accuracy.isFinite && p.accuracy > maxAccuracyM) return null;
+  return p;
 }
