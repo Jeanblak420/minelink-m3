@@ -3,6 +3,7 @@
 // your Mine/Supplier dashboard" on a page that showed neither control.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/core/theme/app_theme.dart';
@@ -39,5 +40,18 @@ void main() {
     await _pump(tester, mine: true);
     expect(find.textContaining('your Mine/Supplier dashboard'), findsOneWidget);
     expect(find.text('Mine theme'), findsOneWidget);
+  });
+
+  // Shared review F15: "Colour mode", "Mine theme" and "Density" were
+  // hand-set w800 titleMedium headings in a private _SectionCard.
+  testWidgets('each appearance section opens with MlSectionTitle',
+      (tester) async {
+    await _pump(tester, mine: true);
+    for (final t in const ['Colour mode', 'Mine theme', 'Density']) {
+      expect(
+          find.ancestor(of: find.text(t), matching: find.byType(MlSectionTitle)),
+          findsOneWidget,
+          reason: t);
+    }
   });
 }

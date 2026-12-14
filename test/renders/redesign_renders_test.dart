@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // wants the design system's.
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
+import 'package:flutter_application_1/core/theme/theme_mode_provider.dart';
 import 'package:flutter_application_1/features/profile/services/signature_service.dart';
 import 'package:flutter_application_1/features/tabs/screens/transporter_tab_screen.dart';
 import 'package:flutter_application_1/features/tabs/screens/admin_tab_screen.dart';
@@ -1097,7 +1098,7 @@ void main() {
           brightness: Brightness.light,
           child: const ProfileSetupScreen(),
           title: 'Roadhaul Logistics',
-          subtitle: 'Profile setup',
+          subtitle: 'Account setup',
           orgType: OrgType.transporter,
           role: UserRole.driver,
           selectedRoute: '/portal/driver',
@@ -1317,7 +1318,7 @@ void main() {
           brightness: Brightness.dark,
           child: const ProfileSetupScreen(),
           title: 'Roadhaul Logistics',
-          subtitle: 'Profile setup',
+          subtitle: 'Account setup',
           orgType: OrgType.transporter,
           role: UserRole.driver,
           selectedRoute: '/portal/driver',
@@ -5310,7 +5311,15 @@ void main() {
         subtitle: 'Appearance',
         selectedRoute: '/appearance',
         brightness: Brightness.light,
-        extra: [portalWorkspaceOverride(isMineSupplier: true)],
+        extra: [
+          portalWorkspaceOverride(isMineSupplier: true),
+          // The page reads its selected mode from themeModeProvider, whose
+          // default is DARK — so this light picture showed "Dark" chosen on
+          // a light page (shared review F14). Tell it the truth.
+          themeModeProvider.overrideWith(
+            (ref) => ThemeModeNotifier()..state = ThemeMode.light,
+          ),
+        ],
       );
     });
 

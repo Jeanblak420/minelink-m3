@@ -177,36 +177,16 @@ class _DeactivateAccountCardState extends ConsumerState<DeactivateAccountCard> {
     return _rejectedState(context, req);
   }
 
+  // The section title its sibling sections use (shared review F11). It was
+  // a hand-set w800 titleMedium in red beside a red well; the danger is
+  // carried by the card's copy and its red action, not by a one-off heading.
   Widget _header(BuildContext context,
       {required String title, Widget? trailing}) {
-    final brightness = Theme.of(context).brightness;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const MlIconWell(icon: Icons.person_off_rounded, tone: MlTone.error, size: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.mlText.titleMedium.copyWith(
-              color: MlTone.error.colors(brightness).fg,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: 10),
-          // Flexible, not bare. A Row hands a non-flex child UNBOUNDED width
-          // (CLAUDE.md §10.4), so the status badge measured at its natural
-          // width and its own `overflow: ellipsis` could never engage — the
-          // header simply overflowed instead. At 360px / text scale 1.3 the
-          // "Pending review" badge was inside its box by well under a pixel,
-          // so any change to the badge's metrics tipped it over, and one did.
-          Flexible(child: trailing),
-        ],
-      ],
+    return MlSectionTitle(
+      title,
+      icon: Icons.person_off_rounded,
+      action: trailing,
+      margin: EdgeInsets.zero,
     );
   }
 

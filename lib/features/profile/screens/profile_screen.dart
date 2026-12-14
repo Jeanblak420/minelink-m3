@@ -1073,10 +1073,10 @@ class _AccountSetupLinkCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               if (summary != null)
+                // The figure face, as on Account setup (shared review F5).
                 Text('${summary.completionPercent}%',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: tone.colors(brightness).fg)),
+                    style: context.mlText.figure(
+                        color: tone.colors(brightness).fg, size: 20)),
               const SizedBox(width: 6),
               Icon(Icons.chevron_right_rounded, color: semantic.textFaint),
             ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/time/ml_time.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -64,6 +65,14 @@ class ProfileSetupScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // The page names itself like every other portal page
+                    // (shared review F5); the shell's top bar only labels it.
+                    const MlPageHeader(
+                      title: 'Account setup',
+                      description: 'What your account still needs — documents, '
+                          'details and your signature. Each item says what to '
+                          'do next.',
+                    ),
                     _ProgressHero(setup: setup),
                     const SizedBox(height: 18),
                     for (final category in setup.categories) ...[
@@ -197,10 +206,11 @@ class _ProgressHero extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 '${s.completionPercent}%',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: tone.colors(brightness).fg,
-                    ),
+                // A figure, in the figure face (shared review F5).
+                style: context.mlText.figure(
+                  color: tone.colors(brightness).fg,
+                  size: 30,
+                ),
               ),
             ],
           ),
@@ -295,11 +305,20 @@ class _ItemCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 12),
-          MlButton.primary(
-            label: _actionLabel(),
-            compact: true,
-            onPressed: () => _onAction(context, ref),
-          ),
+          // Loud only where something is owed (shared review F6): "Update"
+          // on a complete item is an option, not a call to action.
+          if (item.status == SetupItemStatus.complete)
+            MlButton.tonal(
+              label: _actionLabel(),
+              compact: true,
+              onPressed: () => _onAction(context, ref),
+            )
+          else
+            MlButton.primary(
+              label: _actionLabel(),
+              compact: true,
+              onPressed: () => _onAction(context, ref),
+            ),
         ],
       ),
     );

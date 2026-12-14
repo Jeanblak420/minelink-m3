@@ -27,8 +27,16 @@ class AccountSecurityScreen extends ConsumerWidget {
     // cards floating in a 560px column with nothing tying them together, and no
     // sentence saying that this is where a password is changed. Photographed
     // 2026-08-21. Every other portal page opens with `MlPageHeader`.
+    //
+    // ONE column for the header and the cards (shared review F13): the header
+    // used to run the full content width above a centred 560px column, so on
+    // a desktop the title began 360px left of the card it introduces.
     Widget page(Widget body) => MlPageBody(
-          child: Column(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const MlPageHeader(
@@ -39,6 +47,8 @@ class AccountSecurityScreen extends ConsumerWidget {
               ),
               body,
             ],
+          ),
+            ),
           ),
         );
 
@@ -55,21 +65,15 @@ class AccountSecurityScreen extends ConsumerWidget {
     }
 
     return page(
-      Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ChangePasswordSection(),
-              SizedBox(height: 18),
-              ProfileSignatureCard(),
-              SizedBox(height: 18),
-              DeactivateAccountCard(),
-            ],
-          ),
-        ),
+      const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChangePasswordSection(),
+          SizedBox(height: 18),
+          ProfileSignatureCard(),
+          SizedBox(height: 18),
+          DeactivateAccountCard(),
+        ],
       ),
     );
   }

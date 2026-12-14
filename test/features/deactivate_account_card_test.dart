@@ -400,4 +400,17 @@ void main() {
       }
     }
   });
+
+  // Shared review F11: the heading was a hand-set w800 titleMedium in red,
+  // where every sibling section on the profile opens with MlSectionTitle.
+  testWidgets('the card opens with the section title its siblings use',
+      (tester) async {
+    await tester.pumpWidget(_host(DeactivateAccountCard(service: _FakeService())));
+    await tester.pumpAndSettle();
+    expect(
+        find.ancestor(
+            of: find.text('Deactivate account'),
+            matching: find.byType(MlSectionTitle)),
+        findsOneWidget);
+  });
 }

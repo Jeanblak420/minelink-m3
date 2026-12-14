@@ -181,26 +181,15 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = MlSemantic.of(context);
     return MlCard(
       hero: false,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: context.mlText.titleMedium.copyWith(
-              color: semantic.textStrong,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: context.mlText.bodyMedium.copyWith(color: semantic.textMuted),
-          ),
-          const SizedBox(height: 16),
+          // The product's section title (shared review F15), not a hand-set
+          // w800 heading.
+          MlSectionTitle(title, subtitle: subtitle),
           child,
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/core/layout/app_breakpoints.dart';
 import 'package:flutter_application_1/features/super_admin/providers/super_admin_providers.dart';
@@ -12,16 +13,20 @@ class CompanyTokenRequestsPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
+    // The product's card at the column's full width, headed like its sibling
+    // sections (shared review F10). It was a stock Card that sized itself to
+    // its content, with a hand-set bold heading and stock buttons.
+    return SizedBox(
+      width: double.infinity,
+      child: MlCard(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const MlSectionTitle(
               'Platform requests',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              icon: Icons.support_agent_rounded,
+              margin: EdgeInsets.zero,
             ),
             const SizedBox(height: 8),
             Text(
@@ -250,12 +255,11 @@ class _RequestAction {
   });
 
   Widget buildButton(BuildContext context, {bool expand = false}) {
-    final button = OutlinedButton.icon(
+    return MlButton.outline(
+      label: label,
+      icon: icon,
+      expand: expand,
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(label),
     );
-    if (!expand) return button;
-    return SizedBox(width: double.infinity, child: button);
   }
 }

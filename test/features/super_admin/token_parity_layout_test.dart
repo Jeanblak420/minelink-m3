@@ -108,13 +108,20 @@ void main() {
       expect(find.text('Renew token'), findsOneWidget);
       expect(find.text('Request new token'), findsOneWidget);
 
-      final narrowButtons = tester.widgetList<SizedBox>(
-        find.descendant(
-          of: find.byType(CompanyTokenRequestsPanel),
-          matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == double.infinity),
-        ),
-      );
-      expect(narrowButtons.length, greaterThanOrEqualTo(3));
+      // Measured, not counted: the three actions stack, each the full width
+      // of the panel's content. (This used to count SizedBox(width:
+      // infinity) wrappers, which pinned how it was built rather than what a
+      // reader sees; the panel moved to MlButton(expand:) on 2026-12-14.)
+      final rects = [
+        for (final t in const ['Request more seats', 'Renew token', 'Request new token'])
+          tester.getRect(find.ancestor(of: find.text(t), matching: find.byType(MlButton)).first),
+      ];
+      expect(rects[1].top, greaterThan(rects[0].bottom - 0.5));
+      expect(rects[2].top, greaterThan(rects[1].bottom - 0.5));
+      for (final r in rects) {
+        expect(r.width, closeTo(rects.first.width, 0.5));
+        expect(r.width, greaterThan(360 * 0.75));
+      }
     });
 
     testWidgets('CompanyTokenRequestsPanel uses wrap on wide width', (tester) async {
