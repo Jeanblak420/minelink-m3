@@ -540,8 +540,15 @@ class _CurrentTripCard extends StatelessWidget {
           ],
           // In-app turn-by-turn navigation (spec 2026-07-16 §4) — primary
           // action; the external-maps "Directions" stays as a fallback.
+          //
+          // ONE filled emphasis (driver review #9). Navigate was the green
+          // `go` and Directions a filled accent, so two loud buttons stacked
+          // over a third (Upload POD). Green is kept for the lifecycle moves
+          // — Start route, Upload POD — that tell the other parties
+          // something; Navigate is the primary action and Directions, the
+          // fallback, is tonal.
           if (onNavigate != null) ...[
-            MlButton.go(
+            MlButton.primary(
                 label: 'Navigate',
                 icon: Icons.navigation_rounded,
                 expand: true,
@@ -549,7 +556,7 @@ class _CurrentTripCard extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           if (onDirections != null) ...[
-            MlButton.primary(
+            MlButton.tonal(
                 label: 'Directions',
                 icon: Icons.near_me_rounded,
                 expand: true,
