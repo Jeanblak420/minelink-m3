@@ -144,4 +144,43 @@ void main() {
       expect(r.transporterNames, contains(self), reason: r.requestId);
     }
   });
+
+  // The waybill number IS the trip reference (CLAUDE.md s4), so a load has
+  // one number on every screen. kWaybills ran one step behind the rest:
+  // CK 84 RT GP's 36.22 t was TRP-000121 on Trips and TRP-000123 in the
+  // recon tables, the buyer's values and the earnings (seen 2026-12-14 in
+  // the first transporter trips render).
+  test('a load carries one reference on every screen', () {
+    final txnOfTrip = {
+      for (final t in kLogistics.trips) t.id: t.transactionId,
+    };
+    final refOfTxn = {for (final w in kWaybills) w.id: w.referenceNumber};
+    for (final r in kTripReconciliations) {
+      final txn = txnOfTrip[r.tripId];
+      if (txn == null) continue;
+      expect(refOfTxn[txn], r.reference,
+          reason: 'trip ${r.tripId}: Trips says ${refOfTxn[txn]}, '
+              'the reconciliation says ${r.reference}');
+    }
+  });
+
+  // One truck, one haulier. The recon fixtures gave BX 09 LM NW to Northline
+  // Carriers while the fleet gives it to Roadhaul as veh-3 — and reused the
+  // id t-3 for Northline's load (2026-12-14).
+  test('a plate belongs to one transporter', () {
+    final owner = <String, String>{
+      for (final s in kFleetStatus) s.registration: kTransporterSelf,
+    };
+    void claim(String? plate, String? by, String where) {
+      if (plate == null || by == null) return;
+      final prior = owner.putIfAbsent(plate, () => by);
+      expect(prior, by, reason: '$plate: $prior and $by ($where)');
+    }
+    for (final r in kRawReconRows) {
+      claim(r.truckReg, r.transporterName, 'raw ${r.waybillNumber}');
+    }
+    for (final r in kTripReconciliations) {
+      claim(r.truckReg, r.transporterName, 'recon ${r.tripId}');
+    }
+  });
 }

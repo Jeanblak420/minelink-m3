@@ -6,7 +6,7 @@
 //
 // The plate at the top of this screen is already `MlType.code`, with a comment
 // saying why: "a plate is a code, not a numeral". Two rows below it the
-// WAYBILL NUMBER — `TRP-000123`, the transaction reference, the same string
+// WAYBILL NUMBER — `TRP-000124`, the transaction reference, the same string
 // the recon table prints in JetBrainsMono — was PlusJakartaSans w600, and so
 // was the net mass. The buyer's Loads & value table one route over prints
 // `INV-2026-0001` and `34.90 t` in mono in the same product; a reference that
@@ -86,7 +86,7 @@ void main() {
     await pump(tester);
 
     expect(
-      familyOf(tester, 'TRP-000123'),
+      familyOf(tester, 'TRP-000124'),
       MlTokens.fontMono,
       reason:
           'the recon table and the buyer\'s Loads & value print this exact '

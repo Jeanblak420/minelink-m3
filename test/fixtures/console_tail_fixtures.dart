@@ -872,7 +872,7 @@ final List<DriverLimitRequest> kDriverLimitRequests = [
     companyId: 'co-transporter-2',
     companyName: 'Northline Carriers',
     vehicleId: 'veh-9',
-    registration: 'BX 09 LM NW',
+    registration: 'NR 31 KP MP',
     currentLimit: 2,
     requestedLimit: 5,
     status: 'approved',
