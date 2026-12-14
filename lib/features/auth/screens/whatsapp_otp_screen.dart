@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/auth/widgets/auth_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_application_1/core/config/supabase_config.dart';
@@ -97,46 +98,22 @@ class _WhatsAppOtpScreenState extends ConsumerState<WhatsAppOtpScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authStateProvider);
-    final semantic = MlSemantic.of(context);
     final errTone = MlTone.error.colors(Theme.of(context).brightness);
     final resendEnabled = !state.isLoading && _resendCooldown == 0;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('WhatsApp verification')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
+    // An auth page like its siblings (shared review F4): the shell's mark,
+    // title voice and credit, and its Back in place of a stock AppBar.
+    return AuthShell(
+      title: 'Enter the code we sent on WhatsApp',
+      subtitle: _number.isNotEmpty
+          ? 'Sent to $_number.'
+          : 'Check WhatsApp for your 6-digit code.',
+      showBackButton: Navigator.of(context).canPop(),
+      onBack: () => Navigator.of(context).maybePop(),
+      child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Center(
-                  child: MlIconWell(
-                    icon: Icons.sms_outlined,
-                    tone: MlTone.done,
-                    size: 64,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Enter the code we sent on WhatsApp',
-                  style: context.mlText.titleMedium.copyWith(
-                    color: semantic.textStrong,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                if (_number.isNotEmpty)
-                  Text('to $_number',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: MlTokens.fontSans,
-                        color: semantic.textMuted,
-                      )),
-                const SizedBox(height: 20),
                 TextField(
                   controller: _codeController,
                   keyboardType: TextInputType.number,
@@ -190,9 +167,6 @@ class _WhatsAppOtpScreenState extends ConsumerState<WhatsAppOtpScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }

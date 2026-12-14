@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/auth/widgets/auth_shell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -95,48 +96,19 @@ class _MandatoryPasswordChangeScreenState
   Widget build(BuildContext context) {
     final semantic = MlSemantic.of(context);
     final errTone = MlTone.error.colors(Theme.of(context).brightness);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Form(
+    // An auth page like its siblings (shared review F4). No Back: this
+    // screen is a gate, and there is nowhere to go until it is passed.
+    return AuthShell(
+      title: 'Set a new password',
+      subtitle: 'Your company account was created by a platform '
+          'administrator. You signed in with a temporary password — now '
+          'choose a personal password you will use from now on.',
+      child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Center(
-                      child: MlIconWell(
-                        icon: Icons.lock_reset_rounded,
-                        tone: MlTone.accent,
-                        size: 64,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Set a new password',
-                      style: context.mlText.titleLarge.copyWith(
-                        color: semantic.textStrong,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Your company account was created by a platform administrator. '
-                      'You signed in with a temporary password — now choose a personal password '
-                      'you will use from now on.',
-                      style: TextStyle(
-                        fontFamily: MlTokens.fontSans,
-                        color: semantic.textMuted,
-                        height: 1.45,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
                     Container(
                       decoration: BoxDecoration(
                         color: MlTone.accent.well(Theme.of(context).brightness),
@@ -226,10 +198,6 @@ class _MandatoryPasswordChangeScreenState
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -884,6 +884,26 @@ void main() {
       );
     });
 
+    // Desktop for both — the shared reviewer's missing list (2026-12-14). They
+    // now sit on AuthShell, so this is the brand panel beside the form.
+    testWidgets('whatsapp otp — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        bareAuth(const WhatsAppOtpScreen(whatsappNumber: '+27 82 000 0001')),
+        const Size(1440, 900),
+        'screen-whatsapp-otp-desktop-dark',
+      );
+    });
+
+    testWidgets('mandatory password change — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        bareAuth(const MandatoryPasswordChangeScreen()),
+        const Size(1440, 900),
+        'screen-mandatory-password-change-desktop-dark',
+      );
+    });
+
     // THE PAGE A CUSTOMER LANDS ON FROM A PASSWORD-RESET EMAIL.
     //
     // It had never been rendered and no test mentioned it, and it was
