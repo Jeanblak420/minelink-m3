@@ -22,6 +22,47 @@ file governs the redesign work.**
 
 ## WHERE THIS SESSION STOPPED — READ THIS FIRST
 
+### Seventh session, 2026-12-14 — PHASE 3 IS DONE
+
+**420 commits**, tree clean of this session's work; the tip is the commit
+carrying this file. **All six Phase 3 tasks are ticked** — Transporter,
+Driver and Shared closed this session; Mine and Buyer were already done.
+Per-screen evidence: `docs/redesign/VERIFICATION.md` → "Transporter portal",
+"Driver app", "Shared surfaces" (each "— DONE 2026-12-14").
+
+**The gate, run in full at the tip:** `flutter analyze` no issues ·
+`flutter test` **3,065 passed, 1 skipped, 0 failed** · `release_guards`
+**0 FAIL** (the four that had failed for sessions are fixed in `4c36da2`)
+and `--selftest` all bite · `_sabotage.py` all caught · codemod,
+`one_clock` selftests OK · dropdown, glyph, one-clock checks pass ·
+`unphotographed_screens` 94/95 named, the last swept · `health_probe` 7/7 ·
+renders **328** green · `flutter build web --release --base-href /app/` OK.
+**`flutter build apk` was NOT run — Jean: leave Android as it is.**
+
+**Before the M3 work this session** (all deployed to minelink.org by hand
+over cPanel, see memory `minelink-org-web-app`): the LOG IN button and the
+Cyber House credit on minelink.org and minelink.org/app/, stale caching, the
+`#/login?from=/app` bug, and the forgot-password flow rebuilt and verified
+live (commit `94a2e50`). **The Phase 3 commits after that are NOT deployed
+to minelink.org/app/** — `build/web` at the tip is ready if Jean wants them.
+
+**The canonical tree, re-checked read-only at the end:** HEAD `df451d0`,
+14163 files, 2 worktrees, 0 files modified today — but **4** modified files,
+not the 3 recorded below: `lib/features/tutorial/services/tutorial_service.dart`
+(+37/−1) changed on **2026-09-10 12:09**, after the baseline was written and
+months before this session. Not this work; not touched. Ask Jean whose it is.
+
+**What is left is Jean's:** Phase 4 needs him in a vehicle with the phone;
+Phase 5 needs migrations applied from the shipping project; the "Decisions
+only Jean can make" list. Recorded for a later pass, not blocking: the
+MlDataTable phone-card alignment, batch-name truncation, the Side A/B chip
+indent, the dock-panel and blocked/ended-banner pictures, two fixture splits
+(the org directory's `co-transporter` vs `FIXTURE-company`; Thandi Mokoena
+missing from the drivers roster), Truck locations vs Truck positions (a
+product question), red "delivered" ticks (a documented decision).
+
+### Sixth session, 2026-08-23 (history)
+
 The tree is **clean of this session's work**, **268 commits**, nothing
 half-applied. **The tip is the commit that carries THIS FILE**, so the count
 above includes it. The last code commit under it is `83304a1` (the shared
@@ -1619,7 +1660,7 @@ Work the phases IN ORDER. Phase 0 start items → Phase 3's remaining tasks → 
 
 - **AFTER EACH TASK IS COMPLETED, MARK IT COMPLETED IMMEDIATELY:** change `- [ ]` to `- [x]` and put an evidence line directly under it:
   `✅ <date> · commit <sha> · proven by <what was run / seen / measured>`
-  Then COMMIT `M3-TASKS.md` together with the work it records. **Never increment a count by hand** — recount with `grep -c '^- \[x\]' M3-TASKS.md` (it is **16** right now).
+  Then COMMIT `M3-TASKS.md` together with the work it records. **Never increment a count by hand** — recount with `grep -c '^- \[x\]' M3-TASKS.md` (it is **20** right now).
 - Jean's rule, verbatim: *"FROM HERE ON FORWARD WITH EVERY TASK, NO TASK SHOULD BE STARTED UNLESS THE PREVIOUS TASK WAS FULLY AND PROPERLY MARKED OFF TRUTHFULLY!"*
 - And, verbatim: *"you're not marking your tasks as you should, AFTER ANY AND EVERY TASK IS COMPLETED IT SHOULD BE MARKED OFF RIGHT AFTER THAT! ONLY IF IT'S 100% TRUE!"* — so: tick the moment it is proven; **REOPEN a tick that is no longer true** (the previous session's end-of-session ticks must not stand in a new session); record progress on an open task as a `▶ IN PROGRESS` line under it and commit the file with the work; a task that cannot move keeps `- [ ]` and gets `⏸ BLOCKED — <on what> — <what unblocks it>`. A blocked or in-progress task is never a done task.
 - A phase gets `Status: DONE <date>` only when every task in it is ticked.
