@@ -311,4 +311,23 @@ void main() {
           reason: 'the company admin lost the company vocabulary');
     }
   });
+
+  // #19 — "Driver Workspace", "Loads Console", "Driver Readiness" in Title
+  // Case; the profile link called the same screen "My workspace"; and the
+  // pushed page printed its name twice, in a stock AppBar over its own header.
+  // The link is on the dashboard's quick-links card.
+  testWidgets('the driver workspace has one name, in sentence case',
+      (tester) async {
+    await pumpDriver(tester); // the dashboard's quick links
+    expect(find.text('My workspace'), findsNothing);
+    await tester.ensureVisible(find.text('Driver workspace'));
+    await tester.tap(find.text('Driver workspace'));
+    await tester.pumpAndSettle();
+    expect(find.text('Driver workspace'), findsOneWidget,
+        reason: 'the workspace names itself more than once (or not at all)');
+    for (final title in ['Driver Workspace', 'Loads Console', 'Driver Readiness']) {
+      expect(find.text(title), findsNothing, reason: '"$title" is Title Case');
+    }
+    expect(find.text('Driver readiness'), findsOneWidget);
+  });
 }

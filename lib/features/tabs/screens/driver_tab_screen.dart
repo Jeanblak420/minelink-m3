@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/employee/providers/employee_provider.dart';
 import 'package:flutter_application_1/features/fleet/models/fleet_vehicle_model.dart';
 import 'package:flutter_application_1/features/fleet/models/vehicle_driver.dart';
 import 'package:flutter_application_1/features/fleet/providers/fleet_provider.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class DriverTabScreen extends ConsumerWidget {
@@ -44,7 +42,9 @@ class DriverTabScreen extends ConsumerWidget {
     ].whereType<String>().where((value) => value.isNotEmpty).length;
 
     return OperationsWorkspace(
-      title: 'Driver Workspace',
+      // Sentence case, and the same name the profile link uses (driver
+      // review #19).
+      title: 'Driver workspace',
       subtitle: company == null
           ? 'Link to a transporter company to access your live driver workspace.'
           : 'View your real driver assignment, document readiness, and company access.',
@@ -85,7 +85,7 @@ class DriverTabScreen extends ConsumerWidget {
           onPressed: () => context.go('/notifications'),
         ),
         WorkspaceAction(
-          label: 'Loads Console',
+          label: 'Loads console',
           icon: Icons.inventory_2_outlined,
           onPressed: companyId == null
               ? null
@@ -99,8 +99,7 @@ class DriverTabScreen extends ConsumerWidget {
               : () => context.go('/communications'),
         ),
       ],
-      sectionTitle: 'Driver Readiness',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.driver),
+      sectionTitle: 'Driver readiness',
       items: [
         if (assignedVehicle != null)
           WorkspaceItem(

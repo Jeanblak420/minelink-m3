@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/company/providers/company_provider.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class BuyerTabScreen extends ConsumerWidget {
@@ -32,7 +31,7 @@ class BuyerTabScreen extends ConsumerWidget {
         .length;
 
     return OperationsWorkspace(
-      title: 'Buyer Workspace',
+      title: 'Buyer workspace',
       subtitle: companyState.company == null
           ? 'Buyer workflows will appear after your company profile has loaded.'
           : 'Monitor live company, employee, and notification activity for ${companyState.company!.companyName}.',
@@ -60,18 +59,18 @@ class BuyerTabScreen extends ConsumerWidget {
       ],
       actions: [
         WorkspaceAction(
-          label: 'Manage Employees',
+          label: 'Manage employees',
           icon: Icons.groups_outlined,
           onPressed: () => context.go('/company-employees'),
           isPrimary: true,
         ),
         WorkspaceAction(
-          label: 'Company Profile',
+          label: 'Company profile',
           icon: Icons.business_outlined,
           onPressed: () => context.go('/profile'),
         ),
         WorkspaceAction(
-          label: 'Operations Hub',
+          label: 'Operations hub',
           icon: Icons.receipt_long_outlined,
           onPressed: () => context.go('/operations?tab=transactions'),
         ),
@@ -81,8 +80,7 @@ class BuyerTabScreen extends ConsumerWidget {
           onPressed: () => context.go('/communications'),
         ),
       ],
-      sectionTitle: 'Buyer Team Activity',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.buyer),
+      sectionTitle: 'Buyer team activity',
       items: employees.take(6).map((employee) {
         return WorkspaceItem(
           title: employee.fullName,

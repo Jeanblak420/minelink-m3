@@ -83,7 +83,14 @@ class MlStatCard extends StatelessWidget {
     this.onTap,
     this.animateValue,
     this.valueBuilder,
+    this.valueMaxLines = 1,
   });
+
+  /// One line for a figure. A workspace metric can carry a NAME instead
+  /// (the driver workspace's "Company" is "Roadhaul Logistics (Pty) Ltd"),
+  /// and one line cut it to "Roadhaul Logistics (P…" on a phone — so a
+  /// caller with a word for a value may allow two.
+  final int valueMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +108,7 @@ class MlStatCard extends StatelessWidget {
         curve: MlMotion.curveOf(context, MlMotion.decelerate),
         builder: (context, v, _) => Text(
           valueBuilder?.call(v) ?? v.toStringAsFixed(0),
-          maxLines: 1,
+          maxLines: valueMaxLines,
           overflow: TextOverflow.ellipsis,
           style: _valueStyle(semantic),
         ),
@@ -109,7 +116,7 @@ class MlStatCard extends StatelessWidget {
     } else {
       valueWidget = Text(
         value,
-        maxLines: 1,
+        maxLines: valueMaxLines,
         overflow: TextOverflow.ellipsis,
         style: _valueStyle(semantic),
       );

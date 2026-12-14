@@ -161,11 +161,13 @@ FleetVehicle? driverAssignedVehicle(
   return null;
 }
 
-void _pushScreen(BuildContext context, String title, Widget screen) {
+/// [title] is null for a screen that prints its own page header, so the
+/// pushed page does not name itself twice.
+void _pushScreen(BuildContext context, String? title, Widget screen) {
   Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: title == null ? null : Text(title)),
         body: SafeArea(child: screen),
       ),
     ),
@@ -962,10 +964,14 @@ class _QuickLinksCard extends StatelessWidget {
           _ProfileRow(
             icon: Icons.local_shipping_outlined,
             tone: MlTone.done,
-            label: 'My workspace',
+            // The screen's own name (driver review #19 — this said "My
+            // workspace" over a page titled "Driver Workspace").
+            label: 'Driver workspace',
             value: 'Assignment, company & notifications',
             onTap: () =>
-                _pushScreen(context, 'My workspace', const DriverTabScreen()),
+                // No AppBar title: the workspace prints its own header, and a
+                // stock title above it named the page twice.
+                _pushScreen(context, null, const DriverTabScreen()),
             last: true,
           ),
         ],
@@ -1198,11 +1204,12 @@ class _TripHistoryList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // A plate is set in the code face everywhere else.
                     Text(
                       t.truckReg ?? 'Trip ${t.id.substring(0, 6)}…',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                      style: context.mlText.code(
                         color: semantic.textStrong,
+                        weight: FontWeight.w700,
                       ),
                     ),
                     Text(

@@ -1,4 +1,5 @@
-import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
+import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 
 import 'package:flutter/material.dart';
 
@@ -74,261 +75,108 @@ class OperationsWorkspace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+    final semantic = MlSemantic.of(context);
+    // Rebuilt in the product's own parts (driver review #19, 2026-12-14). It
+    // was the last page shape outside the design system: a gradient hero
+    // printing the title TWICE (a chip and a w900 sans headline) under a
+    // Title Case "Live Workspace" chip, 190px hand-rolled metric tiles, stock
+    // Material buttons, a bare sans section heading and ListTiles in tinted
+    // boxes. Eight tab screens share it and six are live portal tabs (Admin,
+    // Management, Workspace) that no render had ever photographed.
+    return MlPageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              borderRadius: MlShape.radiusExtraLarge,
-              gradient: LinearGradient(
-                colors: [
-                  Color.alphaBlend(
-                    scheme.primary.withAlpha(42),
-                    scheme.surfaceContainerHighest,
-                  ),
-                  Color.alphaBlend(
-                    scheme.tertiary.withAlpha(18),
-                    scheme.surface,
-                  ),
-                ],
-              ),
-              border: Border.all(color: scheme.outlineVariant.withAlpha(160)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          MlPageHeader(title: title, description: subtitle),
+          if (metrics.isNotEmpty)
+            MlTileGrid(
+              minTileWidth: 220,
+              gap: 12,
               children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _WorkspaceChip(
-                      label: 'Live Workspace',
-                      icon: Icons.blur_on_rounded,
-                    ),
-                    _WorkspaceChip(
-                      label: title,
-                      icon: Icons.dashboard_customize_outlined,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
+                for (final metric in metrics)
+                  MlStatCard(
+                    icon: metric.icon,
+                    value: metric.value,
+                    label: metric.label,
+                    // A metric here can be a name ("Company"), not a figure.
+                    valueMaxLines: 2,
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.45,
-                  ),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          if (metrics.isNotEmpty)
-            Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              children: metrics.map((metric) {
-                return SizedBox(
-                  width: 190,
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withAlpha(190),
-                      borderRadius: MlShape.radiusExtraLarge,
-                      border: Border.all(
-                        color: scheme.outlineVariant.withAlpha(150),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(metric.icon, color: scheme.primary),
-                        const SizedBox(height: 12),
-                        Text(
-                          metric.value,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          metric.label,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: actions.map((action) {
-                if (action.isPrimary) {
-                  return FilledButton.tonalIcon(
-                    onPressed: action.onPressed,
-                    icon: Icon(action.icon),
-                    label: Text(action.label),
-                  );
-                }
-
-                return OutlinedButton.icon(
-                  onPressed: action.onPressed,
-                  icon: Icon(action.icon),
-                  label: Text(action.label),
-                );
-              }).toList(),
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final action in actions)
+                  action.isPrimary
+                      ? MlButton.tonal(
+                          label: action.label,
+                          icon: action.icon,
+                          onPressed: action.onPressed,
+                        )
+                      : MlButton.outline(
+                          label: action.label,
+                          icon: action.icon,
+                          onPressed: action.onPressed,
+                        ),
+              ],
             ),
           ],
           const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  sectionTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (sectionTrailing != null) sectionTrailing!,
-            ],
+          MlSectionTitle(
+            sectionTitle,
+            action: sectionTrailing,
+            margin: const EdgeInsets.only(bottom: 12),
           ),
-          const SizedBox(height: 12),
           if (items.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: scheme.surface.withAlpha(190),
-                borderRadius: MlShape.radiusExtraLarge,
-                border: Border.all(color: scheme.outlineVariant.withAlpha(150)),
-              ),
-              child: Column(
-                children: [
-                  Icon(emptyIcon, size: 48, color: scheme.primary),
-                  const SizedBox(height: 16),
-                  Text(
-                    emptyTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    emptyMessage,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+            MlCard(
+              child: MlEmptyState(
+                icon: emptyIcon,
+                title: emptyTitle,
+                message: emptyMessage,
               ),
             )
           else
-            Column(
-              children: items.map((item) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withAlpha(190),
-                      borderRadius: MlShape.radiusExtraLarge,
-                      border: Border.all(
-                        color: scheme.outlineVariant.withAlpha(150),
+            for (final item in items) ...[
+              MlCard(
+                onTap: item.onTap,
+                child: Row(
+                  children: [
+                    MlIconWell(icon: item.icon, tone: MlTone.accent, size: 44),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            style: context.mlText.titleSmall.copyWith(
+                              color: semantic.textStrong,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.subtitle,
+                            style: context.mlText.bodySmall.copyWith(
+                              color: semantic.textMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: ListTile(
-                      onTap: item.onTap,
-                      leading: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: scheme.primaryContainer.withAlpha(220),
-                          borderRadius: MlShape.radiusLarge,
-                        ),
-                        child: Icon(item.icon, color: scheme.primary),
-                      ),
-                      title: Text(item.title),
-                      subtitle: Text(item.subtitle),
-                      trailing: item.trailing != null
-                          ? Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: scheme.secondaryContainer.withAlpha(200),
-                                borderRadius: MlShape.pill,
-                              ),
-                              child: Text(
-                                item.trailing!,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: scheme.onSecondaryContainer,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
+                    if (item.trailing != null) ...[
+                      const SizedBox(width: 10),
+                      MlStatusBadge.forStatus(item.trailing!),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
           if (footer != null) ...[const SizedBox(height: 20), footer!],
-        ],
-      ),
-    );
-  }
-}
-
-class _WorkspaceChip extends StatelessWidget {
-  final String label;
-  final IconData icon;
-
-  const _WorkspaceChip({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withAlpha(185),
-        borderRadius: MlShape.pill,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
         ],
       ),
     );

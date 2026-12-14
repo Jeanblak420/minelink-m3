@@ -5,7 +5,6 @@ import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/company/providers/company_access_provider.dart';
 import 'package:flutter_application_1/features/employee/models/employee_model.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class ControllerTabScreen extends ConsumerWidget {
@@ -59,19 +58,19 @@ class ControllerTabScreen extends ConsumerWidget {
       ],
       actions: [
         WorkspaceAction(
-          label: 'Weighbridge Console',
+          label: 'Weighbridge console',
           icon: Icons.scale_outlined,
           onPressed: () => context.go('/operations?tab=weighbridge'),
           isPrimary: true,
         ),
         if (canManageEmployees)
           WorkspaceAction(
-            label: 'Manage Employees',
+            label: 'Manage employees',
             icon: Icons.groups_outlined,
             onPressed: () => context.go('/company-employees'),
           ),
         WorkspaceAction(
-          label: 'Open Notifications',
+          label: 'Open notifications',
           icon: Icons.notifications_outlined,
           onPressed: () => context.go('/notifications'),
         ),
@@ -82,13 +81,12 @@ class ControllerTabScreen extends ConsumerWidget {
         ),
         if (!canManageEmployees)
           WorkspaceAction(
-            label: 'My Profile',
+            label: 'My profile',
             icon: Icons.person_outline,
             onPressed: () => context.go('/profile'),
           ),
       ],
-      sectionTitle: 'Readiness Queue',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.controllerWB),
+      sectionTitle: 'Readiness queue',
       items: [
         ...pendingRoleAssignments.take(3).map(_buildPendingRoleItem),
         ...controllers.take(4).map(_buildControllerItem),

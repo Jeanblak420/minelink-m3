@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/company/providers/company_provider.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class MineSupplierTabScreen extends ConsumerWidget {
@@ -56,18 +54,18 @@ class MineSupplierTabScreen extends ConsumerWidget {
       ],
       actions: [
         WorkspaceAction(
-          label: 'Manage Employees',
+          label: 'Manage employees',
           icon: Icons.groups_outlined,
           onPressed: () => context.go('/company-employees'),
           isPrimary: true,
         ),
         WorkspaceAction(
-          label: 'Company Profile',
+          label: 'Company profile',
           icon: Icons.business_outlined,
           onPressed: () => context.go('/profile'),
         ),
         WorkspaceAction(
-          label: 'Operations Hub',
+          label: 'Operations hub',
           icon: Icons.factory_outlined,
           onPressed: () => context.go('/operations?tab=minerals'),
         ),
@@ -77,8 +75,7 @@ class MineSupplierTabScreen extends ConsumerWidget {
           onPressed: () => context.go('/communications'),
         ),
       ],
-      sectionTitle: 'Recent Team Activity',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.mineSupplier),
+      sectionTitle: 'Recent team activity',
       items: recentEmployees.take(6).map((employee) {
         return WorkspaceItem(
           title: employee.fullName,

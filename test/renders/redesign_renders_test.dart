@@ -27,6 +27,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 // wants the design system's.
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
+import 'package:flutter_application_1/features/tabs/screens/transporter_tab_screen.dart';
+import 'package:flutter_application_1/features/tabs/screens/admin_tab_screen.dart';
+import 'package:flutter_application_1/features/tabs/screens/management_tab_screen.dart';
 import 'package:flutter_application_1/features/fleet/widgets/driver_assignment_dialog.dart';
 import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 import 'package:flutter_application_1/core/design/shell/ml_app_shell.dart';
@@ -1523,6 +1526,63 @@ void main() {
 
     // The transporter's missing renders (2026-12-14): phone for maintenance
     // and earnings, desktop for trucks on route.
+    // The portal's Workspace / Admin / Management tabs: live tabs in all three
+    // org portals, all built on OperationsWorkspace, none ever photographed
+    // until the driver pass rebuilt that component (2026-12-14).
+    testWidgets('screen-transporter-workspace-desktop-dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterTabScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Workspace',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/workspace',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'screen-transporter-workspace-desktop-dark',
+      );
+    });
+
+    testWidgets('screen-transporter-admin-tab-desktop-dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const AdminTabScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Admin',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/admin',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'screen-transporter-admin-tab-desktop-dark',
+      );
+    });
+
+    testWidgets('screen-transporter-management-tab-phone-dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const ManagementTabScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Management',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/management',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 1500),
+        'screen-transporter-management-tab-phone-dark',
+      );
+    });
+
     testWidgets('transporter maintenance — phone dark', (tester) async {
       await shoot(
         tester,
@@ -2305,6 +2365,45 @@ void main() {
         'screen-driver-app-dashboard-delivered-phone-dark',
         size: const Size(412, 1600),
         extra: driverDeliveredWeekOverride(),
+      );
+    });
+
+    // The driver's own workspace (quick links → "Driver workspace") and
+    // trip history (Profile → "Trip history"): both reachable, neither ever
+    // photographed — the driver reviewer's missing-renders list, 2026-12-14.
+    testWidgets('driver workspace — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        0,
+        'screen-driver-workspace-phone-dark',
+        size: const Size(412, 1300),
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          final link = find.text('Driver workspace');
+          expect(link, findsOneWidget);
+          await tester.ensureVisible(link);
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(find.text('Driver readiness'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('trip history — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        2,
+        'screen-driver-trip-history-phone-dark',
+        size: const Size(412, 915),
+        extra: driverDeliveredWeekOverride(),
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          final link = find.text('Trip history');
+          expect(link, findsOneWidget);
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(find.textContaining('JD 22 PL MP'), findsWidgets);
+        },
       );
     });
 

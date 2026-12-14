@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/company/providers/company_provider.dart';
 import 'package:flutter_application_1/features/employee/providers/employee_provider.dart';
 import 'package:flutter_application_1/features/fleet/providers/fleet_provider.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class TransporterTabScreen extends ConsumerWidget {
@@ -24,7 +22,7 @@ class TransporterTabScreen extends ConsumerWidget {
         : null;
 
     return OperationsWorkspace(
-      title: 'Transporter Workspace',
+      title: 'Transporter workspace',
       subtitle: companyState.company == null && employeeState.company == null
           ? 'Load your transporter company to manage live fleet and driver records.'
           : 'Manage live fleet, driver assignments, and readiness from one workspace.',
@@ -52,7 +50,7 @@ class TransporterTabScreen extends ConsumerWidget {
       ],
       actions: [
         WorkspaceAction(
-          label: 'Fleet Management',
+          label: 'Fleet management',
           icon: Icons.local_shipping_outlined,
           onPressed: companyId == null
               ? null
@@ -60,12 +58,12 @@ class TransporterTabScreen extends ConsumerWidget {
           isPrimary: true,
         ),
         WorkspaceAction(
-          label: 'Manage Employees',
+          label: 'Manage employees',
           icon: Icons.groups_outlined,
           onPressed: () => context.go('/company-employees'),
         ),
         WorkspaceAction(
-          label: 'Operations Hub',
+          label: 'Operations hub',
           icon: Icons.inventory_2_outlined,
           onPressed: companyId == null
               ? null
@@ -79,8 +77,7 @@ class TransporterTabScreen extends ConsumerWidget {
               : () => context.go('/communications'),
         ),
       ],
-      sectionTitle: 'Fleet Readiness',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.transporter),
+      sectionTitle: 'Fleet readiness',
       items: (fleetState?.activeVehicles ?? []).take(6).map((vehicle) {
         return WorkspaceItem(
           title: vehicle.vehicleRegistrationNumber,

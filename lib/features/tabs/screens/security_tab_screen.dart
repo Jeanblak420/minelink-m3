@@ -5,7 +5,6 @@ import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/company/providers/company_access_provider.dart';
 import 'package:flutter_application_1/features/employee/models/employee_model.dart';
 import 'package:flutter_application_1/features/notifications/providers/notification_provider.dart';
-import 'package:flutter_application_1/features/notifications/widgets/notification_button_tab.dart';
 import 'package:flutter_application_1/features/tabs/widgets/operations_workspace.dart';
 
 class SecurityTabScreen extends ConsumerWidget {
@@ -28,7 +27,7 @@ class SecurityTabScreen extends ConsumerWidget {
         : const <Employee>[];
 
     return OperationsWorkspace(
-      title: 'Security Workspace',
+      title: 'Security workspace',
       subtitle: company == null
           ? 'Security operations will appear after the company profile loads.'
           : 'Review security operations and live access updates for ${company.companyName}.',
@@ -60,20 +59,20 @@ class SecurityTabScreen extends ConsumerWidget {
       actions: [
         if (canManageEmployees)
           WorkspaceAction(
-            label: 'Review Employees',
+            label: 'Review employees',
             icon: Icons.group_outlined,
             onPressed: () => context.go('/company-employees'),
             isPrimary: true,
           ),
         if (!canManageEmployees)
           WorkspaceAction(
-            label: 'Security Console',
+            label: 'Security console',
             icon: Icons.shield_outlined,
             onPressed: () => context.go('/operations?tab=security'),
             isPrimary: true,
           ),
         WorkspaceAction(
-          label: 'Open Notifications',
+          label: 'Open notifications',
           icon: Icons.notifications_outlined,
           onPressed: () => context.go('/notifications'),
         ),
@@ -84,13 +83,12 @@ class SecurityTabScreen extends ConsumerWidget {
         ),
         if (!canManageEmployees)
           WorkspaceAction(
-            label: 'My Profile',
+            label: 'My profile',
             icon: Icons.person_outline,
             onPressed: () => context.go('/profile'),
           ),
       ],
       sectionTitle: 'Security Team and Approvals',
-      sectionTrailing: const NotificationButtonTab(role: UserRole.security),
       items: [
         ...pendingApprovals.take(3).map(_buildPendingItem),
         ...securityEmployees.take(4).map(_buildSecurityItem),
