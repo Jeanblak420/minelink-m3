@@ -1272,3 +1272,47 @@ and light for dashboard, trip, profile, navigation, hazard sheet and drop-off.
 Shared); `AlertDialog` titles in the heavy sans (the POD dialog is one);
 Truck locations and Truck positions are near-identical screens behind two
 quick links — a product question for Jean, not a design fix.
+
+### Shared surfaces — DONE 2026-12-14
+
+Auth pages, profile, settings, the chat dock and Messages, notifications and
+the dialogs every role opens, each looked at in its render. Reviewer:
+`docs/redesign/reviews/2026-08-23-phase3/report_shared.md` (F1–F30). Every
+fix pinned by a test that failed first, or a guard/sabotage that bit.
+
+| Finding | Verdict | Commit |
+|---|---|---|
+| F1 F2 F4 auth pages | one family with the sign-in: brand panel, centred title, credit; OTP and forced-password moved onto `AuthShell` | `5536bab` |
+| F3 F7–F9 F23 F24 F30, driver #18 | 72 Title Case labels to sentences; guard `label-in-title-case` | `c7c7897` |
+| F5 F6 | Account setup has its page header; % in the figure face (and on the profile); "Update" on a complete item is tonal | `4eddcc7` |
+| F10 F11 F15 | Platform requests, Deactivate account, Appearance sections on `MlCard` / `MlSectionTitle` / `MlButton` | `4eddcc7` |
+| F13 | Account & security: header 360px left of its cards — one column | `4eddcc7` |
+| F14 | the light Appearance render showed Dark selected | `4eddcc7` |
+| F12 | already fixed (Add location in the section action slot) | — |
+| F16 F17 | **the Messages screen drew files as EMPTY bubbles** and no reply quote; one shared `ChatAttachment` | `9ed8c41` |
+| F18 | Chats/People vs Conversations/Contacts — one vocabulary | `9ed8c41` |
+| F19 | attachment spinner vs chip nondeterministic; then the chip's 2px height change between the two states | `9ed8c41`, `b8f8dd0` |
+| F22 | "is typing…" said twice in a thread | `9ed8c41` |
+| F28 | **the org-group dialog listed your own company** | `9ed8c41` |
+| F25 | invoice date a field, not a button | `2ef215c` |
+| F26 | codes in mono in dialog titles (`MlCodedTitle`, five sites, source scan) | `2ef215c` |
+| F27 | slide-over titles wrap to two lines | `2ef215c` |
+| F29 | vehicle form's private header and violet well → `MlSectionTitle` | `2ef215c` |
+| F20 | not a product fault: the test renderer has no emoji font | — |
+| F21 | not changed: red "delivered" ticks are a documented decision (`MlChatTone`, S5-19) | — |
+| Messages avatars (light) | **1.55:1** — found by the first light render; tone pair | `bd3a172` |
+| Forgot-password sent | heading said "link" only, page offers the code | `8a0c15c` |
+
+**Render tests 322 → 328:** profile, account & security, notifications and
+messages in light; the forgot-password sent state; the signature pad (plus the
+OTP and forced-password pages earlier in the task).
+
+**Recorded, not changed:** `AlertDialog` titles in the sans (`dialogTheme`) —
+the reviewer lists it as NOT drift; the new-group render still shows the
+fixture's own company because the fixture directory calls Roadhaul
+`co-transporter` while the signed-in fixture company is `FIXTURE-company`
+(the behaviour is pinned by `org_group_dialog_excludes_own_company_test`);
+the dock's settings / contacts / profile panels and the Messages
+blocked/ended banners still have no picture; MlDataTable phone-card
+alignment, batch-name truncation and the Side A/B chip indent wait for a
+table pass; Thandi Mokoena is missing from the drivers roster fixture.
