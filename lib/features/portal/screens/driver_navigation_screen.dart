@@ -2,7 +2,8 @@ import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
@@ -31,7 +32,6 @@ import 'package:flutter_application_1/features/portal/providers/logistics_provid
 import 'package:flutter_application_1/features/portal/providers/trip_waypoint_provider.dart';
 import 'package:flutter_application_1/features/portal/services/navigation_voice.dart';
 import 'package:flutter_application_1/features/portal/services/place_search_service.dart';
-import 'package:flutter_application_1/features/portal/services/routing_service.dart';
 import 'package:flutter_application_1/features/portal/utils/nav_math.dart';
 import 'package:flutter_application_1/features/portal/utils/portal_company_resolution.dart';
 import 'package:flutter_application_1/features/portal/widgets/hazard_report_sheet.dart';
@@ -94,11 +94,22 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
   bool _offloadLeg = false;
 
   NavRoute? _route;
+  RouteTracker? _tracker;
+  final _arrival = ArrivalDetector();
   List<double> _stepStartM = const [];
   bool _fetchingRoute = false;
   bool _routeFailed = false;
 
   LatLng? _pos;
+  double? _accuracyM;
+
+  /// When the last GPS fix arrived. The banner warns once this is older than
+  /// [_gpsLostAfter]: before, a lost signal froze the puck and the countdown
+  /// and nothing on screen said so.
+  DateTime? _lastFixAt;
+  bool _gpsLost = false;
+  Timer? _gpsWatch;
+  static const _gpsLostAfter = Duration(seconds: 12);
   double _heading = 0;
   double _speedKmh = 0;
   double _traveledM = 0;
@@ -180,6 +191,9 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     _motion.dispose();
     _recenterAnim.dispose();
     _posSub?.cancel();
+    _gpsWatch?.cancel();
+    // Leaving the screen ends the guidance: nothing may keep talking.
+    _voice.stop();
     _mapController.dispose();
     super.dispose();
   }
@@ -358,14 +372,27 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     // a waypoint problem can never delay or block navigation.
     unawaited(_ensureWaypoints());
 
+    // The driver may have backed out while the destination resolved (the
+    // geocoding ladder can take seconds). Subscribing after that leaked a
+    // best-for-navigation GPS stream until the process died.
+    if (!mounted) return;
     _posSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 3,
-      ),
-    ).listen(_onPosition, onError: (Object e) => _log.w('position error: $e'));
+      locationSettings: navLocationSettings(),
+    ).listen(
+      _onPosition,
+      onError: (Object e) {
+        // Location switched off or permission revoked mid-trip.
+        _log.w('position error: $e');
+        if (mounted) setState(() => _gpsLost = true);
+      },
+    );
+    _gpsWatch = Timer.periodic(const Duration(seconds: 2), (_) {
+      final at = _lastFixAt;
+      final lost = at != null && DateTime.now().difference(at) > _gpsLostAfter;
+      if (lost != _gpsLost && mounted) setState(() => _gpsLost = lost);
+    });
 
-    if (mounted) setState(() => _loading = false);
+    setState(() => _loading = false);
   }
 
   /// Destination resolution. The server reports what it knows; the ORDER is
@@ -530,6 +557,9 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     final kmh = (p.speed.isFinite ? p.speed : 0) * 3.6;
     setState(() {
       _pos = pos;
+      _accuracyM = p.accuracy.isFinite && p.accuracy > 0 ? p.accuracy : null;
+      _lastFixAt = DateTime.now();
+      _gpsLost = false;
       _speedKmh = kmh < 0 ? 0 : kmh;
       // Heading is noise when stationary — only trust it in motion.
       if (p.heading.isFinite && p.heading >= 0 && _speedKmh > 3) {
@@ -805,18 +835,31 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
       _fetchingRoute = true;
       _routeFailed = false;
     });
-    final zones = await _avoidZones(from, to);
-    final route = await ref
-        .read(routingServiceProvider)
-        .fetchRoute(from, to, avoidLocations: zones);
+    NavRoute? route;
+    try {
+      final zones = await _avoidZones(from, to);
+      if (!mounted) return;
+      route = await ref
+          .read(routingServiceProvider)
+          .fetchRoute(from, to, avoidLocations: zones);
+    } catch (e) {
+      // A throw here used to leave `_fetchingRoute` true for good: no route,
+      // and no retry ever again.
+      _log.w('route fetch failed: $e');
+      route = null;
+    }
     if (!mounted) return;
+    // The truck kept moving while the route was fetched (up to two 12 s
+    // timeouts); measure progress from where it is NOW.
+    from = _pos ?? from;
     setState(() {
       _fetchingRoute = false;
       if (route == null || route.points.length < 2) {
         _routeFailed = true;
       } else {
         _route = route;
-        _stepStartM = stepStartOffsets(route.points, route.steps);
+        _tracker = RouteTracker(route.points);
+        _stepStartM = _tracker!.stepOffsets(route.steps);
         _voice.reset();
         // Seed the progress from where the truck IS, rather than parking on
         // step 0 until the next fix arrives.
@@ -836,12 +879,13 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         _updateProgress(from, to);
       }
     });
-    if (route != null && route.points.length >= 2) _publishRoute(route);
+    final landed = route;
+    if (landed != null && landed.points.length >= 2) _publishRoute(landed);
   }
 
   void _updateProgress(LatLng pos, LatLng destPoint) {
     final r = _route!;
-    final proj = projectOnRoute(r.points, pos);
+    final proj = (_tracker ??= RouteTracker(r.points)).project(pos);
     _traveledM = proj.traveledM;
     _routeSplitIx = proj.segIndex;
     _stepIx = currentStepIndex(_stepStartM, _traveledM);
@@ -853,10 +897,15 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         stepIndex: _stepIx,
         metersToManeuver: mtm,
         instruction: r.steps[_stepIx].instruction,
+        speedKmh: _speedKmh,
       );
     }
 
-    if (isOffRoute(proj.offRouteM)) {
+    final off = isOffRouteFix(proj.offRouteM, accuracyM: _accuracyM);
+    if (off == null) {
+      // Too poor a fix to judge either way: neither start nor clear the
+      // off-route clock.
+    } else if (off) {
       _offRouteSince ??= DateTime.now();
       final offFor = DateTime.now().difference(_offRouteSince!);
       final cooledDown =
@@ -870,10 +919,17 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
       _offRouteSince = null;
     }
 
-    if (!_arrived && hasArrived(pos, destPoint)) {
-      _arrived = true;
+    final arrivedNow = _arrival.update(
+      distanceM: fastMeters(pos, destPoint),
+      accuracyM: _accuracyM,
+      speedKmh: _speedKmh,
+    );
+    if (arrivedNow) {
       _voice.announceArrived();
+      _arrived = true;
       _maybePublishTelemetry(force: true);
+    } else if (_arrived && !_arrival.arrived) {
+      _arrived = false; // drove away again
     }
     setState(() {});
   }
@@ -882,21 +938,33 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     setState(() => _rerouting = true);
     _lastRerouteAt = DateTime.now();
     _voice.announceRerouting();
-    final zones = await _avoidZones(from, to);
-    final route = await RoutingService().fetchRoute(
-      from,
-      to,
-      avoidLocations: zones,
-    );
+    NavRoute? route;
+    try {
+      final zones = await _avoidZones(from, to);
+      if (!mounted) return;
+      // The provider, like the first fetch — `RoutingService()` here bypassed
+      // its configuration and any test override.
+      route = await ref
+          .read(routingServiceProvider)
+          .fetchRoute(_pos ?? from, to, avoidLocations: zones);
+    } catch (e) {
+      _log.w('reroute failed: $e');
+      route = null;
+    } finally {
+      // Always cleared: a throw used to leave `_rerouting` true, and the
+      // screen never rerouted again for the rest of the trip.
+      if (mounted) setState(() => _rerouting = false);
+    }
     if (!mounted) return;
     setState(() {
-      _rerouting = false;
       _offRouteSince = null;
       if (route != null && route.points.length >= 2) {
         _route = route;
-        _stepStartM = stepStartOffsets(route.points, route.steps);
-        _stepIx = 0;
+        _tracker = RouteTracker(route.points);
+        _stepStartM = _tracker!.stepOffsets(route.steps);
         _voice.reset();
+        final p = _pos;
+        if (p != null) _updateProgress(p, to);
       }
     });
     // Reroute keeps the session's original ETA — lateness stays vs the plan.
@@ -1864,3 +1932,24 @@ String navThenLine(String instruction) {
 @visibleForTesting
 MlTone navPlanTone(int overrunMin) =>
     overrunMin >= 2 ? MlTone.warn : MlTone.done;
+
+/// The navigation screen's GPS stream (bug review, 2026-12-14).
+///
+/// Plain `LocationSettings` gave Android its default 5 s interval: at
+/// 100 km/h that is ~140 m between fixes, the puck glided for 750 ms and then
+/// sat still for four seconds, and the "now" voice gate could be stepped over
+/// entirely. One second, with a 3 m filter so a parked truck stays quiet.
+@visibleForTesting
+LocationSettings navLocationSettings() {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return AndroidSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 3,
+      intervalDuration: const Duration(seconds: 1),
+    );
+  }
+  return const LocationSettings(
+    accuracy: LocationAccuracy.bestForNavigation,
+    distanceFilter: 3,
+  );
+}
