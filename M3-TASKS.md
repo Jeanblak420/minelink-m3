@@ -118,7 +118,9 @@ Done when: every route target carries a dated "reviewed against reference" line 
 - [ ] The Android foreground service survives 20+ minutes backgrounded with the screen off
 - [ ] Battery drain over one real trip recorded
 
-The emulator's `adb emu geo fix` drives have already proved the navigation stack; this phase is the physical proof. ⚠️ Live-location sharing writes Jean's real position to `vehicle_positions` — only with his say-so.
+The emulator's `adb emu geo fix` drives have already proved the navigation stack; this phase is the physical proof.
+
+**Pre-road review, 2026-12-14 (done before the drive, all committed):** a bug review and a usability review of navigation + tracking. Fixed: voice says real distances and calls turns earlier at speed (96938f8); stale or inaccurate fixes are never pinged as the truck's position (5850f99); route progress, arrival and off-route rebuilt for real roads — windowed tracker, two-fix arrival, accuracy-aware off-route (bf42b3c); screen redesigned for a cab mount — big distance + turn, big ETA/time/distance, schedule chip, labelled 56 dp actions, End asks first, GPS-lost warning, arrival → Upload POD opens the POD dialog, Trip screen puts the trip first and offers live location on Navigate (c7f9c80, 9433506). Deployed to minelink.org/app/ 2026-12-14 (live main.dart.js md5 = the build). ⚠️ The phone runs the old APK; Jean said leave Android as is, so a new APK is needed (on his say-so) before this phase means anything. Before driving: exempt MineLink M3 from Samsung battery optimisation. ⚠️ Live-location sharing writes Jean's real position to `vehicle_positions` — only with his say-so.
 
 ---
 
