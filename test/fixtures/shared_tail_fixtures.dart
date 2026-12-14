@@ -743,6 +743,18 @@ const List<String> _missingLabels = [
   'Proof of banking details',
 ];
 
+/// What the product asks an EMPLOYEE (here, a driver) for — the labels of the
+/// `audience = 'employee'` rows in `20260807100000`. The prompt used to ask a
+/// driver for a "Tax clearance certificate" because every setup drew from the
+/// company list above (driver review #17).
+const List<String> _employeeMissingLabels = [
+  'Professional driving permit (PrDP)',
+  "Driver's licence",
+  'Medical certificate of fitness',
+  'ID document',
+  'Site induction certificate',
+];
+
 ProfileSetup _setup({
   required int percent,
   int missing = 0,
@@ -766,7 +778,10 @@ ProfileSetup _setup({
         // that dialog showed a reader "Item_0" and invited a fix to a fault
         // that does not exist.
         missingRequired: [
-          for (var i = 0; i < missing; i++) _missingLabels[i % _missingLabels.length],
+          for (var i = 0; i < missing; i++)
+            (audience == 'employee'
+                ? _employeeMissingLabels
+                : _missingLabels)[i % _missingLabels.length],
         ],
         missingCount: missing,
         expiringCount: expiring,

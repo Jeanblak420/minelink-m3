@@ -18,6 +18,7 @@ import 'package:flutter_application_1/features/portal/screens/driver_routes_scre
 import '../../fixtures/portal_capture_fixtures.dart';
 import '../../fixtures/portal_tail_fixtures.dart';
 import '../../fixtures/screen_fixtures.dart';
+import '../../fixtures/shared_tail_fixtures.dart';
 import '../../test_helpers/real_fonts.dart';
 import '../../test_helpers/frozen_clock.dart';
 
@@ -286,5 +287,28 @@ void main() {
     expect(find.textContaining('completed trips'), findsNothing,
         reason: 'one trip still reads "1 completed trips"');
     expect(find.text('1 completed trip'), findsOneWidget);
+  });
+
+  // #17 — the driver's setup prompt asked for a "Tax clearance certificate":
+  // a COMPANY document, under audience 'employee'. The fixture drew every
+  // missing item from the company list, whoever the account was.
+  test('a driver is asked only for a driver\'s documents', () {
+    const companyDocs = [
+      'Tax clearance certificate',
+      'Public liability insurance',
+      'BEE certificate',
+      'Company registration (CIPC)',
+      'Proof of banking details',
+    ];
+    final missing = kDriverProfileSetup.summary.missingRequired;
+    expect(missing, isNotEmpty);
+    for (final label in missing) {
+      expect(companyDocs, isNot(contains(label)),
+          reason: 'a driver is asked for "$label"');
+    }
+    for (final label in kMyProfileSetup.summary.missingRequired) {
+      expect(companyDocs, contains(label),
+          reason: 'the company admin lost the company vocabulary');
+    }
   });
 }
