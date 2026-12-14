@@ -1,7 +1,7 @@
 import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/core/design/components/ml_field_pair.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/core/time/ml_time.dart';
 
@@ -118,11 +118,10 @@ class VehicleDetailsFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionHeader(
-          icon: Icons.confirmation_number_outlined,
-          title: 'Registration',
-          color: scheme.primary,
-        ),
+        // The system's section title (shared review F29), not a private
+        // header with its own well.
+        const MlSectionTitle('Registration',
+            icon: Icons.confirmation_number_outlined, margin: EdgeInsets.zero),
         const SizedBox(height: 12),
         TextFormField(
           controller: registrationController,
@@ -267,11 +266,9 @@ class VehicleDetailsFields extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        _SectionHeader(
-          icon: Icons.local_shipping_outlined,
-          title: 'Vehicle / truck details',
-          color: scheme.tertiary,
-        ),
+        // Was a violet (scheme.tertiary) well: a hue that means nothing here.
+        const MlSectionTitle('Vehicle / truck details',
+            icon: Icons.local_shipping_outlined, margin: EdgeInsets.zero),
         const SizedBox(height: 8),
         Text(
           'Helps identify the unit in fleet lists, operations, and compliance checks.',
@@ -377,45 +374,6 @@ class VehicleDetailsFields extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final Color color;
-
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: MlShape.radiusMedium,
-          ),
-          child: Icon(icon, size: 20, color: color),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
       ],
     );
   }

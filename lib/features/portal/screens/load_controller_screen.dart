@@ -55,6 +55,8 @@ class _LoadControllerScreenState extends ConsumerState<LoadControllerScreen> {
     await showMlSlideOver<void>(
       context,
       title: 'Record load — ${trip.reg}',
+      titleLabel: 'Record load',
+      titleCode: trip.reg,
       width: 460,
       child: _RecordLoadSheet(companyId: companyId, trip: trip),
     );

@@ -152,8 +152,6 @@ class _WaybillModalState extends State<_WaybillModal> {
   Widget build(BuildContext context) {
     final semantic = MlSemantic.of(context);
     final number = widget.waybillNumber?.trim();
-    final title =
-        (number == null || number.isEmpty) ? 'Waybill' : 'Waybill $number';
 
     return Dialog(
       backgroundColor: semantic.surfaceCard,
@@ -175,8 +173,9 @@ class _WaybillModalState extends State<_WaybillModal> {
                       size: 20, color: semantic.textMuted),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      title,
+                    child: MlCodedTitle(
+                      label: 'Waybill',
+                      code: number,
                       style: context.mlText.titleMedium.copyWith(
                         color: semantic.textStrong,
                         fontWeight: FontWeight.w800,

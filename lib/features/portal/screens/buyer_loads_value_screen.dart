@@ -698,12 +698,11 @@ class _InvoiceDialogState extends ConsumerState<_InvoiceDialog> {
                 );
               }),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.event_outlined, size: 18),
-                label: Text(
-                  'Invoice date: ${DateFormat('dd MMM yyyy').format(_date)}',
-                ),
-                onPressed: () async {
+              // A field like every other date in a form (fuel costs,
+              // maintenance), not a button with its label baked into its
+              // value (shared review F25).
+              InkWell(
+                onTap: () async {
                   final picked = await showDatePicker(
                     context: context,
                     initialDate: _date,
@@ -712,6 +711,13 @@ class _InvoiceDialogState extends ConsumerState<_InvoiceDialog> {
                   );
                   if (picked != null && mounted) setState(() => _date = picked);
                 },
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Invoice date',
+                    suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                  ),
+                  child: Text(DateFormat('dd MMM yyyy').format(_date)),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/design/components/ml_coded_title.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_motion.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
@@ -132,6 +133,11 @@ Future<T?> showMlSlideOver<T>(
   required String title,
   required Widget child,
   double width = 380,
+  // When the title names a record by its code, give the two halves and the
+  // code is set in mono (shared review F26). [title] stays the barrier's
+  // semantic label.
+  String? titleLabel,
+  String? titleCode,
   List<Widget>? footer,
 }) {
   return showGeneralDialog<T>(
@@ -183,15 +189,29 @@ Future<T?> showMlSlideOver<T>(
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.mlText.titleMedium.copyWith(
-                                  color: semantic.textStrong,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
+                              // Two lines before it gives up: the end of a
+                              // record title is usually the plate or code
+                              // that says WHICH record (shared review F27).
+                              child: titleCode != null
+                                  ? MlCodedTitle(
+                                      label: titleLabel ?? title,
+                                      code: titleCode,
+                                      separator: ' — ',
+                                      maxLines: 2,
+                                      style: context.mlText.titleMedium.copyWith(
+                                        color: semantic.textStrong,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    )
+                                  : Text(
+                                      title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.mlText.titleMedium.copyWith(
+                                        color: semantic.textStrong,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                             ),
                             IconButton(
                               tooltip: 'Close',

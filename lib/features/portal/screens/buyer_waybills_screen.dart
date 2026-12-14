@@ -231,7 +231,8 @@ class _WaybillEditDialogState extends State<_WaybillEditDialog> {
       // generator, which is the same shape. `scrollable` only engages when
       // the content exceeds the space, so it is inert on a desktop.
       scrollable: true,
-      title: Text('Edit waybill ${widget.waybill.referenceNumber}'),
+      title: MlCodedTitle(
+          label: 'Edit waybill', code: widget.waybill.referenceNumber),
       content: SizedBox(
         width: 420,
         child: Column(

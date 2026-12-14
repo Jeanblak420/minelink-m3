@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_1/core/utils/dialog_utils.dart';
 import 'package:flutter_application_1/features/fleet/models/fleet_vehicle_model.dart';
 import 'package:flutter_application_1/features/fleet/providers/fleet_provider.dart';
 import 'package:flutter_application_1/features/fleet/widgets/vehicle_details_fields.dart';
 import 'package:flutter_application_1/core/utils/friendly_error.dart';
-import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/time/ml_time.dart';
 
 class EditVehicleDialog extends ConsumerStatefulWidget {
@@ -72,7 +72,8 @@ class _EditVehicleDialogState extends ConsumerState<EditVehicleDialog> {
     return AlertDialog(
       insetPadding: DialogUtils.adaptiveInsetPadding(context),
       contentPadding: DialogUtils.adaptiveContentPadding(context),
-      title: Text('Edit ${widget.vehicle.vehicleRegistrationNumber}'),
+      title: MlCodedTitle(
+          label: 'Edit', code: widget.vehicle.vehicleRegistrationNumber),
       content: SizedBox(
         width: DialogUtils.contentMaxWidth(context),
         child: Form(

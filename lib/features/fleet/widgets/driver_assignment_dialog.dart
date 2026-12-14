@@ -1,5 +1,6 @@
 import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
@@ -7,7 +8,6 @@ import 'package:flutter_application_1/features/fleet/models/fleet_vehicle_model.
 import 'package:flutter_application_1/features/fleet/models/vehicle_driver.dart';
 import 'package:flutter_application_1/features/fleet/providers/fleet_provider.dart';
 import 'package:flutter_application_1/core/utils/friendly_error.dart';
-import 'package:flutter_application_1/core/utils/ml_count.dart';
 
 /// Manage the drivers riding one truck (CLAUDE.md §4 driver-per-truck rule):
 /// up to `fleet_vehicles.max_drivers` (default 2) drivers per vehicle, each
@@ -120,7 +120,10 @@ class _DriverAssignmentDialogState
         2;
 
     return AlertDialog(
-      title: Text('Drivers — ${widget.vehicle.vehicleRegistrationNumber}'),
+      title: MlCodedTitle(
+          label: 'Drivers',
+          separator: ' — ',
+          code: widget.vehicle.vehicleRegistrationNumber),
       content: SizedBox(
         width: 440,
         child: driversAsync.when(
