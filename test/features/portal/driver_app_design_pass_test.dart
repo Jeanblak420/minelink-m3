@@ -13,8 +13,10 @@ import 'package:flutter_application_1/core/design/components/ml_components.dart'
 import 'package:flutter_application_1/core/theme/app_theme.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/portal/screens/driver_app_screen.dart';
+import 'package:flutter_application_1/features/portal/screens/driver_routes_screen.dart';
 
 import '../../fixtures/portal_capture_fixtures.dart';
+import '../../fixtures/portal_tail_fixtures.dart';
 import '../../fixtures/screen_fixtures.dart';
 import '../../test_helpers/real_fonts.dart';
 import '../../test_helpers/frozen_clock.dart';
@@ -162,4 +164,69 @@ void main() {
       }
     });
   }
+
+  Future<void> pumpTrip(WidgetTester tester, {List<Override> extra = const []})
+      async {
+    tester.view.physicalSize = const Size(412, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...companyScopeOverrides(
+            role: UserRole.driver, orgType: OrgType.transporter),
+        ...portalCaptureOverrides(),
+        ...extra,
+      ],
+      child: MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const Scaffold(body: DriverRoutesScreen()),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  Finder inSectionTitle(String text) =>
+      find.ancestor(of: find.text(text), matching: find.byType(MlSectionTitle));
+
+  // #5 + #6 — "Current Trip" and "Recent Trips" were Title Case sans w800
+  // headings hand-built inside their cards.
+  testWidgets('the trip tab heads its cards with section titles',
+      (tester) async {
+    await pumpTrip(tester, extra: driverDeliveredWeekOverride());
+    expect(inSectionTitle('Current trip'), findsOneWidget);
+    expect(inSectionTitle('Recent trips'), findsOneWidget);
+    expect(find.text('Current Trip'), findsNothing);
+    expect(find.text('Recent Trips'), findsNothing);
+  });
+
+  // #7 — the strip's figures were sans titleLarge w800.
+  testWidgets('the trip stats strip prints its figures in the figure face',
+      (tester) async {
+    await pumpTrip(tester);
+    final loads = tester.widget<Text>(find.descendant(
+        of: find.ancestor(
+            of: find.text('Loads'), matching: find.byType(Column)).first,
+        matching: find.byType(Text)).first);
+    expect(loads.style?.fontFamily, MlTokens.fontSerif);
+  });
+
+  // #9 — Navigate (green "go") and Directions (filled accent) were two filled
+  // emphases stacked; go is for the lifecycle moves (Start route, Upload POD).
+  testWidgets('Navigate is the one filled action; Directions is tonal',
+      (tester) async {
+    await pumpTrip(tester);
+    BoxDecoration fillOf(String label) => tester
+        .widget<AnimatedContainer>(find
+            .ancestor(of: find.text(label), matching: find.byType(AnimatedContainer))
+            .first)
+        .decoration! as BoxDecoration;
+    final nav = fillOf('Navigate');
+    expect(nav.gradient, isNull, reason: 'Navigate is still the green go fill');
+    expect(nav.color, MlTokens.accent);
+    final dir = fillOf('Directions');
+    expect(dir.color, isNot(MlTokens.accent),
+        reason: 'Directions is a second filled accent button');
+    expect(dir.gradient, isNull);
+  });
 }

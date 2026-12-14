@@ -440,10 +440,6 @@ class _CurrentTripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final semantic = MlSemantic.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final titleStyle = context.mlText.titleLarge.copyWith(
-      color: semantic.textStrong,
-      fontWeight: FontWeight.w800,
-    );
 
     if (trip == null) {
       return MlCard(
@@ -451,8 +447,12 @@ class _CurrentTripCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Current Trip', style: titleStyle),
-            const SizedBox(height: 12),
+            // The product's section head, sentence case (driver review #5).
+            const MlSectionTitle(
+              'Current trip',
+              icon: Icons.local_shipping_outlined,
+              margin: EdgeInsets.only(bottom: 12),
+            ),
             MlEmptyState(
               icon: Icons.local_shipping_outlined,
               title: vehicle == null
@@ -487,13 +487,13 @@ class _CurrentTripCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text('Current Trip', style: titleStyle)),
-              MlStatusBadge.forStatus(status.label, dot: true),
-            ],
+          // Was a Title Case sans w800 `Text` in a Row with the badge
+          // (driver review #5); the badge rides as the section's action.
+          MlSectionTitle(
+            'Current trip',
+            icon: Icons.local_shipping_outlined,
+            action: MlStatusBadge.forStatus(status.label, dot: true),
           ),
-          const SizedBox(height: 16),
           Row(
             children: [
               const MlIconWell(
@@ -699,7 +699,6 @@ class _RecentTripsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final semantic = MlSemantic.of(context);
     // Party-scoped recon rows already carry each trip's POD photo path.
     final podByTrip = <String, String>{};
     final recons =
@@ -713,12 +712,13 @@ class _RecentTripsCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Trips',
-              style: context.mlText.titleMedium.copyWith(
-                color: semantic.textStrong,
-                fontWeight: FontWeight.w800,
-              )),
-          const SizedBox(height: 8),
+          // Was a Title Case sans w800 `Text` (driver review #6).
+          MlSectionTitle(
+            'Recent trips',
+            icon: Icons.history_rounded,
+            meta: mlCount(trips.length, 'trip'),
+            margin: const EdgeInsets.only(bottom: 8),
+          ),
           for (var i = 0; i < trips.length; i++)
             _row(context, trips[i],
                 divided: i > 0, podPhotoPath: podByTrip[trips[i].id]),
