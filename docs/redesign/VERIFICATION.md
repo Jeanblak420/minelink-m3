@@ -1186,3 +1186,55 @@ cell; the overflow sweep caught two 2–6px overflows that two of this session's
 fixes introduced (`31586a9`); a `--name "a|b"` filter is eaten by this shell
 (the `|` became a pipe) and a golden was committed a digit stale until the
 full suite was re-run (`a74f0f0`).
+
+### Transporter portal — DONE 2026-12-14
+
+Same method. The reviewer's 30 findings (`report_transporter.md`) were sorted
+in the fifth session: seven already fixed by earlier passes, three marked
+(Shared). The sixth session closed the fleet register (#4–#9) plus #10, #12,
+#13, #15 and #16. **This session closed the last eight (#3, #14, #18, #20,
+#27, #28, #29, #30) and the reviewer's whole MISSING RENDERS list**, and
+making those pictures found eleven faults nobody had reported.
+
+| route target | verdict | commit |
+|---|---|---|
+| shared `MlDonut` (transporter, buyer, mine dashboards) | **#3** — no legend: four colours and no way to tell which was which. Legend beside the ring where it fits, under it otherwise; the ring keeps its full size on a phone | `db591af` |
+| `/portal/transporter/drivers` | **#14** — hand-rolled `_Stat` tiles; `MlStatCard` in `MlTileGrid` | `88891d3` |
+| `/portal/transporter/request-tracking` | **#18** — the page title repeated as a section title with the same meta, and a requester's "admin review" line on a transporter's page | `5d68e24` |
+| `/portal/transporter/reconciliations` | **#20** — "Reconciliation batches" a bare sans `Text`; `MlSectionTitle`. Phone and desktop whole-page renders added | `c1ae994` |
+| route-detail sheet (`dispatch_route_widgets.dart`) | **#27** — sans title, a bare "Trips" heading, three metrics in body type in the accent; editorial title, `MlSectionTitle`, figures in ink; rand via `mlRand`. First pictures of the sheet | `f38e236` |
+| `/portal/transporter/routes` + sheet trip rows | **#28** — trip status as the tail of a muted subtitle; `MlStatusBadge` beside the mono plate | `25d85e7` |
+| `/portal/transporter/compliance` | **#29** — no head over the document list; `MlSectionTitle('Documents')`, no third copy of the count | `5a45d24` |
+| fixtures | **#30** — the transporter's cost rollup named veh-4 `TN 55 QQ GP` (in no fleet); the shell said "Fixture Haulage" over rows naming the same company "Roadhaul Logistics"; its recon and tracking screens showed Northline's trips. One name; `asTransporter` serves its own rows | `b17b074` |
+| the accept flow (**found by the first pictures of it**) | on a phone the sheet's Decline broke mid-word ("Declin / e"); the #28 badge was cut to "EN ROUTE TO OFFLO…" by a labelled Track button; the truck picker printed plates in sans | `4d6862f` |
+| fixtures (**found by the first transporter trips render**) | `kWaybills` ran one reference behind every other fixture (TRP-000121 vs TRP-000123 for one load), and BX 09 LM NW belonged to two hauliers under one trip id | `ce88972` |
+| `_DispatchStatusChip`, `OrderFillLine` (**found by the first LIGHT render**) | three strings under AA in the light theme: "Available" 1.65:1, "128 / 200 t" 1.81:1, "Accepted" 4.14:1 — raw cyan and a self-tinted chip. `MlStatusBadge` and per-theme tone inks | `2ae3b5c` |
+| `/portal/transporter/maintenance` (**found by the first phone render**) | the schedule card stopped ~20px short of the record card above it | `0876c48` |
+| shared `RawReconView` + `/tons-out` (**found by the first transporter tons-out render**) | "All transporters" as meta and as a one-option filter on a transporter's own table, under a caption naming that filter; filters now appear only where there is a choice | `80ff2ce` |
+| driver-assignment dialog | first pictures showed only "No available drivers" — no fixture had ever carried one; two added, which also gave the drivers screen a real Available count | `8d84153` |
+| `/portal/transporter` dashboard, fleet, trucks on route, truck locations, live map, trips, earnings, fuel & costs, drop-off | reviewed in the renders, no further drift | — |
+
+**Renders added (268 → 303 in the renders suite):** the route sheet (accepted,
+open), routes with a dispatch waiting (phone, desktop, light), assign-trucks
+(phone, desktop), driver assignment (phone, desktop), maintenance / earnings /
+truck locations on a phone, trucks on route and drop-off on desktop, the
+transporter's own trips and tons-out (phone, desktop), the whole recon page
+(phone, desktop), and desktop LIGHT for dashboard, routes, trucks on route,
+drivers, maintenance, earnings, fuel & costs, compliance, request tracking and
+trips. Every one asserts the control it taps, so a missing control fails
+instead of photographing the screen behind it.
+
+**Kept on purpose / not drift:** a dispatch waiting on the transporter reads
+`AVAILABLE` (available to accept — copy, not a defect, and now toned per
+theme); blank map tiles (flutter_test answers HTTP with 400).
+
+**Recorded for other tasks, not fixed here:**
+- (Shared) `MlDataTable`'s phone cards keep the right/centre alignment of the
+  variance pill and the dispute chip, batch party names truncate, and the
+  Side A / Side B version chips are indented unequally —
+  `WeightReconciliationView`, used by buyer, mine and transporter.
+- (Shared) `AlertDialog` titles use the stock heavy sans across the app.
+- Fixtures: the mine and buyer shells have the same split the transporter
+  had (`Fixture Chrome Mine` over rows saying `Iron Hills Mining`, `Fixture
+  Metals` over `Atlas Buyer Group`); and Trucks on route names Thandi Mokoena
+  on JD 22 PL MP while the drivers screen's roster does not list her.
