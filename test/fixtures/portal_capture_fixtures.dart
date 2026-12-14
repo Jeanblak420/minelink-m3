@@ -871,6 +871,29 @@ final List<DispatchedRoute> kDispatches = [
   ),
 ];
 
+/// A dispatch still WAITING on the transporter — the state the routes screen
+/// leads with, and the one whose sheet carries Accept / Decline. Kept out of
+/// [kDispatches] so the dashboards' counts do not move; renders that need it
+/// add it with [withWaitingDispatch].
+final DispatchedRoute kWaitingDispatch = DispatchedRoute(
+  dispatchId: 'dsp-2',
+  transporterCompanyId: 'co-transporter',
+  status: DispatchStatus.dispatched,
+  dispatchedAt: _ago(const Duration(hours: 6)),
+  request: _request(
+      id: 'req-2', status: RequestStatus.approved, commodity: 'Manganese'),
+  transporterPricePerTon: 385,
+  routeId: 'rt-2',
+  routeNumber: 'RT-0047',
+);
+
+/// [kDispatches] with [kWaitingDispatch] in front. Later overrides win, so
+/// this can follow the full override list.
+List<Override> withWaitingDispatch() => [
+      transporterDispatchesProvider
+          .overrideWith((ref, _) async => [kWaitingDispatch, ...kDispatches]),
+    ];
+
 // ---------------------------------------------------------------------------
 // Money — buyer load values, transporter earnings
 // ---------------------------------------------------------------------------

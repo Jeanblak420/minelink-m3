@@ -355,31 +355,43 @@ class _RouteDetailSheet extends ConsumerWidget {
               ],
               if (route.isOpen) ...[
                 const SizedBox(height: 22),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _decline(context, ref),
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        label: const Text('Decline'),
-                      ),
+                // Side by side where they fit; stacked, Accept first, on a
+                // phone — a third of 372px broke "Decline" mid-word
+                // ("Declin / e"), found by photographing this sheet for the
+                // first time (2026-12-14).
+                LayoutBuilder(builder: (context, box) {
+                  final decline = OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: MlTokens.accent,
-                          foregroundColor: MlTokens.navy950,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        onPressed: () => _accept(context, ref),
-                        icon: const Icon(Icons.check_circle_outline, size: 18),
-                        label: const Text('Accept & assign trucks'),
-                      ),
+                    onPressed: () => _decline(context, ref),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    label: const Text('Decline', maxLines: 1),
+                  );
+                  final accept = FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: MlTokens.accent,
+                      foregroundColor: MlTokens.navy950,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                  ],
-                ),
+                    onPressed: () => _accept(context, ref),
+                    icon: const Icon(Icons.check_circle_outline, size: 18),
+                    label: const Text('Accept & assign trucks', maxLines: 1),
+                  );
+                  if (box.maxWidth < 440) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [accept, const SizedBox(height: 10), decline],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: decline),
+                      const SizedBox(width: 12),
+                      Expanded(flex: 2, child: accept),
+                    ],
+                  );
+                }),
               ],
             ],
           ),
@@ -567,13 +579,34 @@ class _TripRow extends StatelessWidget {
               formatTons(trip.netTons!),
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
-      trailing: canTrack
-          ? TextButton.icon(
-              onPressed: () => onTrack!(trip),
-              icon: const Icon(Icons.location_on_outlined, size: 16),
-              label: const Text('Track'),
-            )
-          : null,
+      trailing:
+          canTrack ? TrackTripButton(onPressed: () => onTrack!(trip)) : null,
+    );
+  }
+}
+
+/// "Track" beside a trip row: labelled where there is room, an icon with the
+/// same tooltip on a phone. The label took the width the status badge needs,
+/// and cut "EN ROUTE TO OFFLOAD" to "EN ROUTE TO OFFLO…" at 412px — found by
+/// photographing the routes screen with a dispatch waiting (2026-12-14).
+class TrackTripButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const TrackTripButton({super.key, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < 600) {
+      return IconButton(
+        tooltip: 'Track',
+        onPressed: onPressed,
+        color: MlTokens.accent,
+        icon: const Icon(Icons.location_on_outlined),
+      );
+    }
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.location_on_outlined, size: 16),
+      label: const Text('Track'),
     );
   }
 }
@@ -684,7 +717,11 @@ class _AssignTrucksDialogState extends ConsumerState<_AssignTrucksDialog> {
                   _selected.remove(s.vehicleId);
                 }
               }),
-      title: Text(s.registration),
+      // A plate is a machine identifier: mono, like every other plate in
+      // the product (it was sans here).
+      title: Text(s.registration,
+          style: context.mlText.code(
+              color: MlSemantic.of(context).textStrong, size: 14)),
       subtitle: Text(
         '${s.driversLabel} · ${s.driverCount}/${mlCount(s.maxDrivers, 'driver')}',
       ),

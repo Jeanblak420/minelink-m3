@@ -269,13 +269,7 @@ class _ActiveTripTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: MlSemantic.of(context).textMuted),
             ),
-      trailing: onTrack == null
-          ? null
-          : TextButton.icon(
-              onPressed: onTrack,
-              icon: const Icon(Icons.location_on_outlined, size: 16),
-              label: const Text('Track'),
-            ),
+      trailing: onTrack == null ? null : TrackTripButton(onPressed: onTrack!),
     );
   }
 }

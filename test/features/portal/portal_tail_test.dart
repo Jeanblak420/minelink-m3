@@ -22,6 +22,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
+import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 import 'package:flutter_application_1/core/design/components/ml_stat_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,6 +93,7 @@ void main() {
     Widget screen, {
     double width = 412,
     double height = 2600,
+    List<Override> extra = const [],
   }) async {
     final overflows = <String>[];
     final previous = FlutterError.onError;
@@ -112,6 +115,7 @@ void main() {
         ...companyScopeOverrides(),
         ...portalCaptureOverrides(),
         ...portalTailOverrides(),
+        ...extra,
       ],
       child: MaterialApp(
         theme: AppTheme.darkTheme,
@@ -427,6 +431,42 @@ void main() {
         .toList();
     expect(badges, contains('en route to offload'),
         reason: 'badges on the routes screen: $badges');
+  });
+
+  // Found by photographing the routes screen with a dispatch waiting, which
+  // had never been done (2026-12-14). Three phone-width faults:
+  // the sheet's Decline button broke mid-word ("Declin / e"), the active
+  // trip's status badge was cut to "EN ROUTE TO OFFLO…" by a labelled Track
+  // button, and the truck picker printed plates in sans.
+
+  testWidgets('on a phone, no route label is broken or cut', (tester) async {
+    await pump(tester, const TransporterRoutesScreen(),
+        height: 1700, extra: withWaitingDispatch());
+    for (final status in ['en route to offload', 'loading']) {
+      final badge = find.byWidgetPredicate((w) =>
+          w is MlStatusBadge && w.label.toLowerCase() == status);
+      expect(badge, findsOneWidget);
+      final paragraphs = tester.renderObjectList<RenderParagraph>(
+          find.descendant(of: badge, matching: find.byType(RichText)));
+      expect(paragraphs.any((p) => p.didExceedMaxLines), isFalse,
+          reason: '"$status" badge is truncated on a phone');
+    }
+
+    await tester.tap(find.byType(DispatchRouteCard).first);
+    await tester.pumpAndSettle();
+    final decline = find.text('Decline');
+    await tester.ensureVisible(decline);
+    await tester.pumpAndSettle();
+    final line = tester.renderObject<RenderParagraph>(decline);
+    expect(line.getMaxIntrinsicWidth(double.infinity) <= line.size.width + 0.5,
+        isTrue,
+        reason: 'Decline wraps: ${line.size}');
+
+    await tester.tap(find.text('Accept & assign trucks'));
+    await tester.pumpAndSettle();
+    final plate = tester.widget<Text>(find.text('CK 84 RT GP').last);
+    expect(plate.style?.fontFamily, MlTokens.fontMono,
+        reason: 'the truck picker prints plates in sans');
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',

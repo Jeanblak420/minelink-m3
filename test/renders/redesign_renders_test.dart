@@ -5141,6 +5141,148 @@ void main() {
       );
     });
 
+    // A dispatch WAITING on the transporter: the routes screen's lead band,
+    // its Accept/Decline sheet, and the truck picker behind Accept. None had
+    // ever been photographed (transporter review, missing renders). Every
+    // `act` asserts, like the add-vehicle guard: a missing control fails
+    // instead of photographing the screen behind it.
+    testWidgets('transporter routes, a dispatch waiting — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(1600, 1500),
+        'screen-transporter-routes-waiting-desktop-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('transporter routes, a dispatch waiting — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(412, 1700),
+        'screen-transporter-routes-waiting-phone-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('transporter route sheet, waiting — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(412, 915),
+        'sheet-transporter-route-open-phone-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget,
+              reason: 'no waiting dispatch on screen');
+          await tester.tap(find.byType(DispatchRouteCard).first,
+              warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.text('Accept & assign trucks'), findsOneWidget,
+              reason: 'the open route sheet did not open');
+        },
+      );
+    });
+
+    testWidgets('assign trucks to a route — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(412, 915),
+        'dialog-assign-trucks-phone-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget,
+              reason: 'no waiting dispatch on screen');
+          await tester.tap(find.byType(DispatchRouteCard).first,
+              warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.text('Accept & assign trucks'), findsOneWidget,
+              reason: 'the open route sheet did not open');
+          final accept = find.text('Accept & assign trucks');
+          await tester.ensureVisible(accept);
+          await tester.pumpAndSettle();
+          await tester.tap(accept, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsOneWidget,
+              reason: 'the truck picker did not open');
+        },
+      );
+    });
+
+    testWidgets('assign trucks to a route — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(1600, 1100),
+        'dialog-assign-trucks-desktop-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget,
+              reason: 'no waiting dispatch on screen');
+          await tester.tap(find.byType(DispatchRouteCard).first,
+              warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.text('Accept & assign trucks'), findsOneWidget,
+              reason: 'the open route sheet did not open');
+          final accept = find.text('Accept & assign trucks');
+          await tester.ensureVisible(accept);
+          await tester.pumpAndSettle();
+          await tester.tap(accept, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsOneWidget,
+              reason: 'the truck picker did not open');
+        },
+      );
+    });
+
     // The transporter's route sheet — what they read before accepting a
     // dispatch and, once accepted, the route's metrics and trips. It had never
     // been photographed (transporter review #27 + its missing-renders list).
