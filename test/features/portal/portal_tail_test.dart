@@ -22,6 +22,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/features/portal/services/reconciliation_service.dart';
+import 'package:flutter_application_1/features/portal/screens/portal_tons_out_screen.dart';
 import 'package:flutter_application_1/core/design/components/ml_card.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_maintenance_screen.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
@@ -484,6 +486,32 @@ void main() {
     expect(schedule.left, closeTo(open.left, 0.5));
     expect(schedule.right, closeTo(open.right, 0.5),
         reason: 'schedule card ${schedule.width}px, record card ${open.width}px');
+  });
+
+  // The transporter's own Tons out offered "All transporters" — in its page
+  // meta and as a filter whose only option was itself (first transporter
+  // tons-out render, 2026-12-14). A filter with one option filters nothing.
+  testWidgets('tons out offers a transporter filter only when there is a '
+      'choice', (tester) async {
+    await pump(tester, const PortalTonsOutScreen(),
+        height: 1600,
+        extra: [
+          rawReconRowsProvider
+              .overrideWith((ref, _) async => kTransporterViewRawRecon),
+        ]);
+    expect(find.text('All transporters'), findsNothing,
+        reason: 'a one-haulier table still offers a transporter choice');
+    expect(find.text('All products'), findsNothing,
+        reason: 'one product, still offered as a choice');
+    expect(find.textContaining('Filter by transporter'), findsNothing,
+        reason: 'the caption names a filter that is not there');
+  });
+
+  testWidgets('and keeps it where there are several hauliers',
+      (tester) async {
+    await pump(tester, const PortalTonsOutScreen(), height: 1600);
+    expect(find.text('All transporters'), findsOneWidget,
+        reason: 'the mine, with several hauliers, lost its filter');
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',

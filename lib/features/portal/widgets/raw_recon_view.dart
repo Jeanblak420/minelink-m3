@@ -237,9 +237,11 @@ class _RawReconViewState extends ConsumerState<RawReconView> {
             ),
           ),
           const SizedBox(height: 4),
+          // Was followed by "Filter by transporter for the transporter-based
+          // view" — false on a transporter's own tables, where there is no
+          // such filter (2026-12-14). Where the filter exists it says so.
           Text(
-            'Every check-in → check-out exactly as captured. Filter by '
-            'transporter for the transporter-based view of the same data.',
+            'Every check-in → check-out exactly as captured.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: semantic.textMuted),
@@ -358,26 +360,32 @@ class _RawReconViewState extends ConsumerState<RawReconView> {
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      _filter(
-                        'Transporter',
-                        all: 'All transporters',
-                        _transporter,
-                        transporters,
-                        (v) => setState(() => _transporter = v),
-                      ),
-                      _filter(
-                        'Product',
-                        all: 'All products',
-                        _product,
-                        products,
-                        (v) => setState(() => _product = v),
-                      ),
+                      // Only where there is a choice. On a transporter's own
+                      // tables every row is theirs, and the filter offered
+                      // "All transporters" over a list of one (2026-12-14).
+                      if (transporters.length > 1 || _transporter != null)
+                        _filter(
+                          'Transporter',
+                          all: 'All transporters',
+                          _transporter,
+                          transporters,
+                          (v) => setState(() => _transporter = v),
+                        ),
+                      if (products.length > 1 || _product != null)
+                        _filter(
+                          'Product',
+                          all: 'All products',
+                          _product,
+                          products,
+                          (v) => setState(() => _product = v),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   _ExcelReconTable(
                     rows: filtered,
-                    cards: widget.cardsOnPhone &&
+                    cards:
+                        widget.cardsOnPhone &&
                         MlWindowClass.of(context).usesBottomNav,
                     onWaybillTap: (row) => showWaybillModal(
                       context,
@@ -684,8 +692,9 @@ class _ExcelReconTable extends StatelessWidget {
     // §4: DATE displays only on the first row of each date group.
     // Already a South African wall clock — see the note on `csvRows`.
     final date = MlTime.calendarDay(r.tripDate);
-    final prevDate =
-        index == 0 ? null : MlTime.calendarDay(rows[index - 1].tripDate);
+    final prevDate = index == 0
+        ? null
+        : MlTime.calendarDay(rows[index - 1].tripDate);
     final showDate = date != prevDate;
 
     String time(DateTime? t) => t == null ? '—' : MlTime.calendarClock(t);
@@ -798,8 +807,13 @@ class _ExcelReconTable extends StatelessWidget {
     );
   }
 
-  Widget _cardValue(BuildContext context, MlSemantic semantic, RawReconRow r,
-      int col, String Function(DateTime?) time) {
+  Widget _cardValue(
+    BuildContext context,
+    MlSemantic semantic,
+    RawReconRow r,
+    int col,
+    String Function(DateTime?) time,
+  ) {
     final c = _cols[col];
     // Left-aligned in a card: the grid right-aligns figures to line up a
     // column of them, and a card has no column.
@@ -815,12 +829,14 @@ class _ExcelReconTable extends StatelessWidget {
       7 => r.sourceName ?? '—',
       8 => r.customerName ?? '—',
       9 => r.netMass == null ? '—' : '${r.netMass!.toStringAsFixed(2)} t',
-      10 => r.deliveredTons == null
-          ? '—'
-          : '${r.deliveredTons!.toStringAsFixed(2)} t',
-      11 => r.varianceTons == null
-          ? '—'
-          : '${r.varianceTons!.toStringAsFixed(2)} t',
+      10 =>
+        r.deliveredTons == null
+            ? '—'
+            : '${r.deliveredTons!.toStringAsFixed(2)} t',
+      11 =>
+        r.varianceTons == null
+            ? '—'
+            : '${r.varianceTons!.toStringAsFixed(2)} t',
       12 => r.podPhotoPath == null ? '—' : 'View',
       _ => time(r.timeOut),
     };
@@ -832,8 +848,14 @@ class _ExcelReconTable extends StatelessWidget {
     }
     if (col == _colVariance) {
       return _varianceText(
-          context, semantic, left, value, r.varianceTons, r.netMass,
-          align: Alignment.centerLeft);
+        context,
+        semantic,
+        left,
+        value,
+        r.varianceTons,
+        r.netMass,
+        align: Alignment.centerLeft,
+      );
     }
     return _valueText(semantic, left, value);
   }

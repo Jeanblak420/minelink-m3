@@ -19,15 +19,16 @@ final _log = LoggerFactory.getLogger('PortalTonsOutScreen');
 /// Unknown / inaccessible ids resolve to null → unfiltered view, non-fatally.
 final _transporterNameProvider = FutureProvider.autoDispose
     .family<String?, String>((ref, transporterId) async {
-  try {
-    final company =
-        await ref.watch(companyRepositoryProvider).getById(transporterId);
-    return company.companyName;
-  } catch (e) {
-    _log.w('Could not resolve transporter $transporterId: $e');
-    return null;
-  }
-});
+      try {
+        final company = await ref
+            .watch(companyRepositoryProvider)
+            .getById(transporterId);
+        return company.companyName;
+      } catch (e) {
+        _log.w('Could not resolve transporter $transporterId: $e');
+        return null;
+      }
+    });
 
 /// Glue for `/portal/{org}/tons-out[/:transporterId]` (phase-2 nav merge T4):
 /// the raw recon table ("tons out") company-scoped via the same resolution the
@@ -50,14 +51,19 @@ class PortalTonsOutScreen extends ConsumerWidget {
             // itself knows is which transporter it was opened for, and that
             // is exactly the context the reader needs — the table below is
             // pre-filtered and would otherwise look like the whole set.
-            meta: transporter == null
-                ? 'All transporters'
-                : 'Filtered to one transporter',
+            // Only when filtered: unfiltered, the table IS the whole set and
+            // needs no note — and "All transporters" was a false note on a
+            // transporter's own page, where there is one (2026-12-14).
+            meta: transporter == null ? null : 'Filtered to one transporter',
             description:
                 'Every check-in → check-out as captured, with live Day / Week / '
                 'Month / Year / Total cards and Excel/CSV/PDF export.',
           ),
-          RawReconView(cardsOnPhone: true, companyId: companyId, initialTransporter: transporter),
+          RawReconView(
+            cardsOnPhone: true,
+            companyId: companyId,
+            initialTransporter: transporter,
+          ),
           const SizedBox(height: 60),
         ],
       ),
