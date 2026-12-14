@@ -834,6 +834,25 @@ void main() {
       );
     });
 
+    // The state somebody is actually in after asking for a reset: "check your
+    // email" and the way on to the code. Reached only after a successful send,
+    // so the fixture auth notifier accepts the send without dialling.
+    testWidgets('forgot password sent — phone dark', (tester) async {
+      await shoot(
+        tester,
+        bareAuth(const ForgotPasswordScreen(), overrides: [authOverride()]),
+        const Size(412, 915),
+        'screen-forgot-password-sent-phone-dark',
+        act: (tester) async {
+          await tester.enterText(
+              find.byType(TextFormField).first, 'operator@fixture.co.za');
+          await tester.tap(find.text('Send reset instructions'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        },
+      );
+    });
+
     // THE NOT-FOUND SCREEN. Until 2026-08-22 this was go_router's own default
     // — a bare app bar and the raw text "GoException: no routes for location:
     // /...". It is a screen a real user reaches from a stale link, and it had
@@ -5267,6 +5286,27 @@ void main() {
         'screen-account-security-phone-dark',
         subtitle: 'Account & security',
         selectedRoute: '/account-security',
+      );
+    });
+
+    // The signature pad, opened from the card the way a user opens it. Every
+    // waybill and POD signature is drawn here once, and it had no picture.
+    testWidgets('signature pad — phone dark', (tester) async {
+      await shootShared(
+        tester,
+        const AccountSecurityScreen(),
+        const Size(412, 915),
+        'dialog-signature-pad-phone-dark',
+        subtitle: 'Account & security',
+        selectedRoute: '/account-security',
+        act: (tester) async {
+          final add = find.text('Add signature');
+          await tester.ensureVisible(add);
+          await tester.pump();
+          await tester.tap(add);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+        },
       );
     });
 

@@ -215,6 +215,11 @@ class FixtureAuthStateNotifier extends AuthStateNotifier {
     if (_pinned) return;
     super.state = value;
   }
+
+  /// Accepted without dialling, so the forgot-password screen's "sent" state
+  /// can be photographed — it is reached only after a successful send.
+  @override
+  Future<void> resetPassword(String email) async {}
 }
 
 /// An [AuthStateNotifier] with NO session, for handing to a notifier whose

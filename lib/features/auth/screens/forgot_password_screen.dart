@@ -83,7 +83,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       // are already locked out.
       title: _emailSent ? 'Check your email' : 'Forgot your password?',
       subtitle: _emailSent
-          ? 'We sent a secure reset link to your email address.'
+          ? 'We sent a reset link and a code to your email address.'
           : 'Enter the email address linked to your account and we’ll send you password reset instructions.',
       showBackButton: true,
       onBack: () {
