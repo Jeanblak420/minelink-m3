@@ -113,29 +113,31 @@ void main() {
   // platform text scale to 1.3.
   for (final width in const [360.0, 412.0]) {
     for (final scale in const [1.0, 1.3]) {
-      testWidgets('the stat pair stays level at ${width.toInt()}px x $scale',
-          (tester) async {
+      // Since driver review #2 + #20 the four figures are MlStatCards in an
+      // MlTileGrid: one column on a phone (two abreast would cut "34.9 t"
+      // beside its icon well at 360px). A wrapped label then grows one card
+      // in a column, which is fine; what must hold is the column itself.
+      testWidgets('the stat cards form one clean column at ${width.toInt()}px '
+          'x $scale', (tester) async {
         await pumpDriver(tester, width: width, textScale: scale);
 
         Rect cardOf(String label) {
           final text = find.text(label);
           expect(text, findsOneWidget, reason: '"$label" is not on screen');
           return tester.getRect(
-            find.ancestor(of: text, matching: find.byType(MlCard)).first,
+            find.ancestor(of: text, matching: find.byType(MlStatCard)).first,
           );
         }
 
         final loads = cardOf('Loads this week');
         final tons = cardOf('Tons loaded this week');
 
-        expect(tons.height, closeTo(loads.height, 1.0),
-            reason: 'the two cards in the top row are ${loads.height} and '
-                '${tons.height} tall. `_MiniStat`\'s label wraps instead of '
-                'truncating, so a longer label grows one card and the pair '
-                'sits crooked — pick a shorter label rather than shipping '
-                'that.');
-        expect(tons.top, closeTo(loads.top, 1.0),
-            reason: 'the cards no longer share a top edge');
+        expect(tons.left, closeTo(loads.left, 0.5));
+        expect(tons.right, closeTo(loads.right, 0.5),
+            reason: 'the cards in the column are different widths');
+        expect(tons.top, greaterThan(loads.bottom),
+            reason: 'two cards share a row on a phone, where the figure '
+                'has no room beside the icon well');
       });
     }
   }

@@ -3,6 +3,7 @@
 // driver_week_figures_name_their_basis_test.dart: real fonts, the capture
 // fixtures, a frozen clock.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,4 +72,50 @@ void main() {
             matching: find.byType(MlPageHeader)),
         findsOneWidget);
   });
+
+  // #2 + #20 — the four week/all-time figures were a hand-rolled `_MiniStat`
+  // (sans w800 numerals, no tone bar) in a fixed 2x2, even on a tablet.
+  const statLabels = [
+    'Loads this week',
+    'Tons loaded this week',
+    'Deliveries',
+    'Total tons',
+  ];
+
+  testWidgets('the dashboard figures are MlStatCards, four abreast on a '
+      'tablet', (tester) async {
+    await pumpDriver(tester, width: 1024);
+    final tops = <double>[];
+    for (final label in statLabels) {
+      final card = find.ancestor(
+          of: find.text(label), matching: find.byType(MlStatCard));
+      expect(card, findsOneWidget, reason: '"$label" is not an MlStatCard');
+      tops.add(tester.getRect(card).top);
+    }
+    for (final t in tops) {
+      expect(t, closeTo(tops.first, 0.5),
+          reason: 'on a 1024px tablet the four figures sit in more than one '
+              'row: $tops');
+    }
+  });
+
+  for (final width in const [360.0, 412.0]) {
+    for (final scale in const [1.0, 1.3]) {
+      testWidgets('no dashboard figure is cut at ${width.toInt()}px x $scale',
+          (tester) async {
+        await pumpDriver(tester, width: width, textScale: scale);
+        for (final label in statLabels) {
+          final card = find.ancestor(
+              of: find.text(label), matching: find.byType(MlStatCard));
+          expect(card, findsOneWidget);
+          for (final p in tester.renderObjectList<RenderParagraph>(
+              find.descendant(of: card, matching: find.byType(RichText)))) {
+            expect(p.didExceedMaxLines, isFalse,
+                reason: '"${p.text.toPlainText()}" is cut in the "$label" '
+                    'card');
+          }
+        }
+      });
+    }
+  }
 }

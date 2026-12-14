@@ -65,19 +65,23 @@ class _DriverAppScreenState extends State<DriverAppScreen> {
       // The Trip tab carries the same header as the other two, so its chat
       // button and bell sit where they do on Dashboard and Profile.
       1 => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                  _gutter(context), _gutter(context), _gutter(context), 0),
-              child: const _DashboardHeader(
-                title: 'Trip',
-                subtitle: 'Your current load',
-              ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              _gutter(context),
+              _gutter(context),
+              _gutter(context),
+              0,
             ),
-            const Expanded(child: DriverRoutesScreen()),
-          ],
-        ),
+            child: const _DashboardHeader(
+              title: 'Trip',
+              subtitle: 'Your current load',
+            ),
+          ),
+          const Expanded(child: DriverRoutesScreen()),
+        ],
+      ),
       _ => const DriverProfileTab(),
     };
 
@@ -281,7 +285,8 @@ class DriverDashboardTab extends ConsumerWidget {
                   '${currentReq?.loadingPoint ?? '?'} → '
                       '${currentReq?.offloadingPoint ?? '?'}';
         // Words, not a bare dash, when the driver has no truck yet.
-        final heroPlate = current?.truckReg ??
+        final heroPlate =
+            current?.truckReg ??
             myVehicle?.vehicleRegistrationNumber ??
             'No truck yet';
 
@@ -320,80 +325,48 @@ class DriverDashboardTab extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              // `IntrinsicHeight` + `stretch`, so the pair CANNOT sit crooked.
-              //
-              // `_MiniStat`'s label has no `maxLines` — it wraps rather than
-              // truncating, which is right for a label a driver has to read
-              // outdoors. But a `Row` of two `Expanded` cards centres children
-              // of different heights, so the moment one label wrapped and the
-              // other did not the two cards sat 20px out of line. Measured on
-              // renaming the tonnage card: 134 px beside 154 px at 360 px, and
-              // 150 beside 176 at text scale 1.3.
-              //
-              // Trimming the words to match lengths would be fixing the
-              // symptom, and it would come back the next time a label changed.
-              //
-              // NOT bare `CrossAxisAlignment.stretch`: this Row sits in a
-              // scrollable Column, so its cross axis is unbounded and stretch
-              // alone throws "BoxConstraints forces an infinite height"
-              // (CLAUDE.md §10.4). `IntrinsicHeight` bounds it to the taller
-              // child first, which is exactly the height wanted.
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.local_shipping_outlined,
-                        tone: MlTone.accent,
-                        value: '${weekLoads.length}',
-                        label: 'Loads this week',
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.monitor_weight_outlined,
-                        tone: MlTone.transit,
-                        value: formatTons(weekTons),
-                        // "loaded", because the chart further down this same
-                        // screen is headed `Tons delivered / This week` and
-                        // shows a DIFFERENT figure — 170.5 t here against
-                        // 136.3 t there, measured on a real driver 2026-08-23
-                        // with one load weighed and still on the road. Both are
-                        // right; only one of the two labels said what it
-                        // counted, and the driver is paid on the other one.
-                        label: 'Tons loaded this week',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              // The all-time pair, held level the same way — see above.
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.check_circle_outline,
-                        tone: MlTone.done,
-                        value: '${delivered.length}',
-                        label: 'Deliveries',
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _MiniStat(
-                        icon: Icons.scale_outlined,
-                        tone: MlTone.atMine,
-                        value: formatTons(totalTons),
-                        label: 'Total tons',
-                      ),
-                    ),
-                  ],
-                ),
+              // The product's stat tile, in the product's grid (driver review
+              // #2 + #20). These were a hand-rolled `_MiniStat` — sans w800
+              // numerals, no tone bar — in a fixed 2x2 that stayed 2x2 on a
+              // tablet. One column on a phone: two MlStatCards abreast leave
+              // ~65px for "34.9 t" beside the icon well at 360px, and the
+              // figure would be cut. Four abreast once there is room.
+              MlTileGrid(
+                minTileWidth: 220,
+                gap: 12,
+                children: [
+                  MlStatCard(
+                    icon: Icons.local_shipping_outlined,
+                    tone: MlTone.accent,
+                    value: '${weekLoads.length}',
+                    label: 'Loads this week',
+                  ),
+                  MlStatCard(
+                    icon: Icons.monitor_weight_outlined,
+                    tone: MlTone.transit,
+                    value: formatTons(weekTons),
+                    // "loaded", because the chart further down this same
+                    // screen is headed `Tons delivered / This week` and
+                    // shows a DIFFERENT figure — 170.5 t here against
+                    // 136.3 t there, measured on a real driver 2026-08-23
+                    // with one load weighed and still on the road. Both are
+                    // right; only one of the two labels said what it
+                    // counted, and the driver is paid on the other one.
+                    label: 'Tons loaded this week',
+                  ),
+                  MlStatCard(
+                    icon: Icons.check_circle_outline,
+                    tone: MlTone.done,
+                    value: '${delivered.length}',
+                    label: 'Deliveries',
+                  ),
+                  MlStatCard(
+                    icon: Icons.scale_outlined,
+                    tone: MlTone.atMine,
+                    value: formatTons(totalTons),
+                    label: 'Total tons',
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               DriverLiveTrackingCard(hasActiveTrip: active.isNotEmpty),
@@ -779,59 +752,6 @@ class _ActiveTripHero extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MiniStat extends StatelessWidget {
-  final IconData icon;
-  final MlTone tone;
-  final String value;
-  final String label;
-  const _MiniStat({
-    required this.icon,
-    required this.tone,
-    required this.value,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final semantic = MlSemantic.of(context);
-    return MlCard(
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MlIconWell(icon: icon, tone: tone, size: 38, radius: 11),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.mlText.headlineSmall.copyWith(
-                    color: semantic.textStrong,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 1),
-          Text(
-            label,
-            style: context.mlText.bodyMedium.copyWith(
-              color: semantic.textMuted,
-            ),
-          ),
-        ],
       ),
     );
   }
