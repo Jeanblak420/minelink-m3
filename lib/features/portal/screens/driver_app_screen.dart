@@ -1205,7 +1205,9 @@ class _TripHistoryList extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${MlTime.sast(t.updatedAt).toString().substring(0, 16)}'
+                      // One vocabulary for a moment (driver review #11): this printed
+                      // `DateTime.toString()` cut at 16 — "2026-08-12 09:41".
+                      '${MlTime.stamp(t.updatedAt)}'
                       '${t.netTons != null ? ' · ${formatTons(t.netTons!)}' : ''}',
                       style: context.mlText.bodySmall.copyWith(
                         color: semantic.textMuted,
