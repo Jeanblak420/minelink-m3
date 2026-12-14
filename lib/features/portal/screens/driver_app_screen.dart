@@ -786,55 +786,38 @@ class _WeekChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tons delivered',
-                      style: context.mlText.titleMedium.copyWith(
-                        color: semantic.textStrong,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'This week',
-                      style: context.mlText.bodyMedium.copyWith(
-                        color: semantic.textMuted,
-                      ),
-                    ),
-                  ],
+          // The product's section head (driver review #3): this was a sans
+          // w800 "Tons delivered" over a muted "This week", hand-built, with
+          // the week total in the monospace code face.
+          MlSectionTitle(
+            'Tons delivered',
+            icon: Icons.bar_chart_rounded,
+            meta: 'This week',
+            margin: EdgeInsets.zero,
+            action: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formatTons(weekTotal),
+                  style: context.mlText.figure(
+                    color: semantic.textStrong,
+                    size: 22,
+                  ),
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
+                if (prevWeekTotal > 0)
                   Text(
-                    formatTons(weekTotal),
-                    style: context.mlText.code(
-                      color: semantic.textStrong,
-                      size: 22,
-                      weight: FontWeight.w800,
+                    '${deltaUp ? '▲' : '▼'} '
+                    '${formatTons(delta.abs())} vs last week',
+                    style: context.mlText.labelMedium.copyWith(
+                      color: (deltaUp ? MlTone.done : MlTone.warn)
+                          .colors(brightness)
+                          .fg,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (prevWeekTotal > 0)
-                    Text(
-                      '${deltaUp ? '▲' : '▼'} '
-                      '${formatTons(delta.abs())} vs last week',
-                      style: context.mlText.labelMedium.copyWith(
-                        color: (deltaUp ? MlTone.done : MlTone.warn)
-                            .colors(brightness)
-                            .fg,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           // NOTHING DELIVERED THIS WEEK IS A SENTENCE, NOT A CHART.

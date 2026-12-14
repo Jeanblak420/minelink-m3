@@ -118,4 +118,25 @@ void main() {
       });
     }
   }
+
+  // #3 — "Tons delivered" / "This week" was a sans w800 heading over a muted
+  // line, hand-built inside the card, and the week total printed in the
+  // monospace code face.
+  testWidgets('the week chart has a section title and an editorial figure',
+      (tester) async {
+    await pumpDriver(tester);
+    expect(
+        find.ancestor(
+            of: find.text('Tons delivered'),
+            matching: find.byType(MlSectionTitle)),
+        findsOneWidget,
+        reason: '"Tons delivered" is not an MlSectionTitle');
+    final total = tester.widget<Text>(find.descendant(
+        of: find.ancestor(
+            of: find.text('Tons delivered'),
+            matching: find.byType(MlSectionTitle)),
+        matching: find.textContaining(RegExp(r'^\d[\d,.]* t$'))));
+    expect(total.style?.fontFamily, MlTokens.fontSerif,
+        reason: 'the week total is not in the figure face');
+  });
 }
