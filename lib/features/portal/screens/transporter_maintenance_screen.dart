@@ -150,10 +150,16 @@ class TransporterMaintenanceScreen extends ConsumerWidget {
                 )
               else
                 for (final r in open) ...[
-                  _OpenRecordCard(
-                    record: r,
-                    onClose: () =>
-                        _closeRecordDialog(context, ref, companyId, r),
+                  // Full width: in this start-aligned column a card otherwise
+                  // sizes to its content, and on a phone the schedule card
+                  // stopped ~20px short of this one (2026-12-14).
+                  SizedBox(
+                    width: double.infinity,
+                    child: _OpenRecordCard(
+                      record: r,
+                      onClose: () =>
+                          _closeRecordDialog(context, ref, companyId, r),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -185,23 +191,26 @@ class TransporterMaintenanceScreen extends ConsumerWidget {
                 )
               else
                 for (final s in schedules) ...[
-                  _ScheduleCard(
-                    schedule: s,
-                    onDone: () =>
-                        _completeScheduleDialog(context, ref, companyId, s),
-                    onEdit: () => _scheduleDialog(
-                      context,
-                      ref,
-                      companyId,
-                      fleet,
-                      existing: s,
+                  SizedBox(
+                    width: double.infinity,
+                    child: _ScheduleCard(
+                      schedule: s,
+                      onDone: () =>
+                          _completeScheduleDialog(context, ref, companyId, s),
+                      onEdit: () => _scheduleDialog(
+                        context,
+                        ref,
+                        companyId,
+                        fleet,
+                        existing: s,
+                      ),
+                      onToggleActive: () async {
+                        await ref
+                            .read(maintenanceServiceProvider)
+                            .setScheduleActive(s.id, !s.active);
+                        _refresh(ref, companyId);
+                      },
                     ),
-                    onToggleActive: () async {
-                      await ref
-                          .read(maintenanceServiceProvider)
-                          .setScheduleActive(s.id, !s.active);
-                      _refresh(ref, companyId);
-                    },
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -881,6 +890,9 @@ class _ScheduleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final s = schedule;
+    // The column above is start-aligned, so a card sizes to its content
+    // unless it claims the row: on a phone this one stopped ~20px short of
+    // the open-record card above it (first phone render, 2026-12-14).
     return MlCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

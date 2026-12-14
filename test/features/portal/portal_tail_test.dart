@@ -22,6 +22,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_application_1/core/design/components/ml_card.dart';
+import 'package:flutter_application_1/features/portal/screens/transporter_maintenance_screen.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 import 'package:flutter_application_1/core/design/components/ml_stat_card.dart';
@@ -467,6 +469,21 @@ void main() {
     final plate = tester.widget<Text>(find.text('CK 84 RT GP').last);
     expect(plate.style?.fontFamily, MlTokens.fontMono,
         reason: 'the truck picker prints plates in sans');
+  });
+
+  // Seen in the first phone render of the maintenance screen (2026-12-14):
+  // in a start-aligned column each MlCard sized to its own content, so the
+  // service-schedule card stopped ~20px short of the open-record card above.
+  testWidgets('maintenance cards fill their column', (tester) async {
+    await pump(tester, const TransporterMaintenanceScreen(), height: 1600);
+    Rect cardOf(String text) => tester.getRect(find
+        .ancestor(of: find.text(text), matching: find.byType(MlCard))
+        .first);
+    final open = cardOf('Gearbox rebuild');
+    final schedule = cardOf('Major service');
+    expect(schedule.left, closeTo(open.left, 0.5));
+    expect(schedule.right, closeTo(open.right, 0.5),
+        reason: 'schedule card ${schedule.width}px, record card ${open.width}px');
   });
 
   testWidgets('and the fuel screen keeps its two actions on one edge',

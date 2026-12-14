@@ -1536,7 +1536,7 @@ void main() {
           selectedRoute: '/portal/transporter/maintenance',
           extraOverrides: allPortalOverrides(),
         ),
-        const Size(412, 1300),
+        const Size(412, 1420),
         'screen-transporter-maintenance-phone-dark',
       );
     });
