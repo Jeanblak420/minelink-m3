@@ -1238,3 +1238,37 @@ theme); blank map tiles (flutter_test answers HTTP with 400).
   had (`Fixture Chrome Mine` over rows saying `Iron Hills Mining`, `Fixture
   Metals` over `Atlas Buyer Group`); and Trucks on route names Thandi Mokoena
   on JD 22 PL MP while the drivers screen's roster does not list her.
+
+### Driver app — DONE 2026-12-14
+
+Every driver screen looked at in its render, dark and light, at phone width.
+Reviewer: `docs/redesign/reviews/2026-08-23-phase3/report_driver.md` (20 findings).
+
+| Screen / finding | Verdict | Commit |
+|---|---|---|
+| Dashboard header (#1) | editorial `MlPageHeader`, chat + bell as actions | `7b7bc27` |
+| Week figures (#2, #20) | `MlStatCard` in `MlTileGrid`: one column on a phone, four on a tablet, none cut at 360/412 × 1.0/1.3 | `9816d12` |
+| Tons-delivered chart (#3, #4) | `MlSectionTitle` head; bars 3.27:1 light / 5.84:1 dark (were 2.30:1) | `47a7fe7`, `f1dbee7` |
+| Trip tab (#5, #6, #7, #9) | section titles, figure face, Navigate primary / Directions tonal | `a01c35a`, `0e4d372`, `b1fc7fb` |
+| Trip tab header (#8) | closed by the shell's `MlPageHeader` (`Trip / Your current load`) | `7b7bc27` |
+| Profile (#10) | identity card spans its column | `be82890` |
+| Trip history (#11) | `MlTime.stamp`; plate in the code face | `7544eb4`, `e9e09f7` |
+| Counts | "1 completed trip"; release guard widened (7 more sites) | `282e8ff` |
+| Navigation copy (#12–#14) | NBSP distances, sentence "then" line, plan tone | `a037fec` |
+| Map credit (#15) | visible button, was 1.10:1 | `dfca7ec` |
+| Hazard sheet (#16) | types named in sentence case, from the model | `610929e` |
+| Setup prompt (#17) | a driver asked for a driver's documents | `b465d26` |
+| Driver workspace (#19) | `OperationsWorkspace` rebuilt; six portal tabs photographed | `e9e09f7` |
+| Notification names (#18) | **(Shared)** — waits for the Shared task | — |
+| POD dialog | **crashed at 412px** — found by its first render | `f92a287` |
+| Other active trips, Truck positions, drop-off copy | found by the renders | `0f9dda0` |
+
+**Renders added (303 → 320):** driver workspace, trip history, the transporter
+Workspace / Admin / Management tabs, the POD dialog, the Trip tab with recent
+trips / a second active load / no trip, truck locations and truck positions,
+and light for dashboard, trip, profile, navigation, hazard sheet and drop-off.
+
+**Recorded for other tasks:** notification `displayName` Title Case (#18,
+Shared); `AlertDialog` titles in the heavy sans (the POD dialog is one);
+Truck locations and Truck positions are near-identical screens behind two
+quick links — a product question for Jean, not a design fix.
