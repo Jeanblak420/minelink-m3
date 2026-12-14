@@ -376,12 +376,14 @@ class _DriverStatsStrip extends StatelessWidget {
     Widget cell(String value, String label) => Expanded(
           child: Column(
             children: [
+              // The figure face, like every other figure in the product
+              // (driver review #7 — was sans titleLarge w800).
               Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.mlText.titleLarge.copyWith(
+                  style: context.mlText.figure(
                     color: semantic.textStrong,
-                    fontWeight: FontWeight.w800,
+                    size: 22,
                   )),
               const SizedBox(height: 2),
               Text(label,
