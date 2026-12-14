@@ -61,7 +61,6 @@ import 'package:flutter_application_1/features/portal/screens/transporter_mainte
 import 'package:flutter_application_1/features/portal/screens/transporter_reconciliations_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_routes_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_truck_locations_screen.dart';
-import 'package:flutter_application_1/features/portal/screens/transporter_truck_positions_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/trucks_on_route_screen.dart';
 
 Future<void> _loadFont(String family, List<String> files) async {
@@ -172,7 +171,6 @@ void main() {
     'transporter maintenance': () => const TransporterMaintenanceScreen(),
     'transporter reconciliations': () => const TransporterReconciliationsScreen(),
     'transporter truck locations': () => const TransporterTruckLocationsScreen(),
-    'transporter truck positions': () => const TransporterTruckPositionsScreen(),
     'trucks on route': () => const TrucksOnRouteScreen(),
     // Shared
     'compliance': () => const ComplianceScreen(),

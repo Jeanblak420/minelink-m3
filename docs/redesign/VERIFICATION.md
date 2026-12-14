@@ -1271,7 +1271,7 @@ and light for dashboard, trip, profile, navigation, hazard sheet and drop-off.
 **Recorded for other tasks:** notification `displayName` Title Case (#18,
 Shared); `AlertDialog` titles in the heavy sans (the POD dialog is one);
 Truck locations and Truck positions are near-identical screens behind two
-quick links — a product question for Jean, not a design fix.
+quick links — a product question for Jean, not a design fix. **Resolved 2026-12-14:** Jean ruled keep the best one; Truck locations stays, took Truck positions' plainer description, and Truck positions is gone (`test/features/portal/one_truck_map_screen_test.dart`).
 
 ### Shared surfaces — DONE 2026-12-14
 

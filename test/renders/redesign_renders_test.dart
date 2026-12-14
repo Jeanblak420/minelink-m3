@@ -2537,7 +2537,6 @@ void main() {
 
     for (final (link, name) in const [
       ('Truck locations', 'screen-driver-truck-locations-phone-dark'),
-      ('Truck positions', 'screen-driver-truck-positions-phone-dark'),
     ]) {
       testWidgets(name, (tester) async {
         await shootDriver(

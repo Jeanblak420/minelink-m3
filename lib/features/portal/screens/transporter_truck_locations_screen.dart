@@ -35,7 +35,8 @@ class TransporterTruckLocationsScreen extends ConsumerWidget {
               title: 'Truck locations',
               meta: mlCount(snap.positions.length, 'truck reporting',
                   'trucks reporting'),
-              description: 'Latest GPS samples for your fleet vehicles.',
+              description:
+                  'The newest position each truck has reported, with its coordinates.',
               padding: EdgeInsets.zero,
             ),
             const SizedBox(height: 20),

@@ -28,7 +28,6 @@ import 'package:flutter_application_1/features/portal/screens/transporter_reques
 import 'package:flutter_application_1/features/portal/screens/transporter_routes_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_truck_locations_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/trucks_on_route_screen.dart';
-import 'package:flutter_application_1/features/portal/screens/transporter_truck_positions_screen.dart';
 import 'package:flutter_application_1/features/profile/screens/profile_screen.dart';
 import 'package:flutter_application_1/features/tabs/screens/admin_tab_screen.dart';
 import 'package:flutter_application_1/features/tabs/screens/buyer_tab_screen.dart';
@@ -86,11 +85,6 @@ List<PortalTabItem> _transporterPortalTabs({required bool includeManagement}) {
       'Truck locations',
       Icons.map_outlined,
       TransporterTruckLocationsScreen(),
-    ),
-    const PortalTabItem(
-      'Truck positions',
-      Icons.place_outlined,
-      TransporterTruckPositionsScreen(),
     ),
     const PortalTabItem(
       'Maintenance',
@@ -238,7 +232,6 @@ abstract final class PortalNavigation {
             ..._transporterPortalTabs(includeManagement: false).where((t) =>
                 t.label == 'Live map' ||
                 t.label == 'Truck locations' ||
-                t.label == 'Truck positions' ||
                 t.label == 'Driver'),
             const PortalTabItem('Profile', Icons.person_outline_rounded, ProfileScreen()),
           ];

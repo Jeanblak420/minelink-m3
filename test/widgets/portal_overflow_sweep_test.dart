@@ -65,7 +65,6 @@ import 'package:flutter_application_1/features/portal/screens/supervisor_view_sc
 import 'package:flutter_application_1/features/portal/screens/transporter_reconciliations_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_request_tracking_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_truck_locations_screen.dart';
-import 'package:flutter_application_1/features/portal/screens/transporter_truck_positions_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/appearance_theme_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/drop_off_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/live_trip_map_screen.dart';
@@ -272,7 +271,6 @@ void main() {
     'transporter reconciliations': () => const TransporterReconciliationsScreen(),
     'transporter request tracking': () => const TransporterRequestTrackingScreen(),
     'transporter truck locations': () => const TransporterTruckLocationsScreen(),
-    'transporter truck positions': () => const TransporterTruckPositionsScreen(),
     'fuel costs': () => const FuelCostsScreen(),
     // Driver
     'driver app': () => const DriverAppScreen(),

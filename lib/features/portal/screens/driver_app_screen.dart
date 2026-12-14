@@ -19,7 +19,6 @@ import 'package:flutter_application_1/features/portal/providers/request_provider
 import 'package:flutter_application_1/features/portal/screens/driver_routes_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/live_trip_map_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_truck_locations_screen.dart';
-import 'package:flutter_application_1/features/portal/screens/transporter_truck_positions_screen.dart';
 import 'package:flutter_application_1/features/portal/utils/portal_company_resolution.dart';
 import 'package:flutter_application_1/features/portal/screens/fuel_costs_screen.dart';
 import 'package:flutter_application_1/features/portal/widgets/driver_live_tracking_card.dart';
@@ -943,22 +942,11 @@ class _QuickLinksCard extends StatelessWidget {
             icon: Icons.map_outlined,
             tone: MlTone.transit,
             label: 'Truck locations',
-            value: 'Latest known truck positions',
+            value: 'Where each truck last reported from',
             onTap: () => _pushScreen(
               context,
               'Truck locations',
               const TransporterTruckLocationsScreen(),
-            ),
-          ),
-          _ProfileRow(
-            icon: Icons.place_outlined,
-            tone: MlTone.atMine,
-            label: 'Truck positions',
-            value: 'Position history & pings',
-            onTap: () => _pushScreen(
-              context,
-              'Truck positions',
-              const TransporterTruckPositionsScreen(),
             ),
           ),
           _ProfileRow(
