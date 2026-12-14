@@ -4518,6 +4518,63 @@ void main() {
       );
     });
 
+    // The transporter's own trips and tons-out (transporter review, missing
+    // renders). Tons-out is the transporter-based recon table, so it reads
+    // the transporter's own rows only (review #30).
+    testWidgets('transporter trips — desktop dark', (tester) async {
+      await shootPortal(
+        tester,
+        const PortalTripsScreen(basePath: '/portal/transporter/trips'),
+        const Size(1600, 1000),
+        'screen-transporter-trips-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Trips',
+        selectedRoute: '/portal/transporter/trips',
+      );
+    });
+
+    testWidgets('transporter trips — phone dark', (tester) async {
+      await shootPortal(
+        tester,
+        const PortalTripsScreen(basePath: '/portal/transporter/trips'),
+        const Size(412, 915),
+        'screen-transporter-trips-phone-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Trips',
+        selectedRoute: '/portal/transporter/trips',
+      );
+    });
+
+    testWidgets('transporter tons out — desktop dark', (tester) async {
+      await shootPortal(
+        tester,
+        const PortalTonsOutScreen(),
+        const Size(1600, 1150),
+        'screen-transporter-tons-out-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Tons out',
+        selectedRoute: '/portal/transporter/tons-out',
+        asTransporter: true,
+      );
+    });
+
+    testWidgets('transporter tons out — phone dark', (tester) async {
+      await shootPortal(
+        tester,
+        const PortalTonsOutScreen(),
+        const Size(412, 1600),
+        'screen-transporter-tons-out-phone-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Tons out',
+        selectedRoute: '/portal/transporter/tons-out',
+        asTransporter: true,
+      );
+    });
+
     testWidgets('live trip map — desktop dark', (tester) async {
       await shootPortal(
         tester,
