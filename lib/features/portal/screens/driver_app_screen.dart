@@ -1029,59 +1029,64 @@ class DriverProfileTab extends ConsumerWidget {
             subtitle: 'Account & settings',
           ),
           const SizedBox(height: 16),
-          MlCard(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              children: [
-                Container(
-                  width: 74,
-                  height: 74,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [MlTokens.cyan650, MlTokens.navy700],
+          // Full width (driver review #10): in this start-aligned column the
+          // card sized to its content — 284px over a 380px settings card.
+          SizedBox(
+            width: double.infinity,
+            child: MlCard(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                children: [
+                  Container(
+                    width: 74,
+                    height: 74,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [MlTokens.cyan650, MlTokens.navy700],
+                      ),
+                    ),
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: MlTokens.inkOnFill,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: MlTokens.inkOnFill,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  name,
-                  style: context.mlText.titleLarge.copyWith(
-                    color: semantic.textStrong,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Driver · ${employeeState.company?.companyName ?? ''}',
-                  style: context.mlText.bodyMedium.copyWith(
-                    color: semantic.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // A plate badge only when there is a plate: with no truck it
-                // drew an empty number plate holding a dash.
-                if (myVehicle?.vehicleRegistrationNumber case final reg?)
-                  MlPlatePill(reg, fontSize: 12)
-                else
+                  const SizedBox(height: 12),
                   Text(
-                    'No truck assigned yet',
-                    style: context.mlText.bodySmall.copyWith(
+                    name,
+                    style: context.mlText.titleLarge.copyWith(
+                      color: semantic.textStrong,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Driver · ${employeeState.company?.companyName ?? ''}',
+                    style: context.mlText.bodyMedium.copyWith(
                       color: semantic.textMuted,
                     ),
                   ),
-              ],
+                  const SizedBox(height: 12),
+                  // A plate badge only when there is a plate: with no truck it
+                  // drew an empty number plate holding a dash.
+                  if (myVehicle?.vehicleRegistrationNumber case final reg?)
+                    MlPlatePill(reg, fontSize: 12)
+                  else
+                    Text(
+                      'No truck assigned yet',
+                      style: context.mlText.bodySmall.copyWith(
+                        color: semantic.textMuted,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
