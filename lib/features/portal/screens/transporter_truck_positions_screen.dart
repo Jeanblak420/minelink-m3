@@ -35,7 +35,7 @@ class TransporterTruckPositionsScreen extends ConsumerWidget {
               title: 'Truck positions',
               meta: mlCount(snap.positions.length, 'position'),
               description:
-                  'Row-level view of the newest coordinates per eligible vehicle.',
+                  'The newest position each truck has reported, with its coordinates.',
               padding: EdgeInsets.zero,
             ),
             const SizedBox(height: 20),

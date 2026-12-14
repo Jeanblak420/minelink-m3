@@ -100,7 +100,7 @@ class _MineAnchorsSection extends ConsumerWidget {
             'Mine anchor points',
             icon: Icons.route_outlined,
             subtitle: 'Main gate, weighbridge and loading point — used to '
-                'auto-generate each trip\'s waypoint sequence.',
+                'set each trip\'s stops automatically.',
             // "Set" as the rows decide it — a PIN, not a row: the fixture's
             // weighbridge has a name and an address and no coordinate, and
             // its row reads NOT SET. Counting rows said "2 of 3 set" over

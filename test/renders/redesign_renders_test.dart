@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // wants the design system's.
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
+import 'package:flutter_application_1/features/profile/services/signature_service.dart';
 import 'package:flutter_application_1/features/tabs/screens/transporter_tab_screen.dart';
 import 'package:flutter_application_1/features/tabs/screens/admin_tab_screen.dart';
 import 'package:flutter_application_1/features/tabs/screens/management_tab_screen.dart';
@@ -2283,6 +2284,7 @@ void main() {
       Size size = const Size(412, 1500),
       Future<void> Function(WidgetTester tester)? act,
       List<Override> extra = const [],
+      Brightness brightness = Brightness.dark,
     }) => shoot(
       tester,
       ProviderScope(
@@ -2306,7 +2308,7 @@ void main() {
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.build(Brightness.dark),
+          theme: AppTheme.build(brightness),
           home: DriverAppScreen(initialTab: tab),
         ),
       ),
@@ -2407,6 +2409,115 @@ void main() {
       );
     });
 
+    // The rest of the driver reviewer's missing renders (2026-12-14): the
+    // three tabs in LIGHT, the Trip tab's other states, the POD dialog, and
+    // the two map screens the quick links push.
+    for (final (tab, name, h) in const [
+      (0, 'screen-driver-app-dashboard-phone-light', 1550.0),
+      (1, 'screen-driver-app-trip-phone-light', 1150.0),
+      (2, 'screen-driver-app-profile-phone-light', 1100.0),
+    ]) {
+      testWidgets(name, (tester) async {
+        await shootDriver(
+          tester,
+          tab,
+          name,
+          size: Size(412, h),
+          brightness: Brightness.light,
+        );
+      });
+    }
+
+    testWidgets('trip tab, with recent trips — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        1,
+        'screen-driver-app-trip-recent-phone-dark',
+        size: const Size(412, 1500),
+        extra: driverDeliveredWeekOverride(),
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          expect(find.text('Recent trips'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('trip tab, a second active load — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        1,
+        'screen-driver-app-trip-other-active-phone-dark',
+        size: const Size(412, 1500),
+        extra: driverSecondActiveTripOverride(),
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          expect(find.text('Other active trips'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('trip tab, no trip yet — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        1,
+        'screen-driver-app-trip-empty-phone-dark',
+        size: const Size(412, 915),
+        extra: driverNoTripsOverride(),
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          expect(find.text('No active trip.'), findsOneWidget);
+        },
+      );
+    });
+
+    testWidgets('proof of delivery dialog — phone dark', (tester) async {
+      await shootDriver(
+        tester,
+        1,
+        'dialog-driver-pod-phone-dark',
+        size: const Size(412, 915),
+        // A signature on file, so the "add your signature first" prompt that
+        // precedes this dialog (S8-10) does not stand in front of it.
+        extra: [
+          mySignatureUrlProvider.overrideWith(
+            (ref) async => 'signatures/FIXTURE-user.png',
+          ),
+        ],
+        act: (tester) async {
+          await dismissSetupPrompt(tester);
+          final pod = find.text('Upload POD');
+          expect(pod, findsOneWidget);
+          await tester.ensureVisible(pod);
+          await tester.tap(pod);
+          await tester.pumpAndSettle();
+          expect(find.text('Proof of delivery'), findsOneWidget);
+        },
+      );
+    });
+
+    for (final (link, name) in const [
+      ('Truck locations', 'screen-driver-truck-locations-phone-dark'),
+      ('Truck positions', 'screen-driver-truck-positions-phone-dark'),
+    ]) {
+      testWidgets(name, (tester) async {
+        await shootDriver(
+          tester,
+          0,
+          name,
+          size: const Size(412, 915),
+          act: (tester) async {
+            await dismissSetupPrompt(tester);
+            final f = find.text(link);
+            expect(f, findsOneWidget);
+            await tester.ensureVisible(f);
+            await tester.tap(f);
+            await tester.pumpAndSettle();
+            expect(find.text(link), findsWidgets);
+          },
+        );
+      });
+    }
+
     // And the prompt itself — the first thing a driver with an outstanding
     // compliance item sees when they open the app, and one of the dialogs
     // §4.2 lists as never photographed.
@@ -2480,6 +2591,45 @@ void main() {
         },
       );
     });
+
+    // LIGHT, which the driver reviewer listed as never photographed for the
+    // navigation screen and the hazard sheet (2026-12-14).
+    for (final (name, hazard) in const [
+      ('screen-driver-navigation-phone-light', false),
+      ('screen-hazard-report-phone-light', true),
+    ]) {
+      testWidgets(name, (tester) async {
+        FakeGeolocatorPlatform.install(
+          latitude: kNavTruck.latitude,
+          longitude: kNavTruck.longitude,
+        );
+        await shoot(
+          tester,
+          ProviderScope(
+            overrides: [
+              ...companyScopeOverrides(role: UserRole.driver),
+              ...portalCaptureOverrides(),
+              ...navigationOverrides(),
+            ],
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.build(Brightness.light),
+              home: const DriverNavigationScreen(tripId: 't-3'),
+            ),
+          ),
+          const Size(412, 915),
+          name,
+          act: hazard
+              ? (tester) async {
+                  final f = find.byTooltip('Report a hazard');
+                  expect(f, findsWidgets);
+                  await tester.tap(f.first, warnIfMissed: false);
+                  await tester.pumpAndSettle();
+                }
+              : null,
+        );
+      });
+    }
 
     // The degraded state, which CLAUDE.md lists as built behaviour and which
     // nobody had looked at either: Valhalla and OSRM both unreachable, so the
@@ -4357,6 +4507,20 @@ void main() {
         title: 'Roadhaul Logistics',
         subtitle: 'Drop-off point',
         selectedRoute: '/portal/transporter/drop-off/t-2',
+      );
+    });
+
+    testWidgets('drop-off — phone light', (tester) async {
+      await shootPortal(
+        tester,
+        const DropOffScreen(tripId: 't-2'),
+        const Size(412, 915),
+        'screen-drop-off-phone-light',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Drop-off point',
+        selectedRoute: '/portal/transporter/drop-off/t-2',
+        brightness: Brightness.light,
       );
     });
 

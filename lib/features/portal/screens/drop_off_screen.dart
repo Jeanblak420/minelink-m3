@@ -141,8 +141,8 @@ class _DropOffScreenState extends ConsumerState<DropOffScreen> {
                               fontWeight: FontWeight.w800,
                             )),
                         Text(
-                            'The last stop of the trip\'s waypoint sequence — '
-                            'where the load is delivered.',
+                            'Where the load is delivered — the last stop on '
+                            'this trip.',
                             style: context.mlText.bodyMedium.copyWith(
                               color: semantic.textMuted,
                             )),

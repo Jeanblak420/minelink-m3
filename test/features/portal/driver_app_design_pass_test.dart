@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter_application_1/features/profile/services/signature_service.dart';
 import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_application_1/core/theme/app_theme.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
@@ -329,5 +330,49 @@ void main() {
       expect(find.text(title), findsNothing, reason: '"$title" is Title Case');
     }
     expect(find.text('Driver readiness'), findsOneWidget);
+  });
+
+  // The POD dialog THREW on opening. `PhotoCaptureField` gained a
+  // LayoutBuilder in the phone sweep (96400a4); AlertDialog measures its
+  // content's intrinsic size, and a LayoutBuilder cannot answer — so the only
+  // way a driver records a delivery showed nothing at all. Found by the first
+  // render of the dialog (2026-12-14); nothing had ever opened it.
+  for (final width in const [360.0, 412.0]) {
+    testWidgets('the proof-of-delivery dialog opens at ${width.toInt()}px',
+        (tester) async {
+      await pumpTrip(tester, extra: [
+        mySignatureUrlProvider
+            .overrideWith((ref) async => 'signatures/FIXTURE-user.png'),
+      ]);
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpAndSettle();
+      final pod = find.text('Upload POD');
+      await tester.ensureVisible(pod);
+      await tester.tap(pod);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Proof of delivery'), findsOneWidget);
+      expect(find.text('Take picture'), findsOneWidget);
+      expect(find.text('Submit POD'), findsOneWidget);
+    });
+  }
+
+  // A second active load is listed under "Other active trips". Its card set
+  // the plate in the sans face inside a run of muted text and called its POD
+  // button "Upload POD + tons" — every other plate on this tab is a plate
+  // pill, and the hero's button is "Upload POD". Seen in its first render.
+  testWidgets('another active trip shows its plate as a plate', (tester) async {
+    await pumpTrip(tester, extra: driverSecondActiveTripOverride());
+    final other = find.ancestor(
+        of: find.text('SCHEDULED'), matching: find.byType(MlCard));
+    expect(other, findsOneWidget);
+    expect(
+        find.descendant(
+            of: other,
+            matching: find.descendant(
+                of: find.byType(MlPlatePill),
+                matching: find.text('JD 22 PL MP'))),
+        findsOneWidget);
+    expect(find.text('Upload POD + tons'), findsNothing);
   });
 }

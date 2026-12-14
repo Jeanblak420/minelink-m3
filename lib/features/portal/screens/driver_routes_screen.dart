@@ -832,22 +832,33 @@ class _TripCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(routeLabel ?? 'Trip ${trip.id.substring(0, 6)}…',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 16)),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: semantic.textStrong)),
                 ),
+                const SizedBox(width: 8),
                 MlStatusBadge.forStatus(status.label),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              [
-                if (trip.truckReg != null) trip.truckReg!,
-                if (trip.netTons != null) 'Loaded ${formatTons(trip.netTons!)}',
-              ].join(' · '),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: semantic.textMuted),
+            const SizedBox(height: 8),
+            // The plate as a plate, as on the hero card and in Recent trips;
+            // it was a run of muted sans text here.
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (trip.truckReg != null)
+                  MlPlatePill(trip.truckReg!, fontSize: 12),
+                if (trip.netTons != null)
+                  Text(
+                    'Loaded ${formatTons(trip.netTons!)}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: semantic.textMuted),
+                  ),
+              ],
             ),
             if (canStart) ...[
               const SizedBox(height: 12),
@@ -866,7 +877,7 @@ class _TripCard extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: MlButton.go(
-                  label: 'Upload POD + tons',
+                  label: 'Upload POD',
                   icon: Icons.cloud_upload_outlined,
                   compact: true,
                   onPressed: onUploadPod,

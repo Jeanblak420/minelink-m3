@@ -1051,6 +1051,42 @@ List<Override> driverDeliveredWeekOverride({int count = 2}) => [
       }),
     ];
 
+/// The driver's Trip tab in its two other states, for the driver reviewer's
+/// missing renders (2026-12-14): NO trip on the driver's truck (the empty
+/// hero), and a SECOND active load on it (the "Other active trips" list).
+List<Override> _driverTrips(List<TripRecord> Function(List<TripRecord>) f) => [
+      logisticsSnapshotProvider.overrideWith((ref, _) async {
+        final base = kLogistics;
+        return LogisticsSnapshot(
+          routes: base.routes,
+          positions: base.positions,
+          reconciliations: base.reconciliations,
+          waybills: base.waybills,
+          trips: f(base.trips),
+        );
+      }),
+    ];
+
+List<Override> driverNoTripsOverride() => _driverTrips(
+      (trips) => [for (final t in trips) if (t.vehicleId != 'veh-2') t],
+    );
+
+List<Override> driverSecondActiveTripOverride() => _driverTrips(
+      (trips) => [
+        ...trips,
+        TripRecord(
+          id: 't-2b',
+          transactionId: 'txn-1',
+          dispatchId: 'dsp-1',
+          vehicleId: 'veh-2',
+          routeId: 'rt-1',
+          status: 'scheduled',
+          truckReg: 'JD 22 PL MP',
+          updatedAt: _ago(const Duration(hours: 4)),
+        ),
+      ],
+    );
+
 // ---------------------------------------------------------------------------
 // The override list
 // ---------------------------------------------------------------------------
