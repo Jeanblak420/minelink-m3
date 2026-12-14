@@ -1851,7 +1851,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
             height: 60,
             decoration: BoxDecoration(
               color: MlTokens.accent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: MlShape.radiusLarge,
             ),
             child: Icon(icon, size: 42, color: _navy),
           ),
@@ -2004,7 +2004,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: sc.bg,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: MlShape.pill,
             ),
             child: Text(
               schedule,
@@ -2126,9 +2126,9 @@ class _HudAction extends StatelessWidget {
         message: tooltip,
         child: Material(
           color: c?.bg ?? Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: MlShape.radiusLarge,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: MlShape.radiusLarge,
             onTap: onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 60, minHeight: 56),

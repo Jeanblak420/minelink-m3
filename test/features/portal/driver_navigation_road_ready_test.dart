@@ -10,7 +10,6 @@
 //   * Losing GPS mid-trip froze the screen with no word about it.
 //   * The arrival card was laid over the HUD at a hand-tuned offset.
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';

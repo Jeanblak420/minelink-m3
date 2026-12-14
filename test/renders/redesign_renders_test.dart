@@ -2623,8 +2623,8 @@ void main() {
         const Size(412, 915),
         'screen-hazard-report-phone-dark',
         act: (tester) async {
-          final f = find.byTooltip('Report a hazard');
-          if (f.evaluate().isEmpty) return;
+          final f = find.text('Hazard');
+          expect(f, findsOneWidget);
           await tester.tap(f.first, warnIfMissed: false);
           await tester.pumpAndSettle();
         },
@@ -2660,7 +2660,7 @@ void main() {
           name,
           act: hazard
               ? (tester) async {
-                  final f = find.byTooltip('Report a hazard');
+                  final f = find.text('Hazard');
                   expect(f, findsWidgets);
                   await tester.tap(f.first, warnIfMissed: false);
                   await tester.pumpAndSettle();
