@@ -64,7 +64,7 @@ class RequestDeclinedScreen extends ConsumerWidget {
                           vertical: 12,
                         ),
                       ),
-                      child: const Text('Select Another Company'),
+                      child: const Text('Select another company'),
                     ),
                   ],
                 ),

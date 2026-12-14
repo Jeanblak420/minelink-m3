@@ -140,13 +140,13 @@ class EmployeeDashboardTab extends ConsumerWidget {
               ),
               ActionChip(
                 avatar: const Icon(Icons.notifications_outlined, size: 18),
-                label: const Text('View Notifications'),
+                label: const Text('View notifications'),
                 onPressed: () => context.go('/notifications'),
               ),
               if (company?.orgType == OrgType.transporter && employee?.role == UserRole.driver)
                 ActionChip(
                   avatar: const Icon(Icons.local_shipping_outlined, size: 18),
-                  label: const Text('Open Fleet'),
+                  label: const Text('Open fleet'),
                   onPressed: () => context.go('/fleet-management'),
                 ),
             ],

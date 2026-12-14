@@ -305,7 +305,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
               }
               Navigator.pop(context); // Close dialog
             },
-            child: const Text('Clear All'),
+            child: const Text('Clear all'),
           ),
         ],
       ),

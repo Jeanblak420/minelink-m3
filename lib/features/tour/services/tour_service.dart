@@ -65,7 +65,7 @@ class TourService {
       TourStep(
         id: 'mine.stockpiles',
         targetKey: MineDashboardTourKeys.stockpiles,
-        title: 'Stockpile Monitoring',
+        title: 'Stockpile monitoring',
         description:
             'Watch your stock levels fill in real time. Each stockpile card '
             'shows current tonnage, capacity, and order fulfilment progress.',
@@ -74,7 +74,7 @@ class TourService {
       TourStep(
         id: 'mine.requests',
         targetKey: MineDashboardTourKeys.requests,
-        title: 'Action Queue',
+        title: 'Action queue',
         description:
             'Manage check-ins, weighbridge loads, revision requests, and '
             'reconciliation disputes from this central queue.',
@@ -83,7 +83,7 @@ class TourService {
       TourStep(
         id: 'mine.transportation_requests',
         targetKey: BuyerRequestsTourKeys.transportationAction,
-        title: 'Transportation Requests',
+        title: 'Transportation requests',
         description:
             'Request haulage from transporters and raise buyer requests, '
             'then follow their review status on this screen.',
@@ -152,7 +152,7 @@ class TourService {
       TourStep(
         id: 'wb.tare',
         targetKey: MineDashboardTourKeys.tare,
-        title: 'Tare Capture',
+        title: 'Tare capture',
         description:
             'Weigh empty trucks and capture reference photos. Tare weight '
             'is recorded as the baseline before loading.',
@@ -161,7 +161,7 @@ class TourService {
       TourStep(
         id: 'wb.gross',
         targetKey: MineDashboardTourKeys.gross,
-        title: 'Gross Capture',
+        title: 'Gross capture',
         description:
             'Weigh loaded trucks and add seal numbers. The net weight '
             'is auto-calculated from gross minus tare.',
@@ -179,7 +179,7 @@ class TourService {
       TourStep(
         id: 'transporter.fleet_status',
         targetKey: TransporterDashboardTourKeys.fleetStatus,
-        title: 'Fleet Status',
+        title: 'Fleet status',
         description:
             'Your fleet command centre. Monitor active trips, fleet '
             'utilisation, and pending route acceptances at a glance.',
@@ -188,7 +188,7 @@ class TourService {
       TourStep(
         id: 'transporter.available_routes',
         targetKey: TransporterDashboardTourKeys.availableRoutes,
-        title: 'Available Routes',
+        title: 'Available routes',
         description:
             'Browse and accept routes from mines. Review route details, '
             'tonnage requirements, and pricing before accepting.',
@@ -197,7 +197,7 @@ class TourService {
       TourStep(
         id: 'transporter.active_trips',
         targetKey: TransporterDashboardTourKeys.activeTrips,
-        title: 'Active Trips',
+        title: 'Active trips',
         description:
             'Track active trips across your fleet. See GPS positions, '
             'estimated arrival times, and load status in real time.',
@@ -206,7 +206,7 @@ class TourService {
       TourStep(
         id: 'transporter.fleet_summary',
         targetKey: FleetManagementTourKeys.statusCards,
-        title: 'Fleet Status',
+        title: 'Fleet status',
         description:
             'Every vehicle registered to your company, counted the same way '
             'the dashboard reads it — on route, available to allocate, or '
@@ -226,7 +226,7 @@ class TourService {
       TourStep(
         id: 'transporter.fleet_register',
         targetKey: FleetManagementTourKeys.fleetRegister,
-        title: 'Fleet Register',
+        title: 'Fleet register',
         description:
             'Every active vehicle with its live status. Assign or change '
             'drivers, edit details, or mark a vehicle inactive from its row.',
@@ -245,7 +245,7 @@ class TourService {
       TourStep(
         id: 'transporter.routes_accepted',
         targetKey: TransporterRoutesTourKeys.acceptedRoutes,
-        title: 'Accepted Routes',
+        title: 'Accepted routes',
         description:
             'The routes you have accepted, with their per-route metrics, '
             'trips, and the live stockpile fill at each mine.',
@@ -254,7 +254,7 @@ class TourService {
       TourStep(
         id: 'transporter.routes_active_trips',
         targetKey: TransporterRoutesTourKeys.activeTrips,
-        title: 'Active Trips',
+        title: 'Active trips',
         description:
             'Live trips for your accepted routes. Tap Track to follow that '
             'truck on the Truck locations map.',
@@ -278,7 +278,7 @@ class TourService {
       TourStep(
         id: 'driver.trip',
         targetKey: DriverAppTourKeys.tripCard,
-        title: 'Trip Card',
+        title: 'Trip card',
         description:
             'Your active trip — all details at a glance. Route, load '
             'information, pickup/drop-off, and status updates.',
@@ -314,7 +314,7 @@ class TourService {
       TourStep(
         id: 'buyer.orders',
         targetKey: BuyerDashboardTourKeys.orders,
-        title: 'Order Tracking',
+        title: 'Order tracking',
         description:
             'Watch your orders being fulfilled in real time. Track trucks '
             'from mine to your site with live GPS updates.',
@@ -323,7 +323,7 @@ class TourService {
       TourStep(
         id: 'buyer.requests',
         targetKey: BuyerRequestsTourKeys.primaryAction,
-        title: 'Product Requests',
+        title: 'Product requests',
         description:
             'Request product deliveries from mines — product type, tonnage, '
             'delivery location and schedule. Your requests and their review '
@@ -334,7 +334,7 @@ class TourService {
       TourStep(
         id: 'buyer.requests_tracking',
         targetKey: BuyerRequestsTourKeys.tracking,
-        title: 'Delivery Tracking',
+        title: 'Delivery tracking',
         description:
             'Follow every request from raised to delivered — truck positions '
             'update live as loads move from the mine to your site.',

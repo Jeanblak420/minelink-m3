@@ -4377,7 +4377,7 @@ class _SettingsView extends ConsumerWidget {
               const SizedBox(width: 4),
               Icon(Icons.settings_outlined, size: 17, color: pal.accent),
               const SizedBox(width: 8),
-              Text('Messages Settings',
+              Text('Messages settings',
                   style: context.mlText.titleSmall.copyWith(
                     color: pal.bodyText,
                     fontWeight: FontWeight.w700,

@@ -299,7 +299,7 @@ class _ApprovalPendingOverlayState
                       LogoutService.logoutWithConfirmation(context, ref);
                     },
                     icon: const Icon(Icons.logout),
-                    label: const Text('Sign Out'),
+                    label: const Text('Sign out'),
                     style: TextButton.styleFrom(
                       foregroundColor: MlTokens.red600,
                     ),

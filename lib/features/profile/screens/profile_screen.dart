@@ -508,7 +508,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          MlSectionTitle('Company Information',
+          MlSectionTitle('Company information',
               icon: Icons.apartment_rounded,
               // The org type and the fact that some of this is issued rather
               // than entered — the company reference and the org type are
@@ -524,7 +524,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextFormField(
             controller: _companyNameController,
             decoration: const InputDecoration(
-              labelText: 'Company Name',
+              labelText: 'Company name',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.business),
             ),
@@ -559,7 +559,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextFormField(
             initialValue: company.orgType.label,
             decoration: const InputDecoration(
-              labelText: 'Organization Type',
+              labelText: 'Organization type',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.category),
             ),
@@ -607,7 +607,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   _readOnlyProfileRow(
                     context,
-                    label: 'Owner contact No.',
+                    label: 'Owner contact number',
                     value: contact,
                   ),
                   Padding(
@@ -630,7 +630,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 16),
           CompanyTokenRequestsPanel(companyId: company.id),
           const SizedBox(height: 16),
-          MlSectionTitle('CEO Information',
+          MlSectionTitle('CEO information',
               icon: Icons.workspace_premium_rounded,
               // Whether the CEO's name has actually been captured. The
               // paragraph below tells a non-CEO to fill this in and sign out;
@@ -659,7 +659,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               final first = TextFormField(
                 controller: _ceoFirstNameController,
                 decoration: const InputDecoration(
-                  labelText: 'CEO First Name',
+                  labelText: 'CEO first name',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
                 ),
@@ -675,7 +675,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               final last = TextFormField(
                 controller: _ceoLastNameController,
                 decoration: const InputDecoration(
-                  labelText: 'CEO Last Name',
+                  labelText: 'CEO last name',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person),
                 ),
@@ -873,7 +873,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ButtonSegment<bool>(
                           value: false,
                           icon: Icon(Icons.public_outlined),
-                          label: Text('Foreign National'),
+                          label: Text('Foreign national'),
                         ),
                       ],
                       selected: {employee.isSouthAfricanCitizen},
@@ -925,7 +925,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             TextFormField(
               controller: _passportOrWorkersPermitController,
               decoration: const InputDecoration(
-                labelText: 'Passport Number',
+                labelText: 'Passport number',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.document_scanner),
                 hintText: 'Enter your passport number',

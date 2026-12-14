@@ -724,7 +724,7 @@ Future<void> _showAnnouncementDialog(
       return StatefulBuilder(
         builder: (dialogContext, setState) {
           return AlertDialog(
-            title: const Text('New Announcement'),
+            title: const Text('New announcement'),
             content: Form(
               key: formKey,
               child: ConstrainedBox(
@@ -833,7 +833,7 @@ Future<void> _showCreateChatRoomDialog(
       return StatefulBuilder(
         builder: (dialogContext, setState) {
           return AlertDialog(
-            title: const Text('New Chat Room'),
+            title: const Text('New chat room'),
             content: Form(
               key: formKey,
               child: ConstrainedBox(

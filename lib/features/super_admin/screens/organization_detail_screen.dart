@@ -296,7 +296,7 @@ class _OrganizationDetailScreenState extends ConsumerState<OrganizationDetailScr
             child: FloatingActionButton.extended(
               onPressed: () => _showTokenDialog(context, ref, widget.organizationId, name, seatLimit),
               icon: const Icon(Icons.vpn_key_rounded),
-              label: const Text('Generate Token'),
+              label: const Text('Generate token'),
             ),
           ),
           body: Column(
@@ -556,10 +556,10 @@ class _OverviewTab extends ConsumerWidget {
                 margin: EdgeInsets.only(bottom: 8),
               ),
               _InfoRow(
-                  label: 'Company Name',
+                  label: 'Company name',
                   value: org['company_name'] as String? ?? '—'),
               _InfoRow(
-                  label: 'Organization Type',
+                  label: 'Organization type',
                   // `OrgType.labelFor`, not a private switch. This screen
                   // carried its own, returning "Mine / Supplier" — a second
                   // spelling of a word the rest of the console writes
@@ -597,16 +597,16 @@ class _OverviewTab extends ConsumerWidget {
               ),
               _InfoRow(label: 'Owner name', value: _ownerName(org)),
               _InfoRow(label: 'Owner email', value: _ownerEmail(org)),
-              _InfoRow(label: 'Owner contact No.', value: ownerContact),
+              _InfoRow(label: 'Owner contact number', value: ownerContact),
               const Divider(height: 32),
               const MlSectionTitle(
                 'Seats',
                 margin: EdgeInsets.only(bottom: 8),
               ),
-              _InfoRow(label: 'Seat Limit', value: '$seatLimit'),
-              _InfoRow(label: 'Seats Used', value: '$seatsUsed'),
+              _InfoRow(label: 'Seat limit', value: '$seatLimit'),
+              _InfoRow(label: 'Seats used', value: '$seatsUsed'),
               _InfoRow(
-                  label: 'Seats Available',
+                  label: 'Seats available',
                   // Never negative: a platform admin can seat people past the
                   // limit, and "-2 available" read as a bug, not a fact.
                   value: '${seatLimit - seatsUsed < 0 ? 0 : seatLimit - seatsUsed}'),
@@ -923,10 +923,10 @@ class _UsersTab extends ConsumerWidget {
                                 onSelected: (action) => _handleUserAction(context, ref, action, u, employeeId, userId, name),
                                 itemBuilder: (_) => [
                                   if (!isSuspended)
-                                    const PopupMenuItem(value: 'suspend', child: Row(children: [Icon(Icons.block_rounded, size: 18, color: MlTokens.red600), SizedBox(width: 8), Text('Suspend User')])),
+                                    const PopupMenuItem(value: 'suspend', child: Row(children: [Icon(Icons.block_rounded, size: 18, color: MlTokens.red600), SizedBox(width: 8), Text('Suspend user')])),
                                   if (isSuspended)
-                                    const PopupMenuItem(value: 'reactivate', child: Row(children: [Icon(Icons.check_circle_outline_rounded, size: 18, color: MlTokens.green600), SizedBox(width: 8), Text('Reactivate User')])),
-                                  const PopupMenuItem(value: 'change_role', child: Row(children: [Icon(Icons.manage_accounts_rounded, size: 18), SizedBox(width: 8), Text('Change Role')])),
+                                    const PopupMenuItem(value: 'reactivate', child: Row(children: [Icon(Icons.check_circle_outline_rounded, size: 18, color: MlTokens.green600), SizedBox(width: 8), Text('Reactivate user')])),
+                                  const PopupMenuItem(value: 'change_role', child: Row(children: [Icon(Icons.manage_accounts_rounded, size: 18), SizedBox(width: 8), Text('Change role')])),
                                   PopupMenuItem(
                                     value: 'edit_login',
                                     enabled: userId != null,
@@ -1058,7 +1058,7 @@ class _UsersTab extends ConsumerWidget {
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Select New Role'),
+        title: const Text('Select new role'),
         children: _availableRoles.map((r) => SimpleDialogOption(
           onPressed: () => Navigator.pop(dialogContext, r),
           child: Row(children: [
@@ -1172,7 +1172,7 @@ class _TokensTabState extends ConsumerState<_TokensTab> {
                     OutlinedButton.icon(
                       onPressed: () => _downloadTokenHistory(context, tokens),
                       icon: const Icon(Icons.download_rounded, size: 16),
-                      label: const Text('Download History'),
+                      label: const Text('Download history'),
                       style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
                     ),
                 ],
@@ -1241,12 +1241,12 @@ class _TokensTabState extends ConsumerState<_TokensTab> {
                               bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
                             ),
                             columns: const [
-                              DataColumn(label: Text('Token Key')),
+                              DataColumn(label: Text('Token key')),
                               DataColumn(label: Text('Seats'), numeric: true),
                               DataColumn(label: Text('Active / Inactive')),
-                              DataColumn(label: Text('Token Assigned')),
-                              DataColumn(label: Text('Token Lifetime')),
-                              DataColumn(label: Text('Token Expiration')),
+                              DataColumn(label: Text('Token assigned')),
+                              DataColumn(label: Text('Token lifetime')),
+                              DataColumn(label: Text('Token expiration')),
                               DataColumn(label: Text('Token Expires in')),
                               DataColumn(label: Text('')),
                             ],

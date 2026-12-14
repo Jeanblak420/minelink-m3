@@ -68,7 +68,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
       scrollable: true,
       insetPadding: DialogUtils.adaptiveInsetPadding(context),
       contentPadding: DialogUtils.adaptiveContentPadding(context),
-      title: const Text('Generate Serial Token'),
+      title: const Text('Generate serial token'),
       content: SizedBox(
         width: DialogUtils.contentMaxWidth(context, maxWidth: 400),
         child: Column(
@@ -80,7 +80,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
             TextField(
               controller: _validDaysController,
               decoration: const InputDecoration(
-                labelText: 'Valid Days',
+                labelText: 'Valid days',
                 hintText: 'e.g. 365',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.calendar_today),
@@ -92,7 +92,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
             TextField(
               controller: _seatLimitController,
               decoration: const InputDecoration(
-                labelText: 'Seat Limit',
+                labelText: 'Seat limit',
                 hintText: 'e.g. 10',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.event_seat),
@@ -142,8 +142,8 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
             Text('You are about to generate a serial token for:', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             _ReviewRow(label: 'Organization', value: widget.organizationName),
-            _ReviewRow(label: 'Valid Days', value: mlCountText(days, 'day')),
-            _ReviewRow(label: 'Seat Limit', value: mlCountText(seats, 'seat')),
+            _ReviewRow(label: 'Valid days', value: mlCountText(days, 'day')),
+            _ReviewRow(label: 'Seat limit', value: mlCountText(seats, 'seat')),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
@@ -209,7 +209,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
       scrollable: true,
       insetPadding: DialogUtils.adaptiveInsetPadding(context),
       contentPadding: DialogUtils.adaptiveContentPadding(context),
-      title: const Row(children: [Icon(Icons.check_circle, color: MlTokens.green600), SizedBox(width: 8), Text('Token Generated')]),
+      title: const Row(children: [Icon(Icons.check_circle, color: MlTokens.green600), SizedBox(width: 8), Text('Token generated')]),
       content: SizedBox(
         width: DialogUtils.contentMaxWidth(context, maxWidth: 400),
         child: Column(
@@ -236,7 +236,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Token copied to clipboard')));
                 },
                 icon: const Icon(Icons.copy),
-                label: const Text('Copy Token'),
+                label: const Text('Copy token'),
               ),
             ),
           ],

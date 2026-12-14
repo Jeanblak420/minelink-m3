@@ -115,15 +115,15 @@ class TokenAccessDetailsSection extends StatelessWidget {
           margin: EdgeInsets.only(bottom: 8),
         ),
         _InfoRow(
-          label: 'Token Assigned',
+          label: 'Token assigned',
           value: assigned != null ? formatAccessTimestamp(assigned) : '—',
         ),
         _InfoRow(
-          label: 'Token Lifetime',
+          label: 'Token lifetime',
           value: lifetime != null ? mlCount(lifetime, 'day') : '—',
         ),
         _InfoRow(
-          label: 'Token Expiration',
+          label: 'Token expiration',
           value:
               expiration != null ? formatAccessTimestamp(expiration) : '—',
         ),

@@ -565,7 +565,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.content_copy),
-            title: const Text('Copy Text'),
+            title: const Text('Copy text'),
             onTap: () {
               Navigator.pop(context);
               _copyMessageText(message.content);

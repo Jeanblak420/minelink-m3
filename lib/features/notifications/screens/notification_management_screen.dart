@@ -151,7 +151,7 @@ class _NotificationManagementScreenState
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('About Notification Management'),
+        title: const Text('About notification management'),
         content: const SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

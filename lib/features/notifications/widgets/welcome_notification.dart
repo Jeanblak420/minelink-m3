@@ -107,7 +107,7 @@ class _WelcomeNotificationState extends ConsumerState<WelcomeNotification>
           actions: [
             TextButton(
               onPressed: _dismissNotification,
-              child: const Text('Get Started'),
+              child: const Text('Get started'),
             ),
           ],
         ),

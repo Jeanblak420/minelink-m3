@@ -296,6 +296,52 @@ final guards = <Guard>[
         "    trucks · done';",
   ),
   Guard(
+    id: 'label-in-title-case',
+    why:
+        'every label in this product is a sentence: "Company information", '
+        '"Clear all", "Token lifetime". Title Case came back in EVERY Phase 3 '
+        'review — the mine, buyer, transporter, driver and shared reviewers '
+        'each listed their own batch ("Driver Workspace", "Loads Console", '
+        '"Company Information", "Clear All", "Messages Settings") — because '
+        'nothing held the rule, so each pass fixed the strings in front of it '
+        'and the next screen still had them. 2026-12-14, the Shared task: '
+        '72 labels in one sweep. Write the label as a sentence; keep a proper '
+        'name\'s capitals (MineLink, WhatsApp, CEO).',
+    mode: Mode.block,
+    roots: ['lib'],
+    extension: '.dart',
+    // A label-shaped string of two or more Capitalised Words. Only the slots
+    // a person reads as a label or heading: a named label parameter, or the
+    // first argument of Text / MlSectionTitle. Body prose is out of scope —
+    // "Iron Hills Mining" inside a sentence is a name, not a casing fault.
+    pattern: RegExp(
+      r"(?:\b(?:label|labelText|hintText|tooltip|title|sectionTitle"
+      r"|emptyTitle|helperText)\s*:\s*(?:const\s+)?(?:Text\(\s*)?"
+      r"|\b(?:MlSectionTitle|Text)\(\s*)"
+      r"'[A-Z][a-z]+(?: [A-Z][a-z]+)+'",
+    ),
+    // Comments quote the old labels to explain the change. The rest are
+    // PROPER NAMES, which keep their capitals: two legal documents' titles,
+    // a nationality, and a person's name used as a placeholder.
+    exempt: RegExp(
+      r"^\s*(//|///|\*|/\*)"
+      r"|'(Privacy Policy|Data Retention|South African|Johan Steyn)'",
+    ),
+    // Notification TITLES written by the services are stored rows, not
+    // labels (the shared reviewer: "DB-authored notification titles — not
+    // drift"); the demo and debug screens are not shipped surfaces. The tour
+    // service IS read on screen, so it is not exempt.
+    exemptPath: RegExp(
+      r'lib/features/(fleet|notifications)/services/'
+      r'|lib/features/demo/'
+      r'|lib/core/utils/supabase_debug_helper\.dart'
+      r'|fleet_document_debug_screen\.dart',
+    ),
+    plantFile: 'planted.dart',
+    plantLine: "const w = Text('Clear All');",
+    plantWrapped: "const w = Text(\n    'Clear All');",
+  ),
+  Guard(
     id: 'no-device-clock-in-copy',
     why:
         'after CLAUDE.md §7.1 every date this product decides is an '

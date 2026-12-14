@@ -141,7 +141,7 @@ class ChatRoomRoute extends ConsumerWidget {
       title: title,
       message: message,
       action: MlButton.tonal(
-        label: 'Open Communications',
+        label: 'Open communications',
         icon: Icons.campaign_outlined,
         onPressed: () => context.go('/communications'),
       ),

@@ -66,33 +66,33 @@ enum NotificationType {
   String get label {
     switch (this) {
       case NotificationType.employeeRequest:
-        return 'Employee Request';
+        return 'Employee request';
       case NotificationType.roleAssigned:
-        return 'Role Assigned';
+        return 'Role assigned';
       case NotificationType.requestDeclined:
-        return 'Request Declined';
+        return 'Request declined';
       case NotificationType.roleConfirmation:
-        return 'Role Confirmation';
+        return 'Role confirmation';
       case NotificationType.profileUpdate:
-        return 'Profile Update';
+        return 'Profile update';
       case NotificationType.userManagement:
-        return 'User Management';
+        return 'User management';
       case NotificationType.securityAlert:
-        return 'Security Alert';
+        return 'Security alert';
       case NotificationType.controllerAction:
-        return 'Controller Action';
+        return 'Controller action';
       case NotificationType.adminAction:
-        return 'Admin Action';
+        return 'Admin action';
       case NotificationType.managementAction:
-        return 'Management Action';
+        return 'Management action';
       case NotificationType.fleetVehicleAdded:
-        return 'Vehicle Added';
+        return 'Vehicle added';
       case NotificationType.fleetDriverAssigned:
-        return 'Driver Assigned';
+        return 'Driver assigned';
       case NotificationType.fleetDriverUnassigned:
-        return 'Driver Unassigned';
+        return 'Driver unassigned';
       case NotificationType.fleetVehicleStatusChanged:
-        return 'Vehicle Status Changed';
+        return 'Vehicle status changed';
       case NotificationType.tokenExpiringSoon:
         return 'Token expiring soon';
       case NotificationType.tokenRequestCreated:
