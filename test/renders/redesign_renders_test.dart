@@ -1406,6 +1406,23 @@ void main() {
         'screen-transporter-maintenance-desktop-dark',
       );
     });
+    testWidgets('transporter maintenance — desktop light', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.light,
+          child: const TransporterMaintenanceScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Maintenance',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/maintenance',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1600),
+        'screen-transporter-maintenance-desktop-light',
+      );
+    });
 
     testWidgets('earnings — desktop dark', (tester) async {
       await shoot(
@@ -1422,6 +1439,23 @@ void main() {
         ),
         const Size(1600, 1900),
         'screen-earnings-desktop-dark',
+      );
+    });
+    testWidgets('earnings — desktop light', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.light,
+          child: const EarningsScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Earnings',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/earnings',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1900),
+        'screen-earnings-desktop-light',
       );
     });
 
@@ -1540,6 +1574,23 @@ void main() {
         ),
         const Size(1600, 1100),
         'screen-trucks-on-route-desktop-dark',
+      );
+    });
+    testWidgets('trucks on route — desktop light', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.light,
+          child: const TrucksOnRouteScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Trucks on route',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/trucks-on-route',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'screen-trucks-on-route-desktop-light',
       );
     });
 
@@ -1958,6 +2009,23 @@ void main() {
         ),
         const Size(1600, 1900),
         'dash-transporter-desktop-dark',
+      );
+    });
+    testWidgets('transporter dashboard — desktop light', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.light,
+          child: const TransporterPortalDashboardScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Transporter workspace',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1900),
+        'dash-transporter-desktop-light',
       );
     });
 
@@ -4078,6 +4146,19 @@ void main() {
         selectedRoute: '/portal/transporter/drivers',
       );
     });
+    testWidgets('transporter drivers — desktop light', (tester) async {
+      await shootPortal(
+        tester,
+        const TransporterDriversScreen(),
+        const Size(1600, 1300),
+        'screen-transporter-drivers-desktop-light',
+        brightness: Brightness.light,
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Drivers',
+        selectedRoute: '/portal/transporter/drivers',
+      );
+    });
 
     testWidgets('fuel & operating costs — phone dark', (tester) async {
       await shootPortal(
@@ -4104,6 +4185,19 @@ void main() {
         selectedRoute: '/portal/transporter/fuel-costs',
       );
     });
+    testWidgets('fuel & operating costs — desktop light', (tester) async {
+      await shootPortal(
+        tester,
+        const FuelCostsScreen(),
+        const Size(1600, 1900),
+        'screen-fuel-costs-desktop-light',
+        brightness: Brightness.light,
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Fuel & costs',
+        selectedRoute: '/portal/transporter/fuel-costs',
+      );
+    });
 
     testWidgets('compliance — phone dark', (tester) async {
       await shootPortal(
@@ -4124,6 +4218,19 @@ void main() {
         const ComplianceScreen(),
         const Size(1600, 1500),
         'screen-compliance-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Compliance',
+        selectedRoute: '/portal/transporter/compliance',
+      );
+    });
+    testWidgets('compliance — desktop light', (tester) async {
+      await shootPortal(
+        tester,
+        const ComplianceScreen(),
+        const Size(1600, 1500),
+        'screen-compliance-desktop-light',
+        brightness: Brightness.light,
         orgType: OrgType.transporter,
         title: 'Roadhaul Logistics',
         subtitle: 'Compliance',
@@ -4260,6 +4367,20 @@ void main() {
         const TransporterRequestTrackingScreen(),
         const Size(1600, 1200),
         'screen-transporter-request-tracking-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Request tracking',
+        selectedRoute: '/portal/transporter/request-tracking',
+        asTransporter: true,
+      );
+    });
+    testWidgets('transporter request tracking — desktop light', (tester) async {
+      await shootPortal(
+        tester,
+        const TransporterRequestTrackingScreen(),
+        const Size(1600, 1200),
+        'screen-transporter-request-tracking-desktop-light',
+        brightness: Brightness.light,
         orgType: OrgType.transporter,
         title: 'Roadhaul Logistics',
         subtitle: 'Request tracking',
@@ -4527,6 +4648,19 @@ void main() {
         const PortalTripsScreen(basePath: '/portal/transporter/trips'),
         const Size(1600, 1000),
         'screen-transporter-trips-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Trips',
+        selectedRoute: '/portal/transporter/trips',
+      );
+    });
+    testWidgets('transporter trips — desktop light', (tester) async {
+      await shootPortal(
+        tester,
+        const PortalTripsScreen(basePath: '/portal/transporter/trips'),
+        const Size(1600, 1000),
+        'screen-transporter-trips-desktop-light',
+        brightness: Brightness.light,
         orgType: OrgType.transporter,
         title: 'Roadhaul Logistics',
         subtitle: 'Trips',
@@ -5362,6 +5496,26 @@ void main() {
         ),
         const Size(1600, 1500),
         'screen-transporter-routes-waiting-desktop-dark',
+        act: (tester) async {
+          expect(find.text('Waiting on your acceptance'), findsOneWidget);
+        },
+      );
+    });
+    testWidgets('transporter routes, a dispatch waiting — desktop light', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.light,
+          child: const TransporterRoutesScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Routes & dispatches',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/routes',
+          extraOverrides: [...allPortalOverrides(), ...withWaitingDispatch()],
+        ),
+        const Size(1600, 1500),
+        'screen-transporter-routes-waiting-desktop-light',
         act: (tester) async {
           expect(find.text('Waiting on your acceptance'), findsOneWidget);
         },

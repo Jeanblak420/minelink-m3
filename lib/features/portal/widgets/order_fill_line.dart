@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_application_1/core/utils/ml_figures.dart';
-import 'package:flutter_application_1/features/portal/portal_colors.dart';
 import 'package:flutter_application_1/features/portal/providers/order_stockpile_provider.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/design/components/ml_meta.dart';
@@ -30,7 +29,12 @@ class OrderFillLine extends ConsumerWidget {
         final cap = fill.maxCapTons;
         final loads = fill.loadsReady;
         final complete = fill.isComplete;
-        final accent = complete ? MlTokens.green600 : PortalColors.accent;
+        // Per theme: the raw cyan measured 1.81:1 on the light card (the
+        // first light render of the routes screen, 2026-12-14). The tone's
+        // fg is the ink each theme reads at AA.
+        final accent = (complete ? MlTone.done : MlTone.accent)
+            .colors(Theme.of(context).brightness)
+            .fg;
         return Container(
           margin: const EdgeInsets.only(top: 10),
           padding: const EdgeInsets.all(12),
