@@ -139,4 +139,27 @@ void main() {
     expect(total.style?.fontFamily, MlTokens.fontSerif,
         reason: 'the week total is not in the figure face');
   });
+
+  // #4 — past days' bars were the accent's icon-well TINT, ~1.3:1 on the
+  // card: a day with real tonnage read as an empty slot. A bar is a graphic,
+  // so it needs 3:1 (WCAG 1.4.11), in both themes.
+  for (final b in Brightness.values) {
+    test('every week bar with tonnage reads at 3:1 on the ${b.name} card', () {
+      double contrast(Color x, Color y) {
+        final lx = x.computeLuminance(), ly = y.computeLuminance();
+        final hi = lx > ly ? lx : ly, lo = lx > ly ? ly : lx;
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      final semantic = MlSemantic.from(b);
+      final card = semantic.surfaceCard;
+      for (final today in [true, false]) {
+        final fill = Color.alphaBlend(
+            driverWeekBarFill(b, semantic, empty: false, today: today), card);
+        expect(contrast(fill, card), greaterThanOrEqualTo(3.0),
+            reason: '${today ? 'today' : 'a past day'}: '
+                '${contrast(fill, card).toStringAsFixed(2)}:1');
+      }
+    });
+  }
 }

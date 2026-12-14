@@ -759,6 +759,25 @@ class _ActiveTripHero extends StatelessWidget {
 
 /// Weekly tons-delivered bar chart (dependency-free, per the export design)
 /// wired to the driver's real completed trips.
+/// A week-chart bar's fill (driver review #4). Past days were painted in
+/// `MlTone.accent.well()` — the tint behind an icon, never meant to carry a
+/// mark — at ~1.3:1 on the card, so a day with real tonnage read as an empty
+/// slot. A bar is a graphic and needs 3:1 (WCAG 1.4.11): today is the
+/// accent's per-theme ink, other days that ink at 75% — the lowest that
+/// clears 3:1 on the LIGHT card (3.27:1; 55% was 2.30:1). Raw `MlTokens.accent`
+/// for today was 2.3:1 on the light card.
+@visibleForTesting
+Color driverWeekBarFill(
+  Brightness brightness,
+  MlSemantic semantic, {
+  required bool empty,
+  required bool today,
+}) {
+  if (empty) return semantic.divider;
+  final ink = MlTone.accent.colors(brightness).fg;
+  return today ? ink : ink.withValues(alpha: 0.75);
+}
+
 class _WeekChartCard extends StatelessWidget {
   final List<double> byDay; // Mon..Sun
   final double weekTotal;
@@ -863,11 +882,12 @@ class _WeekChartCard extends StatelessWidget {
                                   widthFactor: 1,
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color: byDay[i] == 0
-                                          ? semantic.divider
-                                          : i == todayIndex
-                                          ? MlTokens.accent
-                                          : MlTone.accent.well(brightness),
+                                      color: driverWeekBarFill(
+                                        brightness,
+                                        semantic,
+                                        empty: byDay[i] == 0,
+                                        today: i == todayIndex,
+                                      ),
                                       borderRadius: MlShape.radiusSmall,
                                     ),
                                   ),
@@ -879,7 +899,7 @@ class _WeekChartCard extends StatelessWidget {
                               _labels[i],
                               style: context.mlText.labelSmall.copyWith(
                                 color: i == todayIndex
-                                    ? MlTokens.accent
+                                    ? MlTone.accent.colors(brightness).fg
                                     : semantic.textFaint,
                                 fontWeight: i == todayIndex
                                     ? FontWeight.w800
