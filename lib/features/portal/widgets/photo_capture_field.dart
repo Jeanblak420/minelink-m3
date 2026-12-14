@@ -8,6 +8,7 @@ import 'package:flutter_application_1/features/portal/portal_colors.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/utils/friendly_error.dart';
+import 'package:flutter_application_1/core/layout/app_breakpoints.dart';
 
 /// A compact "take picture" slot: shows a capture button, then a thumbnail of
 /// the captured image with change/remove actions. Tries the camera first and
@@ -79,8 +80,18 @@ class _PhotoCaptureFieldState extends State<PhotoCaptureField> {
       // `dialog-record-load-phone-dark` — and this is the load controller's
       // screen, where the label is the only thing saying WHICH weigh the
       // photo is for.
-      child: LayoutBuilder(builder: (context, c) {
-        final narrow = c.maxWidth < 420;
+      //
+      // Decided by the WINDOW's size class, not a LayoutBuilder. A
+      // LayoutBuilder cannot report intrinsic sizes, and a scrollable
+      // AlertDialog asks for them — so the driver's proof-of-delivery dialog
+      // threw on opening at 412px and showed nothing: no tons, no photo, no
+      // Submit, on the only route by which a driver records a delivery. No
+      // width on the dialog can stop that question; the field has to be able
+      // to answer it. Found by the dialog's first render, 2026-12-14; pinned
+      // in test/features/portal/driver_app_design_pass_test.dart.
+      child: Builder(builder: (context) {
+        final narrow =
+            MediaQuery.sizeOf(context).width < AppBreakpoints.compactTableMax;
         final identity = Row(
           children: [
             _thumb(scheme),
