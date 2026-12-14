@@ -15,9 +15,13 @@ import '../../fixtures/console_capture_fixtures.dart';
 import '../../fixtures/portal_capture_fixtures.dart';
 import '../../fixtures/screen_fixtures.dart';
 import '../../test_helpers/test_supabase.dart';
+import '../../test_helpers/frozen_clock.dart';
 
 void main() {
-  setUpAll(ensureTestSupabaseInitialized);
+  setUpAll(() async {
+    freezeCaptureClock();
+    await ensureTestSupabaseInitialized();
+  });
 
   testWidgets('the invoice date is a labelled field, not a button',
       (tester) async {

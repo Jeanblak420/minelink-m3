@@ -299,7 +299,7 @@ Widget _code(BuildContext context, String code) {
       child: SelectableText(
         code,
         style: context.mlText
-            .code(color: s.textStrong, size: 12.5, weight: FontWeight.w500)
+            .code(color: s.textStrong, size: 12, weight: FontWeight.w500)
             .copyWith(height: 1.5),
       ),
     ),

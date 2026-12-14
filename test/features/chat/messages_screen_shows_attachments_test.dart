@@ -17,9 +17,11 @@ import '../../fixtures/screen_fixtures.dart';
 import '../../fixtures/shared_tail_fixtures.dart';
 import '../../test_helpers/real_fonts.dart';
 import '../../test_helpers/test_supabase.dart';
+import '../../test_helpers/frozen_clock.dart';
 
 void main() {
   setUpAll(() async {
+    freezeCaptureClock();
     await ensureTestSupabaseInitialized();
     await loadRealFonts();
   });

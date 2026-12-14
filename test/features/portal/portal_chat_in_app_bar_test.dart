@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/core/theme/app_theme.dart';
 
 import 'package:flutter_application_1/features/chat/widgets/chat_dock.dart';
 import 'package:flutter_application_1/features/notifications/widgets/animated_notification_bell.dart';
@@ -15,7 +16,7 @@ void main() {
   late BuildContext ctx;
 
   Future<void> grabContext(WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.darkTheme, home: Builder(builder: (c) {
       ctx = c;
       return const SizedBox();
     })));

@@ -70,7 +70,7 @@ Future<void> _pump(WidgetTester tester,
 void main() {
   setUpAll(loadRealFonts);
 
-  for (final scale in <double>[1.0, 1.15, 1.3, 1.5]) {
+  for (final scale in <double>[1.0, 1.15, 1.3, 1.5, 2.0]) {
     testWidgets('phone drawer (304dp, wrapping): every label whole at text $scale',
         (tester) async {
       await _pump(tester, scale: scale, wrap: true, width: 304);

@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_application_1/core/theme/app_theme.dart';
 
 Widget _body({required bool boundary}) {
   final nav = Navigator(
@@ -20,6 +21,7 @@ Widget _body({required bool boundary}) {
         MaterialPageRoute<void>(builder: (_) => const Text('page body')),
   );
   return MaterialApp(
+    theme: AppTheme.darkTheme,
     home: Scaffold(
       body: Semantics(
         container: true,
