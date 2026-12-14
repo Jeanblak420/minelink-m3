@@ -468,6 +468,10 @@ class DriverDashboardTab extends ConsumerWidget {
 double _gutter(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600 ? 16 : MlTokens.contentPadding;
 
+/// The tab's page header — the product's [MlPageHeader], so "Dashboard",
+/// "Trip" and "Profile" open in the editorial title every other page uses.
+/// It was a bold SANS title beside a decorative icon well (Phase 3 driver
+/// review #1); the chat button and the bell ride in as its actions.
 class _DashboardHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -475,43 +479,18 @@ class _DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semantic = MlSemantic.of(context);
-    return Row(
-      children: [
-        const MlIconWell(
-          icon: Icons.grid_view_rounded,
-          tone: MlTone.accent,
-          size: 50,
-          radius: 14,
-        ),
-        const SizedBox(width: 13),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: context.mlText.titleLarge.copyWith(
-                  color: semantic.textStrong,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: context.mlText.bodyMedium.copyWith(
-                  color: semantic.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return MlPageHeader(
+      title: title,
+      description: subtitle,
+      padding: EdgeInsets.zero,
+      actions: const [
         // Chat opens from here on a phone, beside the bell, instead of from
         // a disc floating over the page: on all three tabs it covered the
         // bottom card ("Total tons", the Account setup row) on the S25-matched
         // emulator (2026-10-24). Draws nothing on a wide window, where the
         // dock keeps its disc.
-        const ChatDockAppBarButton(),
-        const AnimatedNotificationBell(),
+        ChatDockAppBarButton(),
+        AnimatedNotificationBell(),
       ],
     );
   }
