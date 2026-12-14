@@ -177,6 +177,19 @@ Widget mlMapAttribution({
       // library's own logo is optional and it was the only thing that
       // varied between runs.
       showFlutterMapAttribution: false,
+      // The library's default (i) is `Colors.black` whatever the theme —
+      // 1.10:1 on the dark map ground, so on every dark map in the product
+      // the credit's only control could not be found (driver review #15).
+      // Same IconButton, in the theme's muted ink.
+      openButton: (context, open) => IconButton(
+        onPressed: open,
+        tooltip: 'Attributions',
+        icon: Icon(
+          Icons.info_outlined,
+          color: MlSemantic.of(context).textMuted,
+          size: 24,
+        ),
+      ),
       attributions: const [
         TextSourceAttribution(_kTileAttribution, prependCopyright: false),
       ],
