@@ -653,13 +653,35 @@ class FixtureFleetNotifier extends FleetNotifier {
   void start() {}
 }
 
+/// Active drivers on no truck — what `getAvailableDrivers` returns. Empty
+/// until 2026-12-14, so the driver-assignment dialog could only ever be
+/// photographed saying "No available drivers", and the drivers screen's
+/// Available tile only ever read 0.
+const List<Map<String, dynamic>> kFixtureAvailableDrivers = [
+  {
+    'id': 'emp-driver-3',
+    'first_name': 'Bongani',
+    'last_name': 'Dlamini',
+    'id_number': '8807125432081',
+  },
+  {
+    'id': 'emp-driver-4',
+    'first_name': 'Lindiwe',
+    'last_name': 'Khumalo',
+    'id_number': null,
+  },
+];
+
 /// The fleet for the fixture company.
 Override fleetOverride() {
   return fleetProvider.overrideWith((ref, companyId) => FixtureFleetNotifier(
         ref.watch(fleetServiceProvider),
         ref,
         companyId,
-        fixture: FleetState(vehicles: fixtureFleet()),
+        fixture: FleetState(
+          vehicles: fixtureFleet(),
+          availableDrivers: kFixtureAvailableDrivers,
+        ),
       ));
 }
 

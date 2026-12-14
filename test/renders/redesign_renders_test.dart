@@ -27,6 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // wants the design system's.
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
+import 'package:flutter_application_1/features/fleet/widgets/driver_assignment_dialog.dart';
 import 'package:flutter_application_1/features/portal/widgets/dispatch_route_widgets.dart';
 import 'package:flutter_application_1/core/design/shell/ml_app_shell.dart';
 import 'package:flutter_application_1/core/design/shell/ml_rail_blocks.dart';
@@ -1539,6 +1540,67 @@ void main() {
         ),
         const Size(1600, 1100),
         'screen-trucks-on-route-desktop-dark',
+      );
+    });
+
+    // The driver-assignment dialog, from "Assign driver" on a driverless
+    // on-route truck. Never photographed (transporter review, missing
+    // renders); asserts like the add-vehicle guard.
+    testWidgets('driver assignment — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TrucksOnRouteScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Trucks on route',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/trucks-on-route',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 915),
+        'dialog-driver-assignment-phone-dark',
+        act: (tester) async {
+          final f = find.text('Assign driver');
+          expect(f, findsWidgets,
+              reason: 'no driverless on-route truck to assign to');
+          await tester.ensureVisible(f.first);
+          await tester.pumpAndSettle();
+          await tester.tap(f.first, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(DriverAssignmentDialog), findsOneWidget,
+              reason: 'the driver dialog did not open');
+        },
+      );
+    });
+
+    testWidgets('driver assignment — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TrucksOnRouteScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Trucks on route',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/trucks-on-route',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'dialog-driver-assignment-desktop-dark',
+        act: (tester) async {
+          final f = find.text('Assign driver');
+          expect(f, findsWidgets,
+              reason: 'no driverless on-route truck to assign to');
+          await tester.ensureVisible(f.first);
+          await tester.pumpAndSettle();
+          await tester.tap(f.first, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(DriverAssignmentDialog), findsOneWidget,
+              reason: 'the driver dialog did not open');
+        },
       );
     });
 
