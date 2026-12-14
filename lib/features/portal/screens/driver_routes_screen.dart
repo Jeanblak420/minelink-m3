@@ -15,6 +15,7 @@ import 'package:flutter_application_1/features/portal/models/logistics_models.da
 import 'package:flutter_application_1/features/portal/models/transportation_request.dart';
 import 'package:flutter_application_1/features/portal/models/trip_status.dart';
 import 'package:flutter_application_1/features/portal/providers/lifecycle_provider.dart';
+import 'package:flutter_application_1/features/portal/providers/live_tracking_provider.dart';
 import 'package:flutter_application_1/features/portal/providers/logistics_provider.dart';
 import 'package:flutter_application_1/features/portal/services/trip_waybill_builder.dart';
 import 'package:flutter_application_1/features/portal/services/waybill_pdf.dart';
@@ -101,18 +102,6 @@ class DriverRoutesScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Compact trip stats (kept from the original driver screen) —
-              // laid out to fit a phone without truncating.
-              _DriverStatsStrip(
-                loads: myTrips.where((t) => t.netTons != null).length,
-                delivered: delivered.length,
-                tons: formatTons(tonsCarried),
-              ),
-              if (myVehicle != null) ...[
-                const SizedBox(height: 14),
-                DriverLiveTrackingCard(hasActiveTrip: active.isNotEmpty),
-              ],
-              const SizedBox(height: 18),
               // Hero: Current Trip (mockup) — plate, commodity, route timeline,
               // and the driver's lifecycle actions.
               _CurrentTripCard(
@@ -121,8 +110,7 @@ class DriverRoutesScreen extends ConsumerWidget {
                 vehicle: myVehicle,
                 onNavigate: current == null
                     ? null
-                    : () =>
-                        context.push('/portal/driver/navigate/${current.id}'),
+                    : () => _navigate(context, ref, current, companyId),
                 onDirections: currentReq == null
                     ? null
                     : () => _directions(context, current!, currentReq),
@@ -134,6 +122,21 @@ class DriverRoutesScreen extends ConsumerWidget {
                     _arrivedAtOffload(context, ref, current!, companyId),
                 onUploadPod: () => _uploadPod(context, ref, current!, companyId),
               ),
+              // The trip comes FIRST (UX review, 2026-12-14): stats and the
+              // live-location card above it pushed Navigate below the fold on
+              // a 915 dp phone — and the trip is what a driver opens this for.
+              const SizedBox(height: 18),
+              // Compact trip stats (kept from the original driver screen) —
+              // laid out to fit a phone without truncating.
+              _DriverStatsStrip(
+                loads: myTrips.where((t) => t.netTons != null).length,
+                delivered: delivered.length,
+                tons: formatTons(tonsCarried),
+              ),
+              if (myVehicle != null) ...[
+                const SizedBox(height: 14),
+                DriverLiveTrackingCard(hasActiveTrip: active.isNotEmpty),
+              ],
               // Any additional active trips (rare — >1 truck load in flight).
               if (active.length > 1) ...[
                 const SizedBox(height: 22),
@@ -283,6 +286,60 @@ class DriverRoutesScreen extends ConsumerWidget {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       messenger.showSnackBar(
           const SnackBar(content: Text('Could not open maps.')));
+    }
+  }
+
+  /// Opens turn-by-turn navigation.
+  ///
+  /// Two things happen around it (pre-road-test review, 2026-12-14):
+  ///
+  /// * If live location is OFF, the driver is asked first. Nothing else in
+  ///   navigation starts the foreground service, so a driver who never found
+  ///   the Dashboard toggle navigated with nothing keeping GPS alive when the
+  ///   screen went off — and the parties' live map never saw the truck. It is
+  ///   ASKED, never switched on silently: it shares a person's position.
+  /// * Navigation returns 'pod' when the driver taps Upload POD on arrival,
+  ///   and the POD flow opens straight away.
+  Future<void> _navigate(
+    BuildContext context,
+    WidgetRef ref,
+    TripRecord trip,
+    String companyId,
+  ) async {
+    final reporter = ref.read(tripPositionReporterProvider);
+    if (!reporter.isBusy) {
+      final share = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Share your live location?'),
+          content: const Text(
+            'While this trip is active, your truck\'s position is shared with '
+            'the mine, the buyer and your transporter every 30 seconds. It '
+            'also keeps navigation running when the screen turns off.',
+          ),
+          actionsAlignment: MainAxisAlignment.spaceBetween,
+          actions: [
+            MlButton.outline(
+              key: const ValueKey('share-location-not-now'),
+              label: 'Not now',
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+            MlButton.primary(
+              key: const ValueKey('share-location-on'),
+              label: 'Share',
+              icon: Icons.my_location_rounded,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (share == true) await reporter.start();
+      if (!context.mounted) return;
+    }
+    final result =
+        await context.push<String>('/portal/driver/navigate/${trip.id}');
+    if (result == 'pod' && context.mounted) {
+      await _uploadPod(context, ref, trip, companyId);
     }
   }
 

@@ -103,13 +103,15 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
   LatLng? _pos;
   double? _accuracyM;
 
-  /// When the last GPS fix arrived. The banner warns once this is older than
-  /// [_gpsLostAfter]: before, a lost signal froze the puck and the countdown
-  /// and nothing on screen said so.
-  DateTime? _lastFixAt;
+  /// Watch ticks (2 s each) since the last GPS fix; null before the first.
+  /// The banner warns after [_gpsLostTicks] — 12 s with no fix. Before, a
+  /// lost signal froze the puck and the countdown and nothing said so.
+  /// Counted in timer ticks rather than wall time, so the test clock drives
+  /// it exactly as a phone's does.
+  int? _ticksSinceFix;
   bool _gpsLost = false;
   Timer? _gpsWatch;
-  static const _gpsLostAfter = Duration(seconds: 12);
+  static const _gpsLostTicks = 6;
   double _heading = 0;
   double _speedKmh = 0;
   double _traveledM = 0;
@@ -121,6 +123,19 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
   bool _rerouting = false;
   bool _arrived = false;
   bool _followCamera = true;
+
+  /// The destination card folds to one line once the trip is under way, so
+  /// the map gets the screen (UX review, 2026-12-14: it took ~75 dp for the
+  /// whole drive). A fallback WARNING never folds. Tapping it opens it again.
+  bool _destFolded = false;
+  bool _destPinnedOpen = false;
+  Timer? _destFoldTimer;
+
+  /// Measured height of everything pinned to the bottom (HUD, arrival card,
+  /// controls row), so the map's scale bar and credit sit above it rather
+  /// than under it.
+  final _bottomKey = GlobalKey();
+  double _bottomH = 150;
 
   // Google Maps / Waze camera behaviour (jean, 2026-10-21).
   //
@@ -192,6 +207,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     _recenterAnim.dispose();
     _posSub?.cancel();
     _gpsWatch?.cancel();
+    _destFoldTimer?.cancel();
     // Leaving the screen ends the guidance: nothing may keep talking.
     _voice.stop();
     _mapController.dispose();
@@ -387,8 +403,10 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
       },
     );
     _gpsWatch = Timer.periodic(const Duration(seconds: 2), (_) {
-      final at = _lastFixAt;
-      final lost = at != null && DateTime.now().difference(at) > _gpsLostAfter;
+      final n = _ticksSinceFix;
+      if (n == null) return;
+      _ticksSinceFix = n + 1;
+      final lost = n + 1 >= _gpsLostTicks;
       if (lost != _gpsLost && mounted) setState(() => _gpsLost = lost);
     });
 
@@ -558,8 +576,9 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     setState(() {
       _pos = pos;
       _accuracyM = p.accuracy.isFinite && p.accuracy > 0 ? p.accuracy : null;
-      _lastFixAt = DateTime.now();
+      _ticksSinceFix = 0;
       _gpsLost = false;
+      if (kmh > 15 && !_destPinnedOpen) _destFolded = true;
       _speedKmh = kmh < 0 ? 0 : kmh;
       // Heading is noise when stationary — only trust it in motion.
       if (p.heading.isFinite && p.heading >= 0 && _speedKmh > 3) {
@@ -861,6 +880,9 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         _tracker = RouteTracker(route.points);
         _stepStartM = _tracker!.stepOffsets(route.steps);
         _voice.reset();
+        _destFoldTimer ??= Timer(const Duration(seconds: 10), () {
+          if (mounted && !_destPinnedOpen) setState(() => _destFolded = true);
+        });
         // Seed the progress from where the truck IS, rather than parking on
         // step 0 until the next fix arrives.
         //
@@ -1040,10 +1062,6 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     }
   }
 
-  String _fmtMeters(double m) => navInDistance(m);
-
-  String _fmtDistance(double m) => navDistance(m);
-
   /// Puts the camera back on the truck and resumes following.
   ///
   /// Both halves matter and the old FAB only did the second reliably: without
@@ -1105,8 +1123,6 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final semantic = MlSemantic.of(context);
-
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -1159,98 +1175,170 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
               child: Column(
                 children: [
                   _banner(destPoint),
+                  if (_gpsLost) _gpsLostBar(),
                   _destinationBar(),
                   _waypointBar(),
                 ],
               ),
             ),
           ),
-          // The map controls (jean, 2026-08-22).
+          // Everything pinned to the bottom lives in ONE column, measured.
           //
-          // This was a `FloatingActionButton.small` that existed ONLY while
-          // `!_followCamera`, so the control a driver reaches for after swiping
-          // the map away was invisible until the moment he had already swiped —
-          // and there was nothing else: no zoom, no way back to north, no way to
-          // see the whole route. `MlMapControls` is always here, and its
-          // my-location button says which of the three states it is in rather
-          // than appearing and disappearing.
+          // The map controls, the Re-centre button, the arrival card and the
+          // HUD used to be four separately `Positioned` widgets at hand-tuned
+          // offsets (118, 128, 196). They overlapped by ~10 dp as soon as the
+          // HUD grew a line (UX review, 2026-12-14), and the arrival card sat
+          // on top of the readouts. Stacked, nothing can overlap.
+          //
+          // The controls row is still the map controls of 2026-08-22: always
+          // present, so the way back to following is never hidden.
           Positioned(
-            right: 2,
-            bottom: 128,
-            child: MlMapControls(
-              controller: _mapController,
-              hasFix: _pos != null,
-              following: _followCamera,
-              recenterTooltip: 'Follow my truck again',
-              onRecenter: _recenterOnMe,
-              onOverview: _overview,
-              overviewTooltip: 'See the whole route',
-            ),
-          ),
-          // Google Maps' "Re-centre": the moment the driver drags the map away,
-          // a labelled button says how to get back. The my-location disc in the
-          // controls does the same thing, but it is a small icon at the edge
-          // of the screen, which is not what a driver looks for at 80 km/h.
-          if (!_followCamera && _pos != null)
-            Positioned(
-              left: 12,
-              bottom: _arrived ? 196 : 128,
-              child: MlButton.primary(
-                key: const ValueKey('nav-recenter'),
-                label: 'Re-centre',
-                icon: Icons.navigation_rounded,
-                compact: true,
-                onPressed: _recenterOnMe,
-              ),
-            ),
-          // Arrival action.
-          if (_arrived)
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 118,
-              child: MlCard(
-                padding: const EdgeInsets.all(14),
-                child: Row(
+            left: 12,
+            right: 12,
+            bottom: 14,
+            child: NotificationListener<SizeChangedLayoutNotification>(
+              onNotification: (_) {
+                _measureBottom();
+                return false;
+              },
+              child: SizeChangedLayoutNotifier(
+                child: Column(
+                  key: _bottomKey,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const MlIconWell(
-                      icon: Icons.sports_score_rounded,
-                      tone: MlTone.done,
-                      size: 40,
-                      radius: 12,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'You have arrived.',
-                        style: context.mlText.titleMedium.copyWith(
-                          color: semantic.textStrong,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    _offloadLeg
-                        ? MlButton.go(
-                            label: 'Upload POD',
-                            icon: Icons.fact_check_outlined,
-                            compact: true,
-                            onPressed: () => context.pop(),
-                          )
-                        : MlButton.go(
-                            label: 'Arrived at mine',
-                            icon: Icons.where_to_vote_outlined,
-                            compact: true,
-                            onPressed: _markArrivedAtMine,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // Google Maps' "Re-centre": the moment the driver
+                        // drags the map away, a labelled button says how to
+                        // get back. Full height — this is pressed in a moving
+                        // cab.
+                        if (!_followCamera && _pos != null)
+                          MlButton.primary(
+                            key: const ValueKey('nav-recenter'),
+                            label: 'Re-centre',
+                            icon: Icons.navigation_rounded,
+                            onPressed: _recenterOnMe,
                           ),
+                        const Spacer(),
+                        MlMapControls(
+                          controller: _mapController,
+                          hasFix: _pos != null,
+                          following: _followCamera,
+                          recenterTooltip: 'Follow my truck again',
+                          onRecenter: _recenterOnMe,
+                          onOverview: _overview,
+                          overviewTooltip: 'See the whole route',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    if (_arrived) ...[
+                      _arrivalCard(),
+                      const SizedBox(height: 10),
+                    ],
+                    _bottomBar(),
                   ],
                 ),
               ),
             ),
-          // Bottom stats bar.
-          Positioned(left: 12, right: 12, bottom: 14, child: _bottomBar()),
+          ),
         ],
       ),
     );
+  }
+
+  void _measureBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final box = _bottomKey.currentContext?.findRenderObject() as RenderBox?;
+      if (!mounted || box == null || !box.hasSize) return;
+      final h = box.size.height;
+      if ((h - _bottomH).abs() > 1) setState(() => _bottomH = h);
+    });
+  }
+
+  /// The arrival moment: one sentence and one big button. It used to be a
+  /// row with a compact (40 dp) button beside the text, laid OVER the HUD.
+  Widget _arrivalCard() {
+    final semantic = MlSemantic.of(context);
+    return MlCard(
+      key: const ValueKey('nav-arrival'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const MlIconWell(
+                icon: Icons.sports_score_rounded,
+                tone: MlTone.done,
+                size: 44,
+                radius: 12,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'You have arrived',
+                  style: context.mlText.headlineSmall.copyWith(
+                    color: semantic.textStrong,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _offloadLeg
+              // Opens the proof-of-delivery dialog itself: navigation closes
+              // and hands 'pod' to the Trip screen, which runs the one POD
+              // flow there is. It used to only close navigation, under a
+              // label promising an upload.
+              ? MlButton.go(
+                  key: const ValueKey('nav-arrival-pod'),
+                  label: 'Upload POD',
+                  icon: Icons.fact_check_outlined,
+                  expand: true,
+                  onPressed: () => context.pop('pod'),
+                )
+              : MlButton.go(
+                  key: const ValueKey('nav-arrival-mine'),
+                  label: 'Arrived at mine',
+                  icon: Icons.where_to_vote_outlined,
+                  expand: true,
+                  onPressed: _markArrivedAtMine,
+                ),
+        ],
+      ),
+    );
+  }
+
+  /// End navigation — asked first. It was a compact 40 dp button beside
+  /// Mute that ended guidance on one touch; a bump on a gravel road did it.
+  Future<void> _confirmEnd() async {
+    final end = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('End navigation?'),
+        content: const Text(
+          'Voice guidance and the route stop. Your trip itself is not changed.',
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          MlButton.outline(
+            key: const ValueKey('nav-end-keep'),
+            label: 'Keep going',
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+          MlButton.danger(
+            key: const ValueKey('nav-end-confirm'),
+            label: 'End',
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (end == true && mounted) context.pop();
   }
 
   Widget _messageScaffold({
@@ -1442,7 +1530,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         // to the next turn is 200 m or 2 km. Lifted clear of the HUD card,
         // which is `Positioned(bottom: 14)` and about 100–160 tall.
         Padding(
-          padding: const EdgeInsets.only(bottom: 170),
+          padding: EdgeInsets.only(bottom: _bottomH + 22),
           child: mlMapScaleBar(context),
         ),
         // ATTRIBUTION — this map had none.
@@ -1458,7 +1546,8 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         // 334..352 — see `mlMapAttribution`), and in the corner proper it
         // renders behind the HUD card.
         Padding(
-          padding: const EdgeInsets.only(bottom: 118),
+          // Above the scale bar, not on it.
+          padding: EdgeInsets.only(bottom: _bottomH + 50),
           child: mlMapAttribution(alignment: AttributionAlignment.bottomLeft),
         ),
       ],
@@ -1513,11 +1602,61 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         ? 'No map pin for "$booked" — heading to the registered address on '
               'file, ${d.label}. Check with your controller before you offload.'
         : switch (d.source) {
-            'request' => 'Exact pin from the booking.',
+            // The booked point itself needs no caption. "Exact pin from the
+            // booking." was reassurance for whoever built the resolver.
+            'request' => '',
             'company_location' => d.label,
             'geocoded' => 'Address lookup — ${d.label}.',
             _ => d.label,
           };
+
+    final legLabel = _offloadLeg ? 'Offloading at' : 'Loading at';
+    if (_destFolded && !fallback) {
+      // One line under the banner for the rest of the drive. Still says where
+      // the truck is going — it just stops taking a sixth of the map.
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Material(
+            color: semantic.surfaceCard,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              key: const ValueKey('nav-destination-folded'),
+              customBorder: const StadiumBorder(),
+              onTap: () => setState(() {
+                _destFolded = false;
+                _destPinnedOpen = true;
+              }),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.place_outlined, size: 18, color: colors.fg),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '$legLabel $headline',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.mlText.labelLarge.copyWith(
+                            color: semantic.textStrong,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -1546,8 +1685,7 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
                   // As a label it costs no horizontal room at all, and the place
                   // gets the whole width and two lines.
                   Text(
-                    (_offloadLeg ? 'Offloading at' : 'Loading at')
-                        .toUpperCase(),
+                    legLabel.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.mlText.overline.copyWith(
@@ -1604,32 +1742,73 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     );
   }
 
+  /// Shown under the banner when fixes stop arriving mid-trip. The puck and
+  /// the countdown froze silently before.
+  Widget _gpsLostBar() {
+    final c = MlTone.warn.colors(Theme.of(context).brightness);
+    return Padding(
+      key: const ValueKey('nav-gps-lost'),
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: c.bg,
+          borderRadius: MlShape.radiusLarge,
+          border: Border.all(color: c.fg),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.gps_off_rounded, color: c.fg, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'GPS signal lost \u2014 your position may be out of date.',
+                style: context.mlText.titleSmall.copyWith(
+                  color: c.fg,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The turn banner, laid out the way it is read at arm's length: the
+  /// manoeuvre arrow big, then the DISTANCE big, then the road (UX review,
+  /// 2026-12-14). It was one 17 px sentence — "In 1.5 km — Turn left onto
+  /// R555" — so the two numbers that matter had to be read out of the words.
   Widget _banner(LatLng destPoint) {
     final r = _route;
+    String? distance;
     String primary;
     String? secondary;
     IconData icon;
 
     if (_rerouting) {
       icon = Icons.alt_route_rounded;
-      primary = 'Rerouting…';
+      primary = 'Rerouting\u2026';
     } else if (r == null) {
       if (_fetchingRoute) {
         icon = Icons.route_outlined;
-        primary = 'Finding the best route…';
+        primary = 'Finding the best route\u2026';
       } else if (_routeFailed) {
         icon = Icons.cloud_off_rounded;
         final p = _pos;
         final dist = p == null
             ? null
             : const Distance().as(LengthUnit.Meter, p, destPoint);
-        primary = dist == null
-            ? 'Navigation service unreachable.'
-            : 'Head to the pin — ${_fmtDistance(dist)} away.';
-        secondary = 'Turn-by-turn is unavailable right now.';
+        if (dist == null) {
+          primary = 'No road route right now';
+        } else {
+          distance = navDistance(dist);
+          primary = 'Head for the pin';
+        }
+        secondary = 'No road route \u2014 straight line shown.';
       } else {
         icon = Icons.gps_fixed_rounded;
-        primary = 'Waiting for GPS…';
+        primary = 'Waiting for GPS\u2026';
       }
     } else {
       final step = _stepIx < r.steps.length ? r.steps[_stepIx] : r.steps.last;
@@ -1640,7 +1819,8 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
                     _traveledM)
                 .clamp(0.0, double.infinity)
                 .toDouble();
-      primary = '${_fmtMeters(mtm)} — ${step.instruction}';
+      distance = navCountdown(mtm);
+      primary = step.instruction;
       final nextIx = _stepIx + 1;
       if (nextIx < r.steps.length) {
         secondary = navThenLine(r.steps[nextIx].instruction);
@@ -1648,10 +1828,13 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      key: const ValueKey('nav-banner'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
       decoration: BoxDecoration(
         color: _navy,
         borderRadius: MlShape.radiusLarge,
+        // A hairline so the banner separates from a dark map at night.
+        border: Border.all(color: MlTokens.inkOnFill.withValues(alpha: 0.14)),
         boxShadow: const [
           BoxShadow(
             color: MlTokens.navyShadowSoft,
@@ -1661,36 +1844,55 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 34, color: MlTokens.inkOnFill),
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: MlTokens.accent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, size: 42, color: _navy),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (distance != null)
+                  // The distance never ellipsises; the instruction takes the
+                  // squeeze at large text sizes.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      distance,
+                      key: const ValueKey('nav-banner-distance'),
+                      maxLines: 1,
+                      style: context.mlText.code(
+                        color: MlTokens.inkOnFill,
+                        size: 30,
+                        weight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                 Text(
                   primary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    height: 1.15,
+                    height: 1.2,
                     color: MlTokens.inkOnFill,
                   ),
                 ),
                 if (secondary != null) ...[
-                  const SizedBox(height: 2),
-                  // Two lines, like the primary above it.
-                  //
-                  // At one line the degraded banner read "Turn-by-turn is
-                  // unavailable righ…" on a 412px phone — the sentence that
-                  // explains why there is no route line, cut before it says
-                  // anything. It shares the row with two icon buttons in that
-                  // state, which is exactly when there is least width for it.
+                  const SizedBox(height: 3),
                   Text(
                     secondary,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
@@ -1702,25 +1904,30 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
             ),
           ),
           if (_routeFailed && !_fetchingRoute) ...[
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: 'Retry route',
-              onPressed: () {
-                final p = _pos;
-                if (p != null) _fetchRoute(p, destPoint);
-              },
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: MlTokens.inkOnFill,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Open in external maps',
-              onPressed: _openExternalMaps,
-              icon: const Icon(
-                Icons.open_in_new_rounded,
-                color: MlTokens.inkOnFill,
-              ),
+            const SizedBox(width: 4),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Retry route',
+                  onPressed: () {
+                    final p = _pos;
+                    if (p != null) _fetchRoute(p, destPoint);
+                  },
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: MlTokens.inkOnFill,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Open in external maps',
+                  onPressed: _openExternalMaps,
+                  icon: const Icon(
+                    Icons.open_in_new_rounded,
+                    color: MlTokens.inkOnFill,
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -1728,66 +1935,52 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
     );
   }
 
+  /// The HUD, in the order a driver reads it (UX review, 2026-12-14): arrival
+  /// time, time left and distance big; schedule and speed small; then four
+  /// large, labelled actions. All five readouts used to be the same 16 px, so
+  /// "vs plan" weighed as much as the ETA, and the actions were bare icons
+  /// beside a compact End button.
   Widget _bottomBar() {
     final semantic = MlSemantic.of(context);
-    // ONE estimate, shared with the telemetry.
-    //
-    // This block used to recompute `remainM`, `remainS` and the ETA itself,
-    // duplicating `_liveEstimates()` line for line — so the number in the
-    // driver's HUD and the number published to every watcher could drift apart
-    // the moment either was touched. And it was the copy that still said
-    // `DateTime.now()`, so the HUD printed the DEVICE's clock while everything
-    // else in the product had moved to South African time (CLAUDE.md §7.1).
+    final tones = Theme.of(context).brightness;
+    // ONE estimate, shared with the telemetry — see `_liveEstimates`.
     final est = _liveEstimates();
-    String eta = '—', mins = '—', dist = '—';
-    String plan = '—';
-    Color? planColor;
+    String eta = '\u2014', mins = '\u2014', dist = '\u2014';
+    String? schedule;
+    MlTone scheduleTone = MlTone.done;
     if (est != null) {
-      final etaAt = est.eta;
-      // `est.eta` is `MlTime.now().add(...)` — already a South African wall
-      // clock, so it is formatted, not converted again.
-      eta = MlTime.calendarClock(etaAt);
-      mins = '${(est.timeLeftS / 60).ceil()}\u00A0min';
-      dist = _fmtDistance(est.distLeftM.toDouble());
-      // Late vs the session's original ETA (kept across reroutes).
+      // `est.eta` is already a South African wall clock (CLAUDE.md §7.1).
+      eta = MlTime.calendarClock(est.eta);
+      mins = navMinutes(est.timeLeftS);
+      dist = navDistance(est.distLeftM.toDouble());
       final base = _originalEta;
       if (base != null) {
-        final overrunMin = etaAt.difference(base).inMinutes;
-        final tones = Theme.of(context).brightness;
-        if (overrunMin >= 2) {
-          plan = '+$overrunMin\u00A0min';
-          planColor = navPlanTone(overrunMin).colors(tones).fg;
-        } else if (overrunMin <= -2) {
-          plan = '$overrunMin\u00A0min';
-          planColor = MlTone.done.colors(tones).fg;
-        } else {
-          plan = 'on time';
-          planColor = MlTone.done.colors(tones).fg;
-        }
+        final overrunMin = est.eta.difference(base).inMinutes;
+        scheduleTone = navPlanTone(overrunMin);
+        schedule = navScheduleLabel(overrunMin);
       }
+    } else if (_routeFailed && _pos != null && _destination?.point != null) {
+      // No road route: the straight line is still a number worth showing.
+      dist = navDistance(
+        const Distance().as(LengthUnit.Meter, _pos!, _destination!.point!),
+      );
     }
 
-    Widget cell(String value, String label, {Color? color}) => Expanded(
+    Widget big(String value, String label) => Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: context.mlText.code(
-              color: color ?? semantic.textStrong,
-              size: 16,
-              weight: FontWeight.w800,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: context.mlText.code(
+                color: semantic.textStrong,
+                size: 22,
+                weight: FontWeight.w800,
+              ),
             ),
           ),
-          // The LABEL may take two lines, the value may not.
-          //
-          // "Time left" does not fit a 72px readout at text scale 1.3, and
-          // wrapping it at its space keeps both words. A VALUE has no space
-          // to wrap at — "6.1 km" broken across lines is unreadable at a
-          // glance — so that one stays on one line and ellipsises as a last
-          // resort.
           Text(
             label,
             maxLines: 2,
@@ -1795,104 +1988,172 @@ class _DriverNavigationScreenState extends ConsumerState<DriverNavigationScreen>
             textAlign: TextAlign.center,
             style: context.mlText.labelSmall.copyWith(
               color: semantic.textMuted,
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
       ),
     );
 
-    final readouts = <Widget>[
-      cell(eta, 'ETA'),
-      cell(mins, 'Time left'),
-      cell(dist, 'Distance'),
-      cell(plan, 'vs plan', color: planColor),
-      cell('${_speedKmh.round()}', 'km/h'),
-    ];
+    final sc = scheduleTone.colors(tones);
+    final small = Row(
+      children: [
+        if (schedule != null)
+          Container(
+            key: const ValueKey('nav-schedule'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: sc.bg,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              schedule,
+              style: context.mlText.labelMedium.copyWith(
+                color: sc.fg,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        const Spacer(),
+        Text(
+          '${_speedKmh.round()}',
+          style: context.mlText.code(
+            color: semantic.textStrong,
+            size: 16,
+            weight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          'km/h',
+          style: context.mlText.labelSmall.copyWith(color: semantic.textMuted),
+        ),
+      ],
+    );
 
-    final actions = <Widget>[
-      IconButton(
-        tooltip: 'Report a hazard',
-        onPressed: _reportHazard,
-        icon: const Icon(Icons.warning_amber_rounded),
-      ),
-      IconButton(
-        tooltip: _offloadLeg
-            ? 'Confirm at gate — exit'
-            : 'Confirm at gate — arrival',
-        onPressed: _confirmAtGate,
-        icon: const Icon(Icons.shield_outlined),
-      ),
-      IconButton(
-        tooltip: _muted ? 'Unmute voice' : 'Mute voice',
-        onPressed: () => setState(() {
-          _muted = !_muted;
-          _voice.muted = _muted;
-        }),
-        icon: Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
-      ),
-      MlButton.danger(
-        label: 'End',
-        compact: true,
-        onPressed: () => context.pop(),
-      ),
-    ];
-
-    // ── The readouts get their own row on a phone. ────────────────────────
-    //
-    // This was one `Row`: five `Expanded` readouts, three 48px icon buttons and
-    // an End button. On a 412px phone the buttons take ~215px of it, leaving
-    // roughly 30px per readout — so the HUD a driver GLANCES AT rendered
-    // "Dista / nce", "on / tim / e" and "22: / 26", every label and half the
-    // values broken across lines. Photographed 2026-08-20, the first time this
-    // screen had ever been rendered anywhere.
-    //
-    // Five readouts across 412px is ~78px each, which fits every string at its
-    // natural size, so the split costs one row of height and nothing else. The
-    // threshold scales with the type, like `MlSectionTitle`'s: a fixed
-    // breakpoint under a user-controlled text size is right at one setting only.
-    //
-    // `maxLines: 1` above is the backstop, not the fix — a HUD that ellipsises
-    // "+120 min" is bad, and one that stacks it into three lines mid-word is
-    // worse.
     return MlCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-
-          // How much room one readout gets if all five share the row. 66 is what
-          // the widest label — "Distance" — needs at scale 1; MEASURED, after a
-          // first attempt guessed a whole-bar threshold and still wrapped
-          // "Dista / nce" at 360px × 1.3, where five readouts get 62.4px each.
-          final perCell = (c.maxWidth - 24) / 5;
-          final readoutsFit = perCell >= 66 * scale;
-
-          if (c.maxWidth >= 620 * scale && readoutsFit) {
-            return Row(children: [...readouts, ...actions]);
-          }
-
-          return Column(
-            mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              if (readoutsFit)
-                Row(children: readouts)
-              else ...[
-                // Three and two. Uneven, and right: the three a driver reads
-                // most while moving go on top, at 104px each, where every label
-                // fits whole at any scale this console offers.
-                Row(children: readouts.sublist(0, 3)),
-                const SizedBox(height: 6),
-                Row(children: readouts.sublist(3)),
-              ],
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: actions,
+              big(eta, 'ETA'),
+              big(mins, 'Time left'),
+              big(dist, 'Distance'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          small,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _HudAction(
+                icon: Icons.warning_amber_rounded,
+                label: 'Hazard',
+                tooltip: 'Report a hazard here',
+                onTap: _reportHazard,
+              ),
+              _HudAction(
+                icon: Icons.shield_outlined,
+                label: 'Gate',
+                tooltip: _offloadLeg
+                    ? 'Confirm at the gate \u2014 leaving'
+                    : 'Confirm at the gate \u2014 arriving',
+                onTap: _confirmAtGate,
+              ),
+              _HudAction(
+                key: const ValueKey('nav-mute'),
+                icon: _muted
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
+                label: _muted ? 'Muted' : 'Voice',
+                tooltip: _muted ? 'Turn voice on' : 'Mute voice',
+                // Muted is a STATE the driver must see at a glance, not a
+                // changed glyph: filled in the warning tone.
+                tone: _muted ? MlTone.warn : null,
+                onTap: () => setState(() {
+                  _muted = !_muted;
+                  _voice.muted = _muted;
+                  if (_muted) _voice.stop();
+                }),
+              ),
+              // End at its natural width, at the far edge: big enough to
+              // hit, but not the loudest thing on a screen whose job is the
+              // road. It asks before it ends.
+              const Spacer(),
+              MlButton.danger(
+                key: const ValueKey('nav-end'),
+                label: 'End',
+                icon: Icons.close_rounded,
+                onPressed: _confirmEnd,
               ),
             ],
-          );
-        },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One labelled HUD action: icon over word, at least 56 dp square — big
+/// enough to hit in a moving cab, and readable without a tooltip.
+class _HudAction extends StatelessWidget {
+  const _HudAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.onTap,
+    this.tone,
+  });
+
+  final IconData icon;
+  final String label;
+  final String tooltip;
+  final VoidCallback onTap;
+  final MlTone? tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final semantic = MlSemantic.of(context);
+    final c = tone?.colors(Theme.of(context).brightness);
+    final fg = c?.fg ?? semantic.textStrong;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: c?.bg ?? Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 60, minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 24, color: fg),
+                    const SizedBox(height: 2),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: context.mlText.labelSmall.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1953,3 +2214,27 @@ LocationSettings navLocationSettings() {
     distanceFilter: 3,
   );
 }
+
+/// The banner's big countdown \u2014 `240 m`, `1.5 km` \u2014 rounded to 10 m below
+/// a kilometre, so it does not flicker on every fix.
+@visibleForTesting
+String navCountdown(double m) => m < 1000
+    ? '${(m / 10).round() * 10}\u00A0m'
+    : '${(m / 1000).toStringAsFixed(1)}\u00A0km';
+
+/// `11\u00A0min`, or `1\u00A0h 05` past the hour.
+@visibleForTesting
+String navMinutes(int seconds) {
+  final m = (seconds / 60).ceil();
+  if (m < 60) return '$m\u00A0min';
+  return '${m ~/ 60}\u00A0h\u00A0${(m % 60).toString().padLeft(2, '0')}';
+}
+
+/// The schedule chip: `On time`, `5 min late`, `3 min early`. "vs plan" was
+/// a developer's word for it.
+@visibleForTesting
+String navScheduleLabel(int overrunMin) => overrunMin >= 2
+    ? '$overrunMin\u00A0min late'
+    : overrunMin <= -2
+    ? '${-overrunMin}\u00A0min early'
+    : 'On time';

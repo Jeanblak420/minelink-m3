@@ -119,7 +119,6 @@ void main() {
           'ETA',
           'Time left',
           'Distance',
-          'vs plan',
           'km/h',
         ]) {
           final f = find.text(label);
