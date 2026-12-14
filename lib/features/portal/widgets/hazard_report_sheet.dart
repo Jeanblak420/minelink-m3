@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_application_1/features/portal/models/mine_hazard.dart';
 import 'package:flutter_application_1/core/design/components/ml_components.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 
@@ -33,11 +34,10 @@ class HazardReportSheet extends StatefulWidget {
 
 class _HazardReportSheetState extends State<HazardReportSheet> {
   // Wire strings of `mine_hazards.hazard_type` / `.severity`.
-  static const _types = [
-    (wire: 'blasting', label: 'Blasting Zone'),
-    (wire: 'pothole', label: 'Pothole'),
-    (wire: 'slow_haulage', label: 'Slow Haulage'),
-    (wire: 'road_closure', label: 'Road Closure'),
+  // Names from the model — one spelling (driver review #16).
+  static final _types = [
+    for (final wire in MineHazard.typeWires)
+      (wire: wire, label: MineHazard.labelFor(wire)),
   ];
 
   String _type = 'pothole';

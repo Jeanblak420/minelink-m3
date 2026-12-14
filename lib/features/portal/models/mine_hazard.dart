@@ -47,20 +47,28 @@ class MineHazard {
   /// Critical hazards (blasting zones) feed routing avoid-zones.
   bool get isCritical => severity == 'critical';
 
-  String get typeLabel {
-    switch (hazardType) {
-      case 'blasting':
-        return 'Blasting Zone';
-      case 'pothole':
-        return 'Pothole';
-      case 'slow_haulage':
-        return 'Slow Haulage';
-      case 'road_closure':
-        return 'Road Closure';
-      default:
-        return hazardType;
-    }
-  }
+  String get typeLabel => labelFor(hazardType);
+
+  /// The `mine_hazards.hazard_type` wire strings a driver can report, in the
+  /// order the report sheet offers them.
+  static const typeWires = [
+    'blasting',
+    'pothole',
+    'slow_haulage',
+    'road_closure',
+  ];
+
+  /// A hazard type's name — sentence case, like every label in the product
+  /// (driver review #16: "Blasting Zone", "Slow Haulage", "Road Closure").
+  /// The ONE place it is spelled: the report sheet reads it from here rather
+  /// than keeping its own copy. An unknown wire string is shown as it came.
+  static String labelFor(String wire) => switch (wire) {
+        'blasting' => 'Blasting zone',
+        'pothole' => 'Pothole',
+        'slow_haulage' => 'Slow haulage',
+        'road_closure' => 'Road closure',
+        _ => wire,
+      };
 
   /// Distance formatted for display (e.g. "350 m", "1.2 km").
   String get distanceLabel => distanceMeters < 1000
