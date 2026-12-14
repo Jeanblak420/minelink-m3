@@ -219,7 +219,7 @@ class _TransporterPortalDashboardScreenState
                   value: onRoute?.length.toString(),
                   sublabel: active == null
                       ? 'Carrying an active trip'
-                      : 'of ${active.length} active trucks',
+                      : 'of ${mlCount(active.length, 'active truck')}',
                   icon: Icons.route_outlined,
                   tone: MlTone.transit,
                   route: '/portal/transporter/trucks-on-route',

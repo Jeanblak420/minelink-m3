@@ -102,7 +102,7 @@ class DeviceCheckinList extends StatelessWidget {
             title: 'Devices',
             description: 'Each signed-in install checks in once a day. '
                 'Quiet means no check-in for '
-                '${kDeviceQuietAfter.inDays} days or more.',
+                '${mlCount(kDeviceQuietAfter.inDays, 'day')} or more.',
             meta: mlCount(rows.length, 'device'),
             padding: EdgeInsets.zero,
           );

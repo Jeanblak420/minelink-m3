@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter_application_1/core/utils/ml_count.dart';
 import 'package:flutter_application_1/core/config/supabase_config.dart';
 import 'package:flutter_application_1/core/services/storage_asset_service.dart';
 import 'package:flutter_application_1/core/utils/logger.dart';
@@ -945,7 +946,7 @@ class EmployeeProfileService {
             label: 'SEATS MANAGED',
             value: '${b.company.seatsUsed}',
             sub: b.company.seatLimit != null
-                ? 'of ${b.company.seatLimit} licensed seats'
+                ? 'of ${mlCount(b.company.seatLimit!, 'licensed seat')}'
                 : 'active company seats',
             // Snapshot count — no daily series exists (P8-28).
             spark: const [],

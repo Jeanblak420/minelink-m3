@@ -229,4 +229,62 @@ void main() {
         reason: 'Directions is a second filled accent button');
     expect(dir.gradient, isNull);
   });
+
+  Future<void> pumpProfile(WidgetTester tester,
+      {List<Override> extra = const []}) async {
+    tester.view.physicalSize = const Size(412, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...companyScopeOverrides(
+            role: UserRole.driver, orgType: OrgType.transporter),
+        ...portalCaptureOverrides(),
+        ...extra,
+      ],
+      child: MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const Scaffold(body: DriverProfileTab()),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  // #10 — the identity card sized to its content: 276px in a 380px column,
+  // over a full-width settings card.
+  testWidgets('the profile identity card fills its column', (tester) async {
+    await pumpProfile(tester);
+    Rect cardOf(String text) => tester.getRect(find
+        .ancestor(of: find.text(text).first, matching: find.byType(MlCard))
+        .first);
+    final identity = cardOf('Fixture Operator');
+    final settings = cardOf('My signature');
+    expect(identity.width, closeTo(settings.width, 0.5),
+        reason: 'identity ${identity.width}px, settings ${settings.width}px');
+  });
+
+  // #11 — trip history printed `DateTime.toString().substring(0, 16)`
+  // ("2026-08-12 09:41") where every other screen says "12 Aug 2026 · 09:41".
+  testWidgets('trip history stamps a trip the way every screen does',
+      (tester) async {
+    await pumpProfile(tester, extra: driverDeliveredWeekOverride());
+    await tester.tap(find.text('Trip history'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(RegExp(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}')),
+        findsNothing,
+        reason: 'a raw DateTime string is still printed');
+    expect(
+        find.textContaining(
+            RegExp(r'^\d{2} [A-Z][a-z]{2} \d{4} · \d{2}:\d{2}')),
+        findsWidgets);
+  });
+
+  // Found reading #11's row: "1 completed trips".
+  testWidgets('the trip history row agrees its count', (tester) async {
+    await pumpProfile(tester, extra: driverDeliveredWeekOverride(count: 1));
+    expect(find.textContaining('completed trips'), findsNothing,
+        reason: 'one trip still reads "1 completed trips"');
+    expect(find.text('1 completed trip'), findsOneWidget);
+  });
 }

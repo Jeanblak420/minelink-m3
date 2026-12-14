@@ -1009,7 +1009,10 @@ final List<LiveTripPosition> kPortalLivePositions = [
 /// Deliberately an OVERRIDE rather than a change to `kLogistics`: adding
 /// completed trips to the shared snapshot would move the tonnage on the recon
 /// tables, the dashboards and the earnings screens, all to photograph one card.
-List<Override> driverDeliveredWeekOverride() => [
+///
+/// [count] keeps the first one or both: one delivered trip is the case that
+/// found "1 completed trips" on the profile (2026-12-14).
+List<Override> driverDeliveredWeekOverride({int count = 2}) => [
       logisticsSnapshotProvider.overrideWith((ref, _) async {
         final base = kLogistics;
         return LogisticsSnapshot(
@@ -1019,28 +1022,30 @@ List<Override> driverDeliveredWeekOverride() => [
           waybills: base.waybills,
           trips: [
             ...base.trips,
-            TripRecord(
-              id: 't-week-1',
-              transactionId: 'txn-1',
-              dispatchId: 'dsp-1',
-              vehicleId: 'veh-2',
-              routeId: 'rt-1',
-              status: 'completed',
-              netTons: 34.10,
-              truckReg: 'JD 22 PL MP',
-              updatedAt: _ago(const Duration(days: 3)),
-            ),
-            TripRecord(
-              id: 't-week-2',
-              transactionId: 'txn-1',
-              dispatchId: 'dsp-1',
-              vehicleId: 'veh-2',
-              routeId: 'rt-1',
-              status: 'completed',
-              netTons: 28.75,
-              truckReg: 'JD 22 PL MP',
-              updatedAt: _ago(const Duration(days: 5)),
-            ),
+            ...[
+              TripRecord(
+                id: 't-week-1',
+                transactionId: 'txn-1',
+                dispatchId: 'dsp-1',
+                vehicleId: 'veh-2',
+                routeId: 'rt-1',
+                status: 'completed',
+                netTons: 34.10,
+                truckReg: 'JD 22 PL MP',
+                updatedAt: _ago(const Duration(days: 3)),
+              ),
+              TripRecord(
+                id: 't-week-2',
+                transactionId: 'txn-1',
+                dispatchId: 'dsp-1',
+                vehicleId: 'veh-2',
+                routeId: 'rt-1',
+                status: 'completed',
+                netTons: 28.75,
+                truckReg: 'JD 22 PL MP',
+                updatedAt: _ago(const Duration(days: 5)),
+              ),
+            ].take(count),
           ],
         );
       }),

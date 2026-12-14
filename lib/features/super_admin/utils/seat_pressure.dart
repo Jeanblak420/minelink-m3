@@ -1,3 +1,5 @@
+import 'package:flutter_application_1/core/utils/ml_count.dart';
+
 /// How close a company is to its seat limit (admin phone audit, 2026-10-24:
 /// "a seat warning when a company nears its limit").
 ///
@@ -26,7 +28,7 @@ String? seatPressureLabel(int used, int limit) {
       return null;
     case SeatPressure.near:
       final left = limit - used;
-      return left == 1 ? '1 seat left' : '$left seats left';
+      return '${mlCount(left, 'seat')} left';
     case SeatPressure.full:
       return 'All seats used';
     case SeatPressure.over:

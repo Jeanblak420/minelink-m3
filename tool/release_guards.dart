@@ -261,6 +261,8 @@ final guards = <Guard>[
     // match, and a guard that cries wolf is one people learn to exempt.
     pattern: RegExp(
       r'(\$\{[^{}]*\}|\$[A-Za-z_][A-Za-z0-9_]*)\s+'
+      // One lower-case qualifier may sit between: "${n} completed trips".
+      r'(?:[a-z]+\s+)?'
       r'(trucks|tons|loads|drivers|days|routes|trips'
       r'|employees|vehicles|seats|rows|files|photos|companies|requests)\b',
     ),

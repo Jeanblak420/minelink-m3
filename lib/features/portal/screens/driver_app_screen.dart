@@ -1121,7 +1121,8 @@ class DriverProfileTab extends ConsumerWidget {
                   icon: Icons.history,
                   tone: MlTone.transit,
                   label: 'Trip history',
-                  value: '${delivered.length} completed trips',
+                  // "1 completed trips" until 2026-12-14.
+                  value: mlCount(delivered.length, 'completed trip'),
                   onTap: () => _pushScreen(
                     context,
                     'Trip history',

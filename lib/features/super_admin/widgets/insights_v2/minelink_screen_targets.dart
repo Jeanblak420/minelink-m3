@@ -368,7 +368,7 @@ class _MineLinkTargetsScreenState extends State<MineLinkTargetsScreen> {
                       ? null
                       : 'checkpoint in ${mlCount(z.days - d.elapsedCycleDays, 'day')}',
                   lockedNote:
-                      'Locked for ${d.daysUntilCycleReopens} more days',
+                      'Locked for ${mlCount(d.daysUntilCycleReopens, 'more day')}',
                   errorText: widget.errorFor?.call('h:${z.key}'),
                   onChanged: (v) =>
                       widget.onHorizonDraftChanged?.call(z.key, v),

@@ -538,7 +538,7 @@ class _OverviewTab extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            '$used of $limit seats used — $warn. Free a seat '
+                            '$used of ${mlCount(limit, 'seat')} used — $warn. Free a seat '
                             'or raise the limit before adding anyone.',
                             style: context.mlText.bodyMedium.copyWith(
                               color: tone.fg,

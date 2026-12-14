@@ -402,9 +402,7 @@ class _RequestCard extends StatelessWidget {
         _InfoChip(label: 'Company owner', tone: MlTone.neutral),
       if (row.activeTrips > 0)
         _InfoChip(
-          label: row.activeTrips == 1
-              ? '1 active trip'
-              : '${row.activeTrips} active trips',
+          label: mlCount(row.activeTrips, 'active trip'),
           tone: MlTone.atMine,
         ),
     ];
