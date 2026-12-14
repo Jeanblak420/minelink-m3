@@ -1486,6 +1486,62 @@ void main() {
       );
     });
 
+    // The transporter's missing renders (2026-12-14): phone for maintenance
+    // and earnings, desktop for trucks on route.
+    testWidgets('transporter maintenance — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TransporterMaintenanceScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Maintenance',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/maintenance',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 1300),
+        'screen-transporter-maintenance-phone-dark',
+      );
+    });
+
+    testWidgets('earnings — phone dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const EarningsScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Earnings',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/earnings',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(412, 2600),
+        'screen-earnings-phone-dark',
+      );
+    });
+
+    testWidgets('trucks on route — desktop dark', (tester) async {
+      await shoot(
+        tester,
+        screen(
+          brightness: Brightness.dark,
+          child: const TrucksOnRouteScreen(),
+          title: 'Roadhaul Logistics',
+          subtitle: 'Trucks on route',
+          orgType: OrgType.transporter,
+          role: UserRole.admin,
+          selectedRoute: '/portal/transporter/trucks-on-route',
+          extraOverrides: allPortalOverrides(),
+        ),
+        const Size(1600, 1100),
+        'screen-trucks-on-route-desktop-dark',
+      );
+    });
+
     testWidgets('trucks on route — phone dark', (tester) async {
       await shoot(
         tester,
@@ -3731,6 +3787,32 @@ void main() {
         title: 'Fixture Minerals',
         subtitle: 'Truck locations',
         selectedRoute: '/portal/mine/truck-locations',
+      );
+    });
+
+    testWidgets('transporter truck locations — phone dark', (tester) async {
+      await shootPortal(
+        tester,
+        const TransporterTruckLocationsScreen(),
+        const Size(412, 915),
+        'screen-transporter-truck-locations-phone-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Truck locations',
+        selectedRoute: '/portal/transporter/truck-locations',
+      );
+    });
+
+    testWidgets('drop-off — desktop dark', (tester) async {
+      await shootPortal(
+        tester,
+        const DropOffScreen(tripId: 't-2'),
+        const Size(1600, 1100),
+        'screen-drop-off-desktop-dark',
+        orgType: OrgType.transporter,
+        title: 'Roadhaul Logistics',
+        subtitle: 'Drop-off point',
+        selectedRoute: '/portal/transporter/drop-off/t-2',
       );
     });
 
