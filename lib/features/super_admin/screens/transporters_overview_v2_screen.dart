@@ -203,6 +203,22 @@ enum InsightsParty {
 /// | `On-time 96%` meter | Waybills closed % | same |
 /// | `Route reliability`, `Anomalies`, `Reviews needed`, `Routes rested` | turnaround, transporters, loads, variances, missing PODs, fleet | those four have no table behind them |
 /// | `Target 28.0k` | `monthly_targets` at org-type scope, or nothing | the drop's line and caption disagreed and neither was stored |
+/// X-axis labels for a month-to-date daily series of [elapsed] days: every
+/// fourth day from the 1st, then "Today" at the right edge.
+///
+/// The days used to be the constant `[1, 5, 9, 13, 17]` (P9-26), so from the
+/// 20th onwards the axis jumped from 17 straight to "Today" — on the 31st,
+/// fourteen unlabelled days. A tick closer than two days to today is dropped
+/// rather than drawn into the "Today" label.
+List<MapEntry<double, String>> mtdAxisLabels(int elapsed) => [
+      for (var day = 1; day <= elapsed - 2; day += 4)
+        MapEntry(
+          (day - 1) / (elapsed - 1),
+          day.toString().padLeft(2, '0'),
+        ),
+      if (elapsed > 1) const MapEntry(1.0, 'Today'),
+    ];
+
 abstract final class TransportersOverviewMapper {
   /// The drop's donut order: cyan · violet · pink · slate · dark slate.
   static const List<OvTone> _sliceTones = [
@@ -413,15 +429,7 @@ abstract final class TransportersOverviewMapper {
     }.toList()
       ..sort();
 
-    final axis = <MapEntry<double, String>>[
-      for (final day in const [1, 5, 9, 13, 17])
-        if (day < elapsed)
-          MapEntry(
-            (day - 1) / (elapsed - 1),
-            day.toString().padLeft(2, '0'),
-          ),
-      if (elapsed > 1) const MapEntry(1.0, 'Today'),
-    ];
+    final axis = mtdAxisLabels(elapsed);
 
     // ---- per-company cards -------------------------------------------------
     final transporters = <TransporterRow>[];

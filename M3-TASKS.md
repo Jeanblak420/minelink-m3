@@ -198,7 +198,9 @@ Ticks follow this file's rules: evidence line, failing-first test.
 - [x] Dead **Export report** and **Export snapshot** buttons (`super_admin_dashboard_v2_screen.dart:174`, `minelink_screen_dashboard.dart:230`): make them work or remove them
   → Export report shares one CSV of every company's monthly rollup (all three org types, via the existing `orgCompaniesCsv`); Export snapshot, which only ever opened the org list, is now labelled "All organizations"
   ✅ 2026-12-14 · this commit · `dashboard_says_what_it_does_test` (3) fails under each of three sabotages: swallowed tap, old label, old subtitle; 9 dashboard/console goldens regenerated and the diff read: only these two strings changed
-- [ ] Hardcoded chart ticks (P9-26)
+- [x] Hardcoded chart ticks (P9-26)
+  → The overview's x-axis was the constant days `[1, 5, 9, 13, 17]`, so from the 20th it jumped from 17 to "Today". `mtdAxisLabels` now steps every four days through the elapsed month and never crowds "Today". It applies to all three parties' overviews. The renders could not show it: their clock is frozen on 20 August, where old and new agree.
+  ✅ 2026-12-14 · this commit · `mtd_axis_covers_the_month_test` (5, sweeping days 1–31) fails with the constant list restored · renders 327/327 unchanged
 - [x] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
   → "Generate token", on a step titled "Review the token"
   ✅ 2026-12-14 · this commit · `token_dialog_names_its_action_test` drives fill → Review and fails with "Confirm" restored · dialog overflow sweep and renders 327/327 green
