@@ -199,7 +199,9 @@ Ticks follow this file's rules: evidence line, failing-first test.
   → Export report shares one CSV of every company's monthly rollup (all three org types, via the existing `orgCompaniesCsv`); Export snapshot, which only ever opened the org list, is now labelled "All organizations"
   ✅ 2026-12-14 · this commit · `dashboard_says_what_it_does_test` (3) fails under each of three sabotages: swallowed tap, old label, old subtitle; 9 dashboard/console goldens regenerated and the diff read: only these two strings changed
 - [ ] Hardcoded chart ticks (P9-26)
-- [ ] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
+- [x] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
+  → "Generate token", on a step titled "Review the token"
+  ✅ 2026-12-14 · this commit · `token_dialog_names_its_action_test` drives fill → Review and fails with "Confirm" restored · dialog overflow sweep and renders 327/327 green
 - [ ] Profile does not show `reg_ref` (`profile_screen.dart:521`)
 
 **Missing pieces of a flow**

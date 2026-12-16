@@ -118,7 +118,11 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
     );
   }
 
-  /// Step 2: Confirmation/Review dialog — Cancel | Edit | Confirm
+  /// Step 2: Review — Cancel | Edit | Generate token.
+  ///
+  /// The last button is named for what it does (P9-21). It read "Confirm",
+  /// which on a step titled "Review & Confirm" said nothing about the token
+  /// it was about to issue.
   Widget _confirmationDialog(BuildContext context) {
     final days = _validDaysController.text;
     final seats = _seatLimitController.text;
@@ -132,7 +136,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
       scrollable: true,
       insetPadding: DialogUtils.adaptiveInsetPadding(context),
       contentPadding: DialogUtils.adaptiveContentPadding(context),
-      title: const Row(children: [Icon(Icons.info_outline_rounded, color: MlTokens.blue600), SizedBox(width: 8), Text('Review & Confirm')]),
+      title: const Row(children: [Icon(Icons.info_outline_rounded, color: MlTokens.blue600), SizedBox(width: 8), Text('Review the token')]),
       content: SizedBox(
         width: DialogUtils.contentMaxWidth(context, maxWidth: 400),
         child: Column(
@@ -175,7 +179,7 @@ class _TokenGeneratorDialogState extends ConsumerState<TokenGeneratorDialog> {
           icon: _isGenerating
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.vpn_key),
-          label: Text(_isGenerating ? 'Generating...' : 'Confirm'),
+          label: Text(_isGenerating ? 'Generating…' : 'Generate token'),
         ),
       ],
     );
