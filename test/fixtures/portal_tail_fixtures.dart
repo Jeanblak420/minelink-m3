@@ -1119,7 +1119,7 @@ List<Override> portalTailOverrides() => [
       myAvailableRoutesProvider
           .overrideWith((ref, _) async => kMyAvailableRoutes),
       orderStockpileProvider
-          .overrideWith((ref, requestId) async => kOrderFills[requestId]),
+          .overrideWith((ref, requestId) => Stream.value(kOrderFills[requestId])),
       companyLocationsProvider
           .overrideWith((ref, _) async => kCompanyLocations),
       mineLocationsProvider.overrideWith((ref, _) async => kMineAnchors),

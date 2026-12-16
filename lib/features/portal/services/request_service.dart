@@ -390,10 +390,12 @@ class RequestService {
 
   // ---- Transporter side (§5) -----------------------------------------------
 
-  /// The columns of `transportation_requests` a TRANSPORTER may receive.
+  /// Routes dispatched to a transporter (open marketplace + accepted), newest
+  /// first, through `list_transporter_dispatches` (20261214107000).
   ///
-  /// Named one by one rather than `*`, because three of that table's columns
-  /// are the requester's and the platform admin's alone:
+  /// The request detail is chosen ON THE SERVER, from an explicit allow-list.
+  /// Three of that table's columns are the requester's and the platform
+  /// admin's alone, and none of them is in it:
   ///
   /// * `rate` — the figure the BUYER (or mine) typed on the request. The admin
   ///   sets the transporter's own price separately at linking, as
@@ -402,50 +404,26 @@ class RequestService {
   ///   dispatched at R820.00/ton against a request whose `rate` said 950, and
   ///   the route sheet printed the two four rows apart. CLAUDE.md §4 — *"the
   ///   transporter only ever sees their resulting price, never the admin's
-  ///   margin"* — and the admin's own due-diligence preview promises it in
-  ///   those words.
+  ///   margin"*.
   /// * `price_per_ton` — the product price on a Request Product. Same reason.
-  /// * `admin_notes` — what the platform admin wrote back to the REQUESTER
-  ///   when sending a request for revision. Addressed to them, not to a
-  ///   haulier who was not in that conversation.
+  /// * `admin_notes` — what the platform admin wrote back to the REQUESTER.
   ///
-  /// A column added to the table is therefore absent here until somebody
-  /// decides the transporter should have it. `dispatched_route_hides_requester_pricing_test.dart`
-  /// asserts that every field the transporter's own surfaces read still
-  /// arrives, so dropping one by accident fails rather than renders blank.
-  static const _transporterRequestColumns =
-      'id, requesting_company_id, buyer_company_id, supplier_company_id, '
-      'request_type, status, payment_terms, diesel, operating_hours_24h, '
-      'operating_start, operating_end, starting_date, ending_date, is_ongoing, '
-      'loading_point, offloading_point, commodity, distance, tons_available, '
-      'contract_duration, num_slots, route_notes, transaction_kind, '
-      'product_specifications, seal_required, created_at, updated_at';
-
-  /// Routes dispatched to a transporter (open marketplace + accepted), newest
-  /// first. RLS lets a transporter read its own dispatches and — via the
-  /// additive policy — the embedded request detail.
-  ///
-  /// That policy is wider than this screen needs: measured against production
-  /// on 2026-08-22, a transporter's own JWT can select `rate` off the buyer's
-  /// request row. The embedded select below is narrowed so the app neither
-  /// fetches nor can draw it; tightening the policy itself belongs to the
-  /// shipping app, since `supabase/` is frozen in this fork.
+  /// This used to be a narrowed PostgREST embed of `transportation_requests`.
+  /// That kept the app from DRAWING `rate`, but the row policy behind the embed
+  /// let any holder of a transporter's JWT `select rate` anyway — a policy
+  /// cannot hide a column. The RPC returns the same JSON shape, so
+  /// [DispatchedRoute.fromJson] (which still strips those three keys, as a
+  /// second line) is unchanged. `seal_required` comes off the ROUTE as well as
+  /// the request: the mine floor enforces the route's flag.
   Future<List<DispatchedRoute>> listTransporterDispatches(
     String transporterCompanyId,
   ) async {
-    final rows = await _client
-        .from('request_dispatches')
-        .select(
-          '*, transportation_requests!inner($_transporterRequestColumns), '
-          // `seal_required` off the ROUTE, not the request: the mine
-          // floor enforces the route's flag and the two can disagree.
-          // See `DispatchedRoute.sealRequired`.
-          'routes(route_number, seal_required)',
-        )
-        .eq('transporter_company_id', transporterCompanyId)
-        .order('dispatched_at', ascending: false);
+    final rows = await _client.rpc(
+      'list_transporter_dispatches',
+      params: {'p_transporter_company_id': transporterCompanyId},
+    );
     return (rows as List)
-        .map((e) => DispatchedRoute.fromJson(Map<String, dynamic>.from(e)))
+        .map((e) => DispatchedRoute.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 

@@ -31,19 +31,25 @@ class OrderStockpileFill {
 }
 
 /// Fill of the stockpile linked to [requestId], or null if none exists yet.
-final orderStockpileProvider =
-    FutureProvider.family<OrderStockpileFill?, String>((ref, requestId) async {
-  final rows = await SupabaseConfig.client
+///
+/// LIVE: a realtime stream over `stockpiles` (in the `supabase_realtime`
+/// publication since 20261214103000; RLS still decides which rows arrive), so
+/// the buyer's and transporter's bar moves the moment the supervisor adds tons
+/// — the "+30 t ready to collect" alert no longer points at a stale number.
+final orderStockpileProvider = StreamProvider.autoDispose
+    .family<OrderStockpileFill?, String>((ref, requestId) {
+  return SupabaseConfig.client
       .from('stockpiles')
-      .select('id, balance_tons, max_cap_tons, mineral')
+      .stream(primaryKey: ['id'])
       .eq('request_id', requestId)
-      .limit(1);
-  if (rows.isEmpty) return null;
-  final m = Map<String, dynamic>.from(rows.first);
-  return OrderStockpileFill(
-    stockpileId: m['id'] as String,
-    balanceTons: ((m['balance_tons'] as num?) ?? 0).toDouble(),
-    maxCapTons: (m['max_cap_tons'] as num?)?.toDouble(),
-    mineral: m['mineral'] as String?,
-  );
+      .map((rows) {
+        if (rows.isEmpty) return null;
+        final m = Map<String, dynamic>.from(rows.first);
+        return OrderStockpileFill(
+          stockpileId: m['id'] as String,
+          balanceTons: ((m['balance_tons'] as num?) ?? 0).toDouble(),
+          maxCapTons: (m['max_cap_tons'] as num?)?.toDouble(),
+          mineral: m['mineral'] as String?,
+        );
+      });
 });

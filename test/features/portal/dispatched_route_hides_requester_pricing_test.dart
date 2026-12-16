@@ -35,9 +35,9 @@ import '../../fixtures/portal_capture_fixtures.dart';
 import '../../test_helpers/real_fonts.dart';
 
 /// A dispatch row exactly as PostgREST hands it over, including the three
-/// columns a transporter is not entitled to. If the narrowed `select` in
-/// `RequestService.listTransporterDispatches` is ever widened back to `*`,
-/// this is the shape that arrives.
+/// columns a transporter is not entitled to. `list_transporter_dispatches`
+/// never sends them (20261214107000); if an older path ever does, this is the
+/// shape that arrives and the model must still drop them.
 Map<String, dynamic> _rowWithRequesterPricing() => {
       'id': 'dsp-1',
       'transporter_company_id': 'co-t',

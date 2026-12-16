@@ -118,12 +118,22 @@ void main() {
     // A network select string is not reachable from a unit test, so read the
     // source. `readAsStringSync` in a plain `test`, never inside
     // `testWidgets`, where real file I/O does not complete.
+    //
+    // Since 20261214107000 the rows come from `list_transporter_dispatches`,
+    // which builds the `routes` object on the server — so the guard reads both
+    // the call site and the migration that defines what it returns.
     final source = File(
       'lib/features/portal/services/request_service.dart',
     ).readAsStringSync();
+    final rpc = File(
+      'supabase/migrations/20261214107000_list_transporter_dispatches.sql',
+    ).readAsStringSync();
 
-    expect(source, contains("routes(route_number, seal_required)"),
-        reason: 'listTransporterDispatches no longer fetches '
+    expect(source, contains("'list_transporter_dispatches'"),
+        reason: 'listTransporterDispatches no longer reads the server-built '
+            'rows, so nothing below guarantees `routes.seal_required`.');
+    expect(rpc, contains("'seal_required', rt.seal_required"),
+        reason: 'list_transporter_dispatches no longer returns '
             '`routes.seal_required`, so the route sheet is back to showing '
             "the REQUEST's flag — which said 'Not required' on a route the "
             'weighbridge refuses without four seals.');

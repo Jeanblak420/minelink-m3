@@ -280,7 +280,7 @@ class _RouteDetailSheet extends ConsumerWidget {
                 // own preview dialog says so in those words before dispatch.
                 // Photographed on the live app, 2026-08-22: R 820.00 and 950
                 // on one card. The column no longer reaches the client at all
-                // (`RequestService._transporterRequestColumns`).
+                // (`list_transporter_dispatches`, 20261214107000).
                 'Payment terms': r.paymentTerms,
                 'Diesel': r.diesel,
                 'Contract duration': r.contractDuration,

@@ -648,7 +648,7 @@ class _RecordLoadSheetState extends ConsumerState<_RecordLoadSheet> {
         seals.add(SealCapture(number: number, photoUrl: await up(_sealPhotos[i])));
       }
 
-      await lifecycle.recordTruckLoad(
+      final undeducted = await lifecycle.recordTruckLoad(
             tripId: trip.tripId,
             grossTons: gross,
             truckReg: trip.reg,
@@ -678,9 +678,15 @@ class _RecordLoadSheetState extends ConsumerState<_RecordLoadSheet> {
       notifier.push(
         targetRole: 'mine',
         kind: WorkflowEvent.stockpileUpdated,
-        title: 'Stockpile updated',
-        body: '${net.toStringAsFixed(2)} t loaded for ${trip.buyerLabel} '
-            '(truck ${trip.reg}).',
+        title: undeducted > 0
+            ? 'Load recorded without stock to deduct'
+            : 'Stockpile updated',
+        body: undeducted > 0
+            ? '${net.toStringAsFixed(2)} t loaded for ${trip.buyerLabel} '
+                '(truck ${trip.reg}), but ${undeducted.toStringAsFixed(2)} t '
+                'could not be taken off a stockpile.'
+            : '${net.toStringAsFixed(2)} t loaded for ${trip.buyerLabel} '
+                '(truck ${trip.reg}).',
         tabLabel: 'Supervisor',
       );
 
@@ -690,8 +696,15 @@ class _RecordLoadSheetState extends ConsumerState<_RecordLoadSheet> {
       final waybill = await buildTripWaybill(ref, trip.tripId);
 
       if (mounted) {
-        _snack('Saved ${trip.reg}: ${net.toStringAsFixed(2)} t loaded. '
-            'Stockpile deducted for ${trip.buyerLabel}.');
+        // The server records the load whether or not a stockpile could
+        // cover it (20261214100000). Say which — "Stockpile deducted" on a
+        // load that deducted nothing is how 34.2 t once vanished unnoticed.
+        _snack(loadSavedMessage(
+          reg: trip.reg,
+          netTons: net,
+          buyerLabel: trip.buyerLabel,
+          undeductedTons: undeducted,
+        ));
         Navigator.of(context).pop();
       }
       if (waybill != null) await WaybillPreviewer.preview(waybill);
@@ -1149,4 +1162,24 @@ class _ReadOnly extends StatelessWidget {
       child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
     );
   }
+}
+
+/// The controller's confirmation after `record_truck_load`. Top-level so the
+/// wording for both outcomes is pinned by a test.
+String loadSavedMessage({
+  required String reg,
+  required double netTons,
+  required String buyerLabel,
+  required double undeductedTons,
+}) {
+  final loaded = 'Saved $reg: ${netTons.toStringAsFixed(2)} t loaded.';
+  if (undeductedTons <= 0) {
+    return '$loaded Stockpile deducted for $buyerLabel.';
+  }
+  if (undeductedTons >= netTons) {
+    return '$loaded No stockpile for $buyerLabel had stock to deduct — '
+        'the supervisor has been told to add it.';
+  }
+  return '$loaded ${undeductedTons.toStringAsFixed(2)} t could not be taken '
+      'off a stockpile for $buyerLabel — the supervisor has been told.';
 }

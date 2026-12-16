@@ -110,20 +110,38 @@ class LifecycleService {
   /// Takes the GROSS weight — the net is derived on the server from the tare it
   /// already holds, so the subtraction lives with the two readings rather than
   /// arriving as a number this client worked out.
-  Future<void> recordTruckLoad({
+  ///
+  /// Returns the tons the server could NOT take off any stockpile
+  /// (`trips.metadata.undeducted_tons`, 20261214100000) — 0 when the whole
+  /// load was deducted. The load records either way; the caller must say so.
+  Future<double> recordTruckLoad({
     required String tripId,
     required double grossTons,
     String? truckReg,
     List<SealCapture> seals = const [],
     Map<String, dynamic> waybill = const {},
   }) async {
-    await _client.rpc('record_truck_load', params: {
+    final row = await _client.rpc('record_truck_load', params: {
       'p_trip_id': tripId,
       'p_gross_tons': grossTons,
       'p_truck_reg': truckReg,
       'p_seals': [for (final s in seals) s.toJson()],
       'p_waybill': waybill,
     });
+    return undeductedTonsOf(row);
+  }
+
+  /// `metadata.undeducted_tons` off a `record_truck_load` result row; 0 when
+  /// absent or unreadable. Public so the parsing is pinned by a test.
+  static double undeductedTonsOf(Object? row) {
+    if (row is List) row = row.isEmpty ? null : row.first;
+    if (row is! Map) return 0;
+    final meta = row['metadata'];
+    if (meta is! Map) return 0;
+    final v = meta['undeducted_tons'];
+    if (v is num) return v.toDouble();
+    if (v is String) return double.tryParse(v) ?? 0;
+    return 0;
   }
 
   /// Uploads the driver's POD photo to the private `pod_photos` bucket under
