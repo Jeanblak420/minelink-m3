@@ -111,3 +111,22 @@ String? mandatoryPasswordRedirect({
   if (alwaysReachablePaths.contains(path)) return null;
   return '/mandatory-password-change';
 }
+
+/// The cross-company directory: `/companies/<type>[/<id>/details]` and
+/// `/employees/<companyId>[/<employeeId>/details]`.
+///
+/// No menu leads there, and until 2026-12-14 no guard covered them either: any
+/// signed-in user could type `/companies/buyer` or `/employees/<another
+/// company>` and get the registry or that company's staff grid (Phase 8). A
+/// user's own company is reached through the portal, which mounts these
+/// screens directly and never passes these paths, so the rule costs nobody a
+/// real route. Returns the redirect, or null to let the path through.
+String? directoryRouteGate({
+  required String path,
+  required bool isPlatformAdmin,
+}) {
+  if (isPlatformAdmin) return null;
+  final directory =
+      path.startsWith('/companies/') || path.startsWith('/employees/');
+  return directory ? '/home' : null;
+}

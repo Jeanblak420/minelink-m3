@@ -565,6 +565,19 @@ class AppRouter {
 
       final isPlatformAdmin =
           _cachedPlatformRole == 'superGlobalSerialAdminMain';
+      // The cross-company directory routes. No menu leads to them, and they
+      // sat outside every guard: any signed-in user could type
+      // `/companies/buyer` or `/employees/<another company>` and get the
+      // registry or that company's staff grid (Phase 8, 2026-12-14). Platform
+      // admins only, the same rule as `/super-admin`.
+      final directory = isLoggedIn
+          ? directoryRouteGate(
+              path: currentPath, isPlatformAdmin: isPlatformAdmin)
+          : null;
+      if (directory != null) {
+        _logger.w('Blocked $currentPath: directory routes are admin-only');
+        return directory;
+      }
       if (isLoggedIn && isPlatformAdmin) {
         if (currentPath == NotificationsInboxRoute.portalPath) {
           return NotificationsInboxRoute.superAdminPath;

@@ -184,7 +184,9 @@ How the triage came out (`To-Do's.md`: 285 open, `COMPLETION-CHECKLIST.md`: 50 o
 Ticks follow this file's rules: evidence line, failing-first test.
 
 **Dead and orphaned code**
-- [ ] Orphan routes `/companies/*` and `/employees/*` (app_router ~828–866): reachable by URL only, with no nav entry. Remove, or redirect to their console equivalents
+- [x] Orphan routes `/companies/*` and `/employees/*` (app_router ~828–866): reachable by URL only, with no nav entry. Remove, or redirect to their console equivalents
+  → Reading them found the real defect: they were outside **every** guard, so any signed-in user could type their way into the company registry or another company's staff grid. They are now admin-only through `directoryRouteGate` in `app_access_gates.dart`, the rule `/super-admin` uses. The screens stay: they are redesigned and photographed, the portal mounts `CompanyDetailsLoaderScreen` directly for a user's own company, and an admin can still reach them by URL.
+  ✅ 2026-12-14 · this commit · `directory_routes_are_admin_only_test` (10), red under a let-everyone-through sabotage · `test/core` 489 passed
 - [ ] Leftover legacy files: controller/security tab screens, `PortalFeatureCard`, `core/mcp`, `components_demo`, `fleet_document_debug`, `update_notification_schema`, `web/debug_*.js`, `platform_metric_grid`, planning docs under `assets/`. Delete each after confirming it has no importer, and prove that with analyze and the full suite
 - [ ] `setRoomMembers` (chat) is never called. Wire it or delete it (P10-25)
 - [ ] The parallel component families were never merged (P5-22..30), and `premium_overview_widgets` is still live (P6)
