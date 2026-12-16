@@ -12,7 +12,7 @@
 
 **Standing rules (Jean, verbatim)**
 - *"NO CHANGES WHAT SO EVER INSIDE OF "C:\Users\Somebody Someone\Music\SHOWME!\worktree-2026-05-05T11-53-29" then I'm happy"* — reads are fine; writes and mutating git are not. `supabase/` in this fork is frozen.
-- *"if you need to use my phone via ctrl bridge and the phone is not responding that you should pause the process right there so that I'll respond to you that the phone is no longer asleep and that you can try again"* — check `probe`, not just `status`; keep working on what does not need it.
+- *"wtf does CtrlBridge have to do with the Mine-Link app? these are 2x seperate apps … u can stop that and remove it as wireless debugging offers the same"* (2026-12-14) — the phone is reached with adb wireless debugging only; never CtrlBridge, its tool, its share or its skill. If the phone does not answer, pause that step, tell Jean, keep working on what does not need it.
 - *"bro make a nother plan for a mouse, I'm using mine"* — never move the mouse; CDP or the emulator only.
 - *"don't worry about me seeing anything, I'll want to see when everything is complete and done, so don't stop so much in between please run the task for as long as possible so that we can get this completley done and sorted please, correct your self where you make mistakes and fix the mistakes and make sure you don't implement anything with gaps in them make sure its full and proper like the original"*
 - Fix as you go: every fix gets a test that BITES (sabotage it, watch it fail, restore), and is looked at where it shows. When he says "pause here", produce the full copy-paste handoff message immediately.
@@ -167,7 +167,7 @@ The emulator's `adb emu geo fix` drives have already proved the navigation stack
 - No spring motion — Flutter 3.44.8 ships no `MotionScheme`.
 - The driver's phone bar is an explicit override, not derived from the nav tree — deriving it would relabel and reorder his primary navigation.
 - Mine premium appearance directions skin the workspace, not the navy rail — by design until chrome variants are decided.
-- Outside M3 entirely: plaintext DB credentials in the shipping repo / on GitHub / the website's `config.php`; `minelink.org` in registrar `clientHold`; the CtrlBridge PIN on the share; CtrlBridge not in git; the decoy folders sharing a name. Real, but they belong to Jean and the other projects.
+- Outside M3 entirely: plaintext DB credentials in the shipping repo / on GitHub / the website's `config.php`; `minelink.org` in registrar `clientHold`; the decoy folders sharing a name. Real, but they belong to Jean and the other projects.
 
 ---
 

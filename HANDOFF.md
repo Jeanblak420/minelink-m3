@@ -1209,47 +1209,34 @@ adb -s emulator-5554 shell settings put system font_scale 1.3   # PUT IT BACK to
 ⚠️ **The emulator is set to Africa/Johannesburg**, which is why §3.1's whole
 class is invisible on it. Reason about the zone; do not just look.
 
-### Driving Jean's real phone
+### Driving Jean's real phone — adb wireless debugging, nothing else
 
-**Invoke the `driving-jeans-phone` skill FIRST.**
+**Jean's ruling, 2026-12-14:** CtrlBridge is a separate product of his and has
+nothing to do with MineLink. M3 never uses it — not its `phone_agent.py`, not
+its `PhoneRemote` share, not its firewall rules, not the `driving-jeans-phone`
+skill. The phone is reached with Android's own **wireless debugging**, which
+does everything that route did.
+
+```
+# Jean: Settings > Developer options > Wireless debugging > Pair device with pairing code
+adb pair <phone-ip>:<pairing-port> <six-digit-code>     # once per pairing
+adb connect <phone-ip>:<debug-port>                     # the port on the Wireless debugging screen
+adb devices                                             # must list it as "device"
+adb -s <phone-ip>:<debug-port> install -r -d build/app/outputs/flutter-apk/app-release.apk
+adb -s <phone-ip>:<debug-port> shell monkey -p org.minelink.m3 -c android.intent.category.LAUNCHER 1
+```
 
 🚨 **IF THE PHONE DOES NOT ANSWER, STOP AND ASK — DO NOT WORK AROUND IT.**
-`status` saying `no phone at a known address - broadcasting`, or `probe` under
-0.1 bits/pixel (display asleep), means pause and say so. Only Jean can enable
-host mode or wake the screen.
-
-⚠️ **Host mode staying on does NOT mean the screen is awake.** This session:
-`sharing=True control=True` throughout and `probe` 0.061 bits/pixel for hours.
-**Check `probe`, not just `status`.** Ask EARLY — he has fixed it within
-minutes every time it happened — and keep working on what does not need the
-handset while you wait, re-probing as you go.
-
-Install route:
-
-```
-1. flutter build apk --debug
-2. copy build/app/outputs/flutter-apk/app-debug.apk ->
-     \\192.168.88.30\Shared\PhoneRemote\minelink-m3.apk   (hash-match both ends)
-3. My Files -> Network storage -> jean -> Shared -> PhoneRemote ->
-   minelink-m3.apk -> ~2.5 min -> Update -> Open
-```
-
-🚨 **THE NAS CLOCK IS ~2 h 36 m SLOW — compare the SHA-256, not timestamps.**
-
-⚠️ **My Files CACHES the folder listing.** Back out to `Shared` and re-enter
-`PhoneRemote`, then check the TIMESTAMP moved. **The size is useless** — every
-build rounds to 207 MB.
-
-⚠️ **`home` often drops the link and IS NOT RETRIED**, so send it on its own.
-Long batches drift; prefer short ones and re-shoot.
+Wireless debugging drops whenever the screen locks; only Jean can re-pair or
+wake it. Pause that step, tell him, keep working on what does not need it.
 
 ⚠️ **The applicationId is `org.minelink.m3`**, deliberately different from the
 shipping app's. They install side by side.
 
-It is his **personal** phone: prefer `sig`/`changed`/`waitstable` over `shot`,
+It is his **personal** phone: prefer `uiautomator dump` over screenshots,
 **delete every screenshot immediately**, do not read what you did not come for,
-and leave it on `home; waitstable; home`. Battery was 35–37% and charging when
-this session ended.
+and leave it on the home screen (`input keyevent KEYCODE_HOME`). Finish the
+whole to-do list first and test on the phone once, at the end.
 
 🚨 **Turning on live-location sharing writes JEAN'S REAL POSITION** to
 `vehicle_positions` every 30 s. Never switched on.
@@ -1605,7 +1592,7 @@ Seven phases, checkboxes, evidence lines, a session log. Open it in Jean's IDE T
 
 then CHECK IT WORKED with `Get-Process | Where-Object { $_.ProcessName -match 'Code' -and $_.MainWindowTitle -ne '' }` — the title must read `M3-TASKS.md - MineLink-M3 - …`. **Do not trust the exit code.** Jean watches this tab and sometimes EDITS it himself; keep his wording and commit it with your next change.
 
-**2. THE PROJECT HANDOFF** — how the redesign got here, how to drive a browser WITHOUT touching Jean's mouse (§5), how to drive his phone (§5), the Phase 3 METHOD and the nine classes of drift (§5), what the last three sessions fixed and must not be redone (§3.28, §3.27, §3.26), exactly what is left (§4.1), what is owed to the SHIPPING app (§6):
+**2. THE PROJECT HANDOFF** — how the redesign got here, how to drive a browser WITHOUT touching Jean's mouse (§5), how to reach his phone over adb wireless debugging (§5), the Phase 3 METHOD and the nine classes of drift (§5), what the last three sessions fixed and must not be redone (§3.28, §3.27, §3.26), exactly what is left (§4.1), what is owed to the SHIPPING app (§6):
 
 `C:\Users\Somebody Someone\Music\SHOWME!\MineLink-M3\HANDOFF.md`
 
@@ -1687,7 +1674,7 @@ build/web                   FRESH (flutter build web --release at the tip code)
 flutter build apk --debug   🚨 NOT RUN — see below. APK on disk is STALE (61861FA9…, eight code
                             commits behind); APK on the phone older still (1ad4c725).
 Jean's phone (SM-G780G)     NOT touched this session. Left as the previous session left it:
-                            platform admin on home, 0 screenshots. Check `probe` before any use.
+                            platform admin on home, 0 screenshots. Reach it with adb wireless debugging only.
 Android emulator            NOT running (AVD minelink_test; adb at C:\Android\sdk\platform-tools)
 Browsers                    NONE opened this session at any point. 0 ml-chrome-*, nothing on
                             9222/9223.
@@ -1741,9 +1728,9 @@ Jean asked for them and they worked; keep the shape: read-only, one per scope, r
 
 ---
 
-### 🚨 IF YOU NEED THE PHONE AND IT DOES NOT ANSWER
+### 🚨 THE PHONE: adb WIRELESS DEBUGGING ONLY — NEVER CtrlBridge
 
-Stop. If `status` says "no address", or `probe` is under 0.1 bits/pixel (display asleep) — PAUSE THAT STEP RIGHT THERE AND TELL JEAN, THEN KEEP WORKING ON WHAT DOES NOT NEED IT and re-probe as you go. Jean's words: *"if you need to use my phone via ctrl bridge and the phone is not responding that you should pause the process right there so that I'll respond to you that the phone is no longer asleep and that you can try again"*. Only he can enable host mode and only he can wake the screen; injected touches cannot. Do NOT work around it and do NOT report green as though the phone step were optional. HOST MODE STAYING ON DOES NOT MEAN THE SCREEN IS AWAKE: check `probe`, not just `status`. Invoke the `driving-jeans-phone` skill FIRST the moment you need to touch the phone. It is his PERSONAL phone: prefer `sig`/`changed`/`waitstable` over `shot`, delete every screenshot you take, never switch on live-location sharing (it writes his real position), and leave it signed in as the platform admin on `home`. Installing over the NAS: My Files → Network storage → jean → Shared → PhoneRemote → `minelink-m3.apk` → Update → Open; back out and re-enter the folder to refresh the cached listing; compare the SHA-256 (the phone's clock is ~2h36m slow); keep the screen alive with status-bar taps in batches under 30 s (a long wait drops the link); decline "Turn on Play Protect".
+CtrlBridge is a separate product of Jean's and has nothing to do with MineLink (his ruling, 2026-12-14): never use its tool, its `PhoneRemote` share or the `driving-jeans-phone` skill for M3. Reach the phone with `adb pair` / `adb connect` (HANDOFF §5) and install with `adb install -r -d`. If it does not answer (wireless debugging drops when the screen locks), PAUSE THAT STEP, TELL JEAN, keep working on what does not need it. Finish the whole list first; test on the phone once, at the end. It is his PERSONAL phone: no screenshots kept, never switch on live-location sharing (it writes his real position), leave it on the home screen.
 
 ### 🚨 DO NOT MOVE JEAN'S MOUSE
 
