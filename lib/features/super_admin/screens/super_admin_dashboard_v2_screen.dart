@@ -12,6 +12,7 @@ import 'package:flutter_application_1/features/portal/providers/request_provider
 import 'package:flutter_application_1/features/portal/services/reconciliation_service.dart';
 import 'package:flutter_application_1/features/super_admin/data/models/company_monthly_ops_stats.dart';
 import 'package:flutter_application_1/features/super_admin/providers/super_admin_providers.dart';
+import 'package:flutter_application_1/features/super_admin/utils/super_admin_insights_export.dart';
 import 'package:flutter_application_1/features/super_admin/widgets/insights_v2/minelink_screen_dashboard.dart';
 import 'package:flutter_application_1/features/super_admin/widgets/insights_v2/minelink_screens_core.dart';
 import 'package:flutter_application_1/features/super_admin/nav/console_nav_ids.dart';
@@ -99,7 +100,7 @@ class SuperAdminDashboardV2Screen extends ConsumerWidget {
 
         final mineTransport = transportation.where((r) => r.isFromMine).length;
         return MineLinkDashboardScreen(
-          onNavigate: (id) => _navigate(context, id),
+          onNavigate: (id) => _navigate(context, ref, id),
           attention: !phone
               ? null
               : dashboardAttentionItems(
@@ -140,17 +141,44 @@ class SuperAdminDashboardV2Screen extends ConsumerWidget {
 
   /// The screen emits sidebar-style nav ids. Most resolve through the sidebar's
   /// own map; the rest are dashboard-only ids with no nav row of their own.
-  static void _navigate(BuildContext context, String id) {
+  static void _navigate(BuildContext context, WidgetRef ref, String id) {
+    if (id == dashboardExportActionId) {
+      _exportReport(context, ref);
+      return;
+    }
     final path = dashboardNavRoute(id);
     if (path != null) context.go(path);
+  }
+
+  /// "Export report": this month's rollup for every company of every org type,
+  /// as one CSV. Until 2026-12-14 the button was drawn and did nothing.
+  static Future<void> _exportReport(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final bundles = await Future.wait([
+        for (final t in const ['mineSupplier', 'buyer', 'transporter'])
+          ref.read(monthlyInsightsBundleProvider(t).future),
+      ]);
+      await shareOrgCompaniesCsv(
+        companies: [for (final b in bundles) ...b.companies],
+        orgTypeLabel: 'All organizations',
+      );
+    } catch (e) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text('Could not export the report: ${friendlyError(e)}')),
+      );
+    }
   }
 }
 
 /// Nav id → route for the ids this screen emits.
 ///
 /// Falls through to [consoleNavRoutes] so a destination is never defined in
-/// two places. Returns null for ids with no destination (`export` is an
-/// action the drop drew but this build has no report generator behind).
+/// two places. Returns null for ids with no destination; `export` is an
+/// action, handled by the screen ([dashboardExportActionId]), not a route.
+/// The quick action that exports the platform report rather than navigating.
+const String dashboardExportActionId = 'export';
+
 String? dashboardNavRoute(String id) {
   switch (id) {
     // Registry tiles deep-link into the org list with a status pre-applied;

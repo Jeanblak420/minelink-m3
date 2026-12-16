@@ -190,8 +190,12 @@ Ticks follow this file's rules: evidence line, failing-first test.
 - [ ] The parallel component families were never merged (P5-22..30), and `premium_overview_widgets` is still live (P6)
 
 **Screens that say something untrue**
-- [ ] The dashboard attention list says "oldest first, ordered by criticality", and it is neither (`minelink_screen_dashboard.dart:194`)
-- [ ] Dead **Export report** and **Export snapshot** buttons (`super_admin_dashboard_v2_screen.dart:174`, `minelink_screen_dashboard.dart:230`): make them work or remove them
+- [x] The dashboard attention list says "oldest first, ordered by criticality", and it is neither (`minelink_screen_dashboard.dart:194`)
+  → now "one card per inbox": the cards carry no dates
+  ✅ 2026-12-14 · this commit · `dashboard_says_what_it_does_test` (3) fails under each of three sabotages: swallowed tap, old label, old subtitle; 9 dashboard/console goldens regenerated and the diff read: only these two strings changed
+- [x] Dead **Export report** and **Export snapshot** buttons (`super_admin_dashboard_v2_screen.dart:174`, `minelink_screen_dashboard.dart:230`): make them work or remove them
+  → Export report shares one CSV of every company's monthly rollup (all three org types, via the existing `orgCompaniesCsv`); Export snapshot, which only ever opened the org list, is now labelled "All organizations"
+  ✅ 2026-12-14 · this commit · `dashboard_says_what_it_does_test` (3) fails under each of three sabotages: swallowed tap, old label, old subtitle; 9 dashboard/console goldens regenerated and the diff read: only these two strings changed
 - [ ] Hardcoded chart ticks (P9-26)
 - [ ] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
 - [ ] Profile does not show `reg_ref` (`profile_screen.dart:521`)

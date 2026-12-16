@@ -45,12 +45,9 @@ Future<void> shareCompanyMonthlyStatsCsv({
   );
 }
 
-/// Shares a multi-row CSV — one row per company of an org type, current
-/// calendar month (read-only insight export for the org overview screen).
-Future<void> shareOrgCompaniesCsv({
-  required List<CompanyMonthlyOpsStats> companies,
-  required String orgTypeLabel,
-}) async {
+/// One row per company, every column the monthly rollup carries. Pure, so a
+/// test can read exactly what a share would send.
+String orgCompaniesCsv(List<CompanyMonthlyOpsStats> companies) {
   final header = [
     'company_id',
     'company_name',
@@ -65,8 +62,7 @@ Future<void> shareOrgCompaniesCsv({
     'completed_waybills',
     'pending_waybills',
   ].join(',');
-
-  final lines = [
+  return [
     header,
     for (final s in companies)
       [
@@ -83,10 +79,18 @@ Future<void> shareOrgCompaniesCsv({
         '${s.completedWaybills}',
         '${s.pendingWaybills}',
       ].join(','),
-  ];
+  ].join('\n');
+}
+
+/// Shares a multi-row CSV — one row per company of an org type, current
+/// calendar month (read-only insight export for the org overview screen).
+Future<void> shareOrgCompaniesCsv({
+  required List<CompanyMonthlyOpsStats> companies,
+  required String orgTypeLabel,
+}) async {
   await SharePlus.instance.share(
     ShareParams(
-      text: lines.join('\n'),
+      text: orgCompaniesCsv(companies),
       subject: 'Monthly insights · $orgTypeLabel · all companies',
     ),
   );

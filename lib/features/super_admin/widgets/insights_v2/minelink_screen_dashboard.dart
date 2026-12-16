@@ -191,8 +191,11 @@ class MineLinkDashboardScreen extends StatelessWidget {
                   MlSectionHead(
                     tokens: t,
                     title: 'Pending requests',
-                    subtitle: 'Requests waiting on your approval — oldest '
-                        'first, ordered by criticality.',
+                    // One card per inbox, and the cards carry no dates, so
+                    // this used to promise an order ("oldest first, ordered by
+                    // criticality") nothing on the screen could keep.
+                    subtitle: 'Requests waiting on your approval, one card '
+                        'per inbox.',
                     // The pill and the count only when something is waiting.
                     // With every inbox empty this read "NEW · 0 open" over
                     // three orange "0" badges (admin phone audit, 2026-10-24).
@@ -227,7 +230,9 @@ class MineLinkDashboardScreen extends StatelessWidget {
                   subtitle: 'Companies, users and throughput — refreshed '
                       'every minute while this page is open.',
                   meta: registryMeta,
-                  link: 'Export snapshot',
+                  // Labelled for where it goes. It read "Export snapshot" and
+                  // exported nothing; it opens the organization list.
+                  link: 'All organizations',
                   onLink: () => _go('orgs'),
                 ),
                 const SizedBox(height: 14),
