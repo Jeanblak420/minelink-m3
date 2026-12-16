@@ -692,8 +692,15 @@ void main() {
   /// same provider the LAST one wins, so the capture set — the one these
   /// renders were built against — keeps its value, and the tail set only fills
   /// what nothing else was answering.
+  ///
+  /// Notifications are answered too (2026-12-14). The portal's tab screens
+  /// watch `notificationProvider` directly; unanswered, it opened a real socket
+  /// to the test URL and its connect timer outlived the widget tree, failing
+  /// whichever tab render ran next ("A Timer is still pending even after the
+  /// widget tree was disposed").
   List<Override> allPortalOverrides() => [
     ...portalTailOverrides(),
+    ...notificationFixtureOverrides(),
     ...portalCaptureOverrides(),
   ];
 

@@ -1,3 +1,14 @@
+> ## 🛑 RETIRED IN M3 — 2026-12-14. Do not tick anything in this file.
+>
+> This is the shipping app's v1.0 checklist, copied into the fork at `859af9c` and never
+> maintained here. Jean asked for one answer (2026-12-14: *"you'll have to tell me what u think
+> is best here, we need to get all of this 100% right"*). The answer: M3 is the live web app at
+> minelink.org/app, so every item that is about **M3's own client** was triaged and moved into
+> **`M3-TASKS.md` Phase 8**, which is now the only list for it. Items about the shared
+> **database** are tracked in Phase 5 / Phase 8's verify-against-live task; items about the
+> shipping app's own build, stores or people belong to the shipping project. Kept unedited
+> below as the historical record the triage was read from.
+
 # Mine-Link — Completion Checklist
 
 **Read `COMPLETION-PLAN.md` first — §2 defines what a tick is allowed to mean.**

@@ -1,6 +1,6 @@
 # MineLink M3 — what is left, and nothing else
 
-**Last updated:** 2026-12-14 (seventh session) · M3 at **420 commits** · tip = the commit carrying this line · worktree baseline `df451d0` (now **4** pre-existing modified files — see Phase 0) · recount ticks with the command below
+**Last updated:** 2026-12-14 (eighth session) · M3 at **420 commits** · tip = the commit carrying this line · worktree baseline `df451d0` (now **4** pre-existing modified files — see Phase 0) · recount ticks with the command below
 **Open this file in the IDE:** `code "C:\Users\Somebody Someone\Music\SHOWME!\MineLink-M3\M3-TASKS.md"`
 **Progress:** recount with `grep -c '^- \[x\]' M3-TASKS.md` — never increment by hand.
 
@@ -30,6 +30,7 @@
   ✅ 2026-08-23 (sixth session) · this commit · opened at the start with `& "C:\Program Files\Microsoft VS Code Insiders\bin\code-insiders.cmd" --reuse-window "<this file>"`, and the window title CHECKED with `Get-Process` rather than the exit code: `M3-TASKS.md - MineLink-M3 - Visual Studio Code - Insiders`.
   ✅ 2026-08-23 (fifth session) · this commit · opened at the start; the window title of the VS Code Jean actually has running reads `M3-TASKS.md - MineLink-M3 - Visual Studio Code - Insiders [Administrator]`. ⚠ The `code.cmd` the brief names is **stable** VS Code and Jean runs **Insiders** — it exits 0 and the running window never changes tab. The CLI that reaches it is `C:\Program Files\Microsoft VS Code Insiders\bin\code-insiders.cmd --reuse-window "<file>"`; check the title, do not trust the exit code. Previous session: ✅ 2026-08-23 (fourth session) · commit 87feebe · `code.cmd "<this file>"` run at the start
 - [x] Full gate green at session end: `flutter analyze` · `flutter test` · `dart tool/release_guards.dart` (+ `--selftest`) · `py -3 tool/_sabotage.py` · `type_scale_codemod.py --selftest` · `dropdown_width_check.py` · `glyph_coverage_check.py` · `one_clock_check.py` (+ `--selftest`) · `unphotographed_screens.py` · `health_probe.py` · `flutter test test/renders` (after any visual change) · `flutter build web --release` · `flutter build apk --debug`
+  ✅ 2026-12-14 (eighth session, end) · this commit · at the tip: `flutter analyze` no issues · `flutter test` **3101 passed · 1 skipped · 0 failed** · renders **327/327** · `release_guards` PASS + selftest "all guards bite" · `_sabotage.py` ALL CAUGHT · codemod selftest OK · dropdown, glyph and one-clock checks pass (+ selftest) · `health_probe` 7/7 · `flutter build web --release` built · APK not built (Jean: Android left as is). The gate also found a render failure that predates this session and also fails at `60dc82d`: portal tab renders left `notificationProvider` unanswered, so a real socket's timer outlived the test. Fixed by answering notifications in `allPortalOverrides`; two Unread tiles now read the fixture's 2 instead of the failed fetch's 0.
   ✅ 2026-12-14 (seventh session, end) · commits `4c36da2` + this one · all run at the tip: `flutter analyze` no issues · `flutter test` **3065 passed · 1 skipped · 0 failed** · `release_guards` **0 FAIL**, `--selftest` all bite · `_sabotage.py` ALL SABOTAGES CAUGHT · `type_scale_codemod.py --selftest` OK · `dropdown_width_check.py` pass · `glyph_coverage_check.py` pass · `one_clock_check.py` PASS (+ `--selftest` all bite) · `unphotographed_screens.py` 94/95 named, 1 swept · `health_probe.py` 7/7 answering · `flutter test test/renders` **328** passed · `flutter build web --release` built. **`flutter build apk --debug` deliberately NOT run: Jean, 2026-12-14, "leave the android version as it currently is".**
   ⏸ BLOCKED — on another process’s Gradle build holding this repo — unblocks the moment that build finishes, then `flutter build apk --debug` and re-tick. **Everything else in the gate ran green at the tip** (2026-08-23, sixth session, end · this commit): **run in full at the tip EXCEPT `flutter build apk --debug`**, and every run redirected to a file and grepped: `flutter analyze` **No issues** (whole tree) · `flutter test` **2697 passed · 1 skipped · 0 failed** (2647 at the session's start) · `dart tool/release_guards.dart` **43/43 PASS, 0 FAIL** · `--selftest` **all guards bite** · `_sabotage.py` **ALL SABOTAGES CAUGHT** · `type_scale_codemod --selftest` OK · `dropdown_width_check` every dropdown states isExpanded · `glyph_coverage_check` every character drawable · `one_clock_check` **PASS, 0 sites** + selftest bites · `unphotographed_screens` **94/94** · `health_probe` **7/7** (extras answered on the RETRY, cold after idling, as on every day so far) · `flutter test test/renders` **268 passed on the PLAIN run** · `flutter build web --release` ✓ (build/web FRESH at the tip). 🚨 **`flutter build apk --debug` was NOT run**, and that is why this line is ⚠ rather than ✅: ANOTHER PROCESS IS BUILDING IN THIS REPO. It created `tool/icons/generate_app_icons.py` and regenerated every launcher icon (Android, iOS, macOS, web) at 19:52, and its Gradle/Java build (PID 4464, started 19:52:54) was still alive at the end of the session. Running a second Gradle build into the same tree would contend for its locks and cook Jean's CPU while his own build runs. The APK on disk is therefore STALE (still `61861FA9…`, eight code commits behind), and so is the one on the phone.
   ✅ 2026-08-23 (fifth session, end) · this commit · all run AFTER the last code commit `20f8a77`: `flutter analyze` **No issues** (whole tree) · `flutter test` **2647 passed · 1 skipped · 0 failed** (2578 at the session's start) · `dart tool/release_guards.dart` **43/43 PASS** — and it FAILED first, catching two of this session's own edits (`test-renders-under-the-app-theme` on a header test measuring in stock Material's font, and `count-without-plural-agreement` on `'$companyName employees'`), both fixed in `20f8a77` · `--selftest` all 43 bite · `_sabotage.py` ALL SABOTAGES CAUGHT · `type_scale_codemod --selftest` OK · `dropdown_width_check` every dropdown states isExpanded · `glyph_coverage_check` every character drawable · `one_clock_check` PASS + selftest bites · `unphotographed_screens` 94/94 · `health_probe` **7/7** (the extras project's `search_place_index` answered on the RETRY after idling — the same pattern as every day; main 6/6 first time) · `flutter test test/renders` **268 passed** on the PLAIN run, goldens current · `flutter build web --release` √ · `flutter build apk --debug` √ (SHA-256 `61861FA9…`, on disk only, NOT on the phone). Worktree baseline re-checked: `df451d0` · 3 · 14163 · 2 · 0. Browsers: none were opened this session at all; 0 `ml-chrome-*`, nothing on 9222/9223.
@@ -124,19 +125,25 @@ The emulator's `adb emu geo fix` drives have already proved the navigation stack
 
 ---
 
-## Phase 5 — database fixes the app needs, owed to the shipping project   **Status: BLOCKED on Jean**
+## Phase 5 — database fixes the app needs   **Status: OPEN** *(six done and one half done; the other half is Jean's decision)*
 
-`supabase/` is frozen in this fork and the worktree is frozen, so these need a migration applied from the shipping project. M3 uses the same database, so M3 behaves wrongly until they land. Each was measured, not inferred (HANDOFF §6).
+Jean's go-ahead, 2026-12-14: he pasted this list with *"you can then also address all of these issues"*. That makes it the one approved exception to "never apply a migration from here", alongside the 2026-10-22 chat one. Each migration has its own file under `supabase/migrations/2026121410*`. Its ledger stamp was repointed in a separate call, and each was probed with a self-rolling-back DO block against live data. Health was 7/7 after each.
 
-- [ ] `record_truck_load` records a load it could not deduct from any stockpile and says nothing → raise a warning, stamp `metadata.undeducted_tons`, notify the supervisor
-- [ ] `transportation_requests.seal_required` and `routes.seal_required` diverge in production with nothing reconciling them → linking copies the flag onto the request, or the request's copy stops being a source of truth once a route exists
-- [ ] `stockpiles` is not in the realtime publication, so the "live fill" is live-on-load only → `alter publication supabase_realtime add table public.stockpiles;`
-- [ ] The transporter can read the buyer's `rate` server-side (`transportation_requests` RLS) — the Dart side is already fixed here
-- [ ] Nothing server-side rate-limits inserts into `crash_reports`, and `prune_telemetry_job()` at 90 days is too slow for a burst (the 293 MB incident)
-- [ ] The waybill names the person by `profiles.display_name`, unlike every other surface
-- [ ] `accept_request_dispatch` notifies only the transporter's admins, and only about DRIVERLESS trucks — a driver already assigned to an allocated truck is told nothing about the new scheduled trip (measured 2026-08-23: S6W001GP accepted with Driver Test on it, 0 driver notifications; the order-aware notice fires only from `add_vehicle_driver`)
-
-⏸ BLOCKED — Jean decides where and when these are applied (the shipping worktree, by a session allowed to write there).
+- [x] `record_truck_load` records a load it could not deduct from any stockpile and says nothing → warning, `metadata.undeducted_tons`, supervisor notice; the Load Controller's snackbar now says so too
+  ✅ 2026-12-14 · commits 682028b, fdd6cf6 · migration `20261214100000` (catalog-patched, anchor asserted once) · probe: 34.000 t undeducted stamped, 0 → 5 notices; `load_reports_undeducted_tons_test` failing-first under `if (true)` sabotage
+- [x] `seal_required` on request and route diverge → the route is the source of truth once it exists
+  ✅ 2026-12-14 · commit 682028b · `20261214102000`: AFTER trigger on `routes` copies the flag down, BEFORE trigger on the request forces the route's value, plus a one-time reconcile · probe passed both ways; `list_transporter_dispatches` reads `routes.seal_required`
+- [x] `stockpiles` missing from the realtime publication
+  ✅ 2026-12-14 · commits 682028b, fdd6cf6 · `20261214103000` · `orderStockpileProvider` is now a `.stream()` provider, so the live fill really is live
+- [~] The transporter can read the buyer's `rate` server-side
+  ✅ half, 2026-12-14 · commit fdd6cf6 · `20261214106000` strips `rate` out of the dispatch transactions (3 rows cleaned, 0 left); `20261214107000` adds `list_transporter_dispatches`, a 27-key allow-list with no rate, price or admin notes; M3 reads that RPC instead of the table · probe: other companies refused
+  ⏸ The RLS policy `transportation_requests_select_dispatched` still lets transporter staff SELECT the whole row. M3 no longer needs it, but the **shipping app's** transporter inbox does (`transportation_requests!inner(*)`, its `request_service.dart:401`), so dropping it breaks that app. Decision for Jean, below.
+- [x] Nothing rate-limits `crash_reports`
+  ✅ 2026-12-14 · commit fdd6cf6 · `20261214104000`: a BEFORE INSERT throttle that keeps one row per fingerprint and at most 60 distinct per user per 10 minutes, and counts what it refused · probe: 100 identical errors kept 1, 100 distinct kept 59
+- [x] The waybill names the person by `display_name`
+  ✅ 2026-12-14 · commit 682028b · `20261214101000`: `person_display_name(uuid)` (employee first + last name, else display_name; not executable by `authenticated`) used by `record_truck_load` and `record_pod` · probe: "Walk lc" → "Walk LC"
+- [x] `accept_request_dispatch` tells an already-assigned driver nothing
+  ✅ 2026-12-14 · commit fdd6cf6 · `20261214105000` + `105500` (the notice names the points, not the raw Google Maps link) · probe: 0 → 1 driver notice, message clean
 
 ---
 
@@ -149,16 +156,66 @@ The emulator's `adb emu geo fix` drives have already proved the navigation stack
 
 ## Phase 7 — safety of the work itself   **Status: OPEN**
 
-- [ ] M3 has **no git remote**: 165 commits exist on this disk only, and a power cut has already destroyed a file mid-write once → Jean creates a private GitHub repo; the session secret-scans and pushes `main`
+- [ ] Push `main` to the private GitHub remote. The remote exists, but `main` is 60+ commits ahead of it, and a power cut has already destroyed a file mid-write once.
+  ⏸ BLOCKED: pushing needs Jean's OK each time; ask at the end of the session
 - [ ] Remove the leftover firewall rule `CtrlBridge APK download (TCP in)` — Jean's elevated PowerShell: `Remove-NetFirewallRule -DisplayName 'CtrlBridge APK download (TCP in)'`
 
 ---
 
 ## Decisions only Jean can make *(not tasks until answered)*
 
-- The chat dock is **not** mounted on `/chat/:id` because it covered 61% of the send button. Keep it that way, or make the fix geometric?
-- The buyer and mine/supplier insights (`/super-admin/insights/buyer`, `/mineSupplier`) and the company mirror still speak the **v1 analytics language** — `docs/design-reference.md` §6 records it, and the router says "until their own versions land". Migrating them onto the v2 transporters-overview language is a feature (org-specific figures: orders/tons/value for buyers, tons/loads/users for mines), not drift. Do it here, or leave it?
-- The fork inherited the shipping app's v1.0 checklists (`To-Do's.md` 413 items at 109 done; `COMPLETION-CHECKLIST.md` 157 gates at 107). They have never been updated in M3. **Assumed here: that work belongs to the shipping app, not to the redesign.** Say so if that is wrong.
+- **Drop `transportation_requests_select_dispatched`?** (Phase 5, item 4.) Recommended: yes. M3 reads the allow-listed RPC, and minelink.org/app is M3. The cost is that the shipping app's transporter inbox stops loading dispatched requests until that app moves to the same RPC.
+
+**Answered 2026-12-14** *(kept so nobody re-asks)*:
+- Chat dock on `/chat/:id`: *"fix layout please"* → done in `7613b3b`. The composer reports its rectangle and the dock keeps above it.
+- Buyer and mine insights: *"move to new please"* → done in `689b318`. All three org types render the v2 overview, and the v1 board is deleted. The company mirror is a shared workspace serving all three types, not the v1 board, so it stays.
+- Inherited v1.0 checklists: *"you'll have to tell me what u think is best"* → they are retired with a banner and triaged into **Phase 8** below.
+
+---
+
+## Phase 8 — what the inherited v1.0 checklists still owed M3   **Status: OPEN**
+
+How the triage came out (`To-Do's.md`: 285 open, `COMPLETION-CHECKLIST.md`: 50 open, read 2026-12-14 against the tree):
+- 113 were already done in M3.
+- 6 are obsolete.
+- 83 belong elsewhere: 73 database items, the rest the shipping app's stores and people.
+- The rest are below.
+
+Ticks follow this file's rules: evidence line, failing-first test.
+
+**Dead and orphaned code**
+- [ ] Orphan routes `/companies/*` and `/employees/*` (app_router ~828–866): reachable by URL only, with no nav entry. Remove, or redirect to their console equivalents
+- [ ] Leftover legacy files: controller/security tab screens, `PortalFeatureCard`, `core/mcp`, `components_demo`, `fleet_document_debug`, `update_notification_schema`, `web/debug_*.js`, `platform_metric_grid`, planning docs under `assets/`. Delete each after confirming it has no importer, and prove that with analyze and the full suite
+- [ ] `setRoomMembers` (chat) is never called. Wire it or delete it (P10-25)
+- [ ] The parallel component families were never merged (P5-22..30), and `premium_overview_widgets` is still live (P6)
+
+**Screens that say something untrue**
+- [ ] The dashboard attention list says "oldest first, ordered by criticality", and it is neither (`minelink_screen_dashboard.dart:194`)
+- [ ] Dead **Export report** and **Export snapshot** buttons (`super_admin_dashboard_v2_screen.dart:174`, `minelink_screen_dashboard.dart:230`): make them work or remove them
+- [ ] Hardcoded chart ticks (P9-26)
+- [ ] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
+- [ ] Profile does not show `reg_ref` (`profile_screen.dart:521`)
+
+**Missing pieces of a flow**
+- [ ] Navigator-pushed screens have no URL, so a refresh or a shared link loses them (P4-24)
+- [ ] The fleet and stockpile `:id` routes drop the id (P4-27/28)
+- [ ] Driver dashboard: next collection and POD outstanding (P7-26)
+- [ ] Seats per employee (P7-36)
+- [ ] Dispatch: warn on under-allocation and on a driverless truck (P8-11a)
+- [ ] Drivers roster: compliance status (P8-12)
+- [ ] Buyer: route cards (P8-16) and the Quality entry point (P8-17)
+- [ ] Audit log: filters and paging (P9-13)
+- [ ] Organisation list: expiry countdown (P9-20)
+- [ ] Chat: tapping a company logo opens the company (P10-10)
+- [ ] OTP: tabular figures (P5-11)
+- [ ] iOS camera and photo-library permission strings in `Info.plist` (P11-08)
+
+**Not yet decided whether they are gaps** (read each one before acting): the `OperationsWorkspace` tab screens (P0-14, P1-03..10), P4-13, P5-14, P7-15, P7-42, P9-18, P11-13, C-07, C-08
+
+**Verification walks owed** (driven, not unit-tested): the nav matrix for every role; fresh-tab URLs for every route; labels against the queries behind them; register → token → first sign-in; notifications and their deep links; offline behaviour; an accessibility pass
+
+**Database items from the checklists**
+- [ ] Verify each of the 73 against live (`execute_sql`, read-only) and tick the ones production already satisfies. List any that are really missing here, for Jean's go-ahead, as Phase 5 was
 
 ## Deliberately NOT on this list *(so nobody re-adds them)*
 
@@ -181,3 +238,4 @@ The emulator's `adb emu geo fix` drives have already proved the navigation stack
 - 2026-08-23 (sixth session) · 258 → 268 commits · **the Transporter task went from one fix to nine of its nineteen findings, and the FLEET REGISTER — the biggest single item left in Phase 3 — is done.** Eight fixes, one commit each, each sabotaged and bitten: the on-route card's plate, the fixture contradiction about which truck is on route, the register's status source, the register's whole table (the last Material `DataTable` in the product, seventeen columns down to eight, with STATUS — never photographed until now — moved to second), eighteen Title Case labels, the stat grid that never reached one column, the FAB, and one shared money/distance formatter. **FIVE faults no reviewer raised** were found by looking at renders and measuring, including a shared component (`MlWideTable`) that treated an infinite width as “wide enough”, and a render that silently became a picture of the wrong screen. Two of the session's own mistakes were caught before they shipped: a test blind at 380px that passed under its own sabotage, and a number formatter that went green while printing `R29,159.2`. Phase 0's two end-of-session ticks were REOPENED at the start and re-earned at the end. 🚨 **Another process is building in this repo** — it regenerated every launcher icon and added `tool/icons/`, and its Gradle build was still running at the end; none of it is committed and the APK was deliberately not rebuilt. Phone not touched; no browser opened at any point.
 - 2026-12-14 (seventh session) · 370 → 409 commits · before M3 work: minelink.org LOG IN button + Cyber House credit, the `/app/` route bug, and the **forgot-password flow rebuilt and verified live** (own SMTP via mail.minelink.org, link AND 8-digit code, cross-device; DKIM record owed by Jean at the registrar's DNS). Then **the Transporter task DONE**: its last eight findings, its full missing-renders list (35 pictures), and eleven faults those pictures found. Phase 0 baseline now four pre-existing files (`tutorial_service.dart`, dated 2026-09-10, not ours). **Then the Driver task DONE**: 18 of its 20 findings fixed (one is (Shared), one already closed), the `OperationsWorkspace` page shape rebuilt for six never-photographed portal tabs, 17 missing renders made — and they found the POD dialog crashing on a 412px phone (`f92a287`).
 - 2026-12-14 (seventh session, continued) · 409 → 420 commits · **Phase 3 DONE**: the Shared task closed (all 30 findings fixed or ruled on, each fix failing-first; the renders found an empty-bubble attachment bug on Messages, the group dialog offering your own company, 1.55:1 light avatars, a 2px thread jump and a forgot-password heading hiding the code); render tests 322 → 328; the four long-failing release guards fixed; full gate green except the APK, skipped by Jean's instruction. Canonical tree: a 4th modified file (`tutorial_service.dart`, changed 2026-09-10) recorded, not touched.
+- 2026-12-14 (eighth session) · 420 → 433 commits · CtrlBridge removed from every MineLink doc and memory (`60dc82d`); the **Phase 5 database fixes applied live** with Jean's go-ahead, nine migrations, each probed (`682028b`, `fdd6cf6`), with one half-item left as a decision; the **chat dock fixed geometrically** on `/chat/:id` (`7613b3b`); **buyer and mine insights moved to v2** and the 3,009-line v1 board deleted (`689b318`), which also fixed a `targetsProvider` teardown crash the sweep found; the inherited checklists retired and triaged into **Phase 8**. Phone not touched. No browser opened.

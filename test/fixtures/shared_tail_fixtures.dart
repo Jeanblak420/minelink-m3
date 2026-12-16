@@ -892,6 +892,25 @@ class FixtureAccountDeactivationService implements AccountDeactivationService {
 // ---------------------------------------------------------------------------
 
 /// Install alongside [companyScopeOverrides] — this list adds to it.
+/// The notification service and state, as fixtures. Separate so a portal
+/// screen that watches `notificationProvider` directly — the transporter
+/// workspace does — can take just these: unoverridden, it opened a real socket
+/// to the test URL, and the connect timer outlived the widget tree
+/// ("A Timer is still pending even after the widget tree was disposed").
+List<Override> notificationFixtureOverrides() => [
+      notificationServiceProvider
+          .overrideWithValue(FixtureNotificationService()),
+      notificationProvider.overrideWith((ref) => FixtureNotificationNotifier(
+            ref.watch(notificationServiceProvider),
+            signedOutAuthNotifier(ref),
+            fixture: NotificationState(
+              notifications: kNotifications,
+              managementNotifications: kNotifications,
+              unreadCount: kNotifications.where((n) => !n.isRead).length,
+            ),
+          )),
+    ];
+
 List<Override> sharedTailOverrides({
   String? activeRoomId = 'room-dm-1',
 }) =>
@@ -924,16 +943,7 @@ List<Override> sharedTailOverrides({
       }),
 
       // --- notifications ---
-      notificationServiceProvider.overrideWithValue(FixtureNotificationService()),
-      notificationProvider.overrideWith((ref) => FixtureNotificationNotifier(
-            ref.watch(notificationServiceProvider),
-            signedOutAuthNotifier(ref),
-            fixture: NotificationState(
-              notifications: kNotifications,
-              managementNotifications: kNotifications,
-              unreadCount: kNotifications.where((n) => !n.isRead).length,
-            ),
-          )),
+      ...notificationFixtureOverrides(),
 
       // --- the org-group dialog ---
       //
