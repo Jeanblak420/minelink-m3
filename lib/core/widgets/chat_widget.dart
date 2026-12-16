@@ -4,6 +4,7 @@ import 'package:flutter_application_1/core/design/tokens/m3/ml_shape.dart';
 import 'package:flutter_application_1/core/design/tokens/m3/ml_motion.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/features/chat/widgets/chat_dock.dart' show ChatDockAvoid;
 import 'package:flutter_application_1/core/design/tokens/m3/ml_typography.dart';
 import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 import 'package:flutter_application_1/core/widgets/avatar_stack.dart';
@@ -469,11 +470,20 @@ class _ChatWidgetState extends State<ChatWidget> {
         if (widget.showTypingIndicator && widget.typingUsers.isNotEmpty)
           _buildTypingIndicator(),
 
-        // Reply indicator
-        if (_replyToMessage != null) _buildReplyIndicator(),
-
-        // Message input
-        _buildMessageInput(),
+        // The reply bar and the composer, reported to the chat dock as one
+        // block so its floating launcher sits above both — it used to land
+        // on Send (61% of the button, measured 2026-08-22) and would land on
+        // the reply bar's close button next. A pass-through with no dock.
+        ChatDockAvoid(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_replyToMessage != null) _buildReplyIndicator(),
+              _buildMessageInput(),
+            ],
+          ),
+        ),
       ],
     );
   }

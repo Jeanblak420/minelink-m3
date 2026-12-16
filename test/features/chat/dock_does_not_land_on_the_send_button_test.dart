@@ -17,10 +17,12 @@
 // because no other page in the product puts a composer at the bottom of the
 // window.
 //
-// The fix is the one `/communications` has had all along — the shell does not
-// mount the dock over a surface that IS the conversation. This file pins both
-// halves: that the route is excluded, and that the exclusion is load-bearing
-// rather than tidying, because the two controls genuinely collide.
+// First fix (2026-08-22): the shell stopped mounting the dock on `/chat/:id`.
+// Jean asked for the layout to be fixed instead (2026-12-14), so the thread
+// keeps its launcher: the composer and reply bar report their measured
+// rectangle through `ChatDockAvoid`, and the dock keeps the launcher above it.
+// This file pins both halves: the route now gets the dock, and in the window
+// the collision was measured in, the launcher clears Send.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,7 +44,16 @@ Finder get _sendButton => find.byTooltip('Send message');
 /// The window the collision was measured in.
 const _measuredWindow = Size(1689, 1277);
 
-Future<void> _pumpDockOverComposer(WidgetTester tester) async {
+final _message = ChatMessage(
+  id: 'm-1',
+  content: 'Gate opens 05:00 tomorrow.',
+  senderId: 'someone-else',
+  senderName: 'Driver Test',
+  timestamp: DateTime.utc(2026, 8, 22, 5),
+);
+
+Future<void> _pumpDockOverComposer(WidgetTester tester,
+    {ChatWidgetController? controller}) async {
   tester.view.physicalSize = _measuredWindow;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -64,15 +75,8 @@ Future<void> _pumpDockOverComposer(WidgetTester tester) async {
         home: ChatDock(
           child: Scaffold(
             body: ChatWidget(
-              messages: [
-                ChatMessage(
-                  id: 'm-1',
-                  content: 'Gate opens 05:00 tomorrow.',
-                  senderId: 'someone-else',
-                  senderName: 'Driver Test',
-                  timestamp: DateTime.utc(2026, 8, 22, 5),
-                ),
-              ],
+              messages: [_message],
+              controller: controller,
               currentUserId: 'me',
               onSendMessage: (_, {String? replyToId}) async {},
             ),
@@ -102,16 +106,14 @@ void main() {
     );
   });
 
-  group('the shell does not mount the dock over a conversation', () {
-    test('the full-page thread is excluded', () {
+  group('where the shell mounts the dock', () {
+    test('the full-page thread keeps it (the layout is fixed instead)', () {
       expect(
         portalShowsChatDock(
           location: '/chat/24f1bef3-c3be-41c7-973c-6625e4fa3913',
           isEmployeeWithoutRole: false,
         ),
-        isFalse,
-        reason: 'the launcher covers 61% of this page\'s send button — '
-            'measured in a browser, see this file\'s header',
+        isTrue,
       );
     });
 
@@ -161,12 +163,11 @@ void main() {
   });
 
   testWidgets(
-    'the exclusion is load-bearing: the launcher really does cover Send',
+    'the launcher clears Send in the window the collision was measured in',
     (tester) async {
-      // Not a test of the fix — a test of the REASON for it. If the launcher
-      // and the composer ever stop colliding, this fails and the suppression
-      // above can be reconsidered on purpose instead of deleted as tidying.
       await _pumpDockOverComposer(tester);
+      // The composer reports after its first paint; the dock moves next frame.
+      await tester.pump();
 
       expect(_launcher, findsOneWidget,
           reason: 'the dock did not build its launcher, so this proves nothing');
@@ -180,24 +181,35 @@ void main() {
 
       expect(
         overlap.width > 0 && overlap.height > 0,
-        isTrue,
-        reason: 'the launcher $disc and the send button $send no longer '
-            'overlap. That is good news, and it means the /chat/ exclusion in '
-            'portalShowsChatDock can be revisited — do that deliberately '
-            'rather than by deleting a line.',
+        isFalse,
+        reason: 'the launcher $disc lands on the send button $send again — '
+            'the browser once measured 61% of it covered',
       );
-
-      // The browser measured 34x35 of a 44x44 button. Widget-test geometry is
-      // not the browser's to the pixel, so this asserts the SHARE rather than
-      // the pixels: most of the button, not a corner of it.
-      final covered = (overlap.width * overlap.height) /
-          (send.width * send.height);
-      expect(
-        covered,
-        greaterThan(0.4),
-        reason: 'the launcher covers ${(covered * 100).round()}% of the send '
-            'button; the browser measured 61%',
-      );
+      // Above the composer, not merely beside it: the whole disc sits higher
+      // than the top of the send button's row.
+      expect(disc.bottom, lessThanOrEqualTo(send.top),
+          reason: 'the launcher $disc is not above the composer');
+      // And still in the corner it lives in, not flung across the screen.
+      expect(disc.right, closeTo(_measuredWindow.width - 22, 1));
     },
   );
+
+  testWidgets('a reply bar moves the launcher up with it', (tester) async {
+    final controller = ChatWidgetController();
+    await _pumpDockOverComposer(tester, controller: controller);
+    await tester.pump();
+    final before = tester.getRect(_launcher);
+
+    controller.replyTo(_message);
+    await tester.pump(); // the reply bar lays out and paints
+    await tester.pump(); // the dock moves on the reported rectangle
+
+    final after = tester.getRect(_launcher);
+    expect(after.bottom, lessThan(before.bottom),
+        reason: 'the reply bar grew the composer block but the launcher '
+            'stayed where it was, over the reply bar');
+    final send = tester.getRect(_sendButton);
+    final overlap = after.intersect(send);
+    expect(overlap.width > 0 && overlap.height > 0, isFalse);
+  });
 }

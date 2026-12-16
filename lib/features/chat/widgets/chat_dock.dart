@@ -11,6 +11,8 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart'
     show openFile, openFiles, XTypeGroup;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_application_1/features/chat/widgets/chat_attachment.dart';
 
 import 'package:flutter_application_1/core/design/tokens/m3/ml_motion.dart';
@@ -97,6 +99,34 @@ class _ChatDockState extends ConsumerState<ChatDock>
   final ValueNotifier<Size?> _panelSize = ValueNotifier<Size?>(null);
   final ValueNotifier<bool> _maximized = ValueNotifier<bool>(false);
 
+  /// How far up from this dock's bottom edge the page's own bottom-anchored
+  /// controls reach — the max over every mounted [ChatDockAvoid]. The
+  /// launcher and the window are kept above it. See [ChatDockAvoid].
+  final ValueNotifier<double> _avoidBottom = ValueNotifier<double>(0);
+  final Map<Object, double> _avoiders = {};
+
+  void _setAvoid(Object owner, Rect globalRect) {
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final dock = box.localToGlobal(Offset.zero) & box.size;
+    // Only a control that actually reaches the dock's bottom strip matters;
+    // anything wholly above the launcher's lane is not in its way.
+    final reach = (dock.bottom - globalRect.top).clamp(0.0, dock.height);
+    _avoiders[owner] = reach;
+    _recomputeAvoid();
+  }
+
+  void _clearAvoid(Object owner) {
+    if (_avoiders.remove(owner) == null || !mounted) return;
+    _recomputeAvoid();
+  }
+
+  void _recomputeAvoid() {
+    final next = _avoiders.values.fold<double>(0, math.max);
+    if (next != _avoidBottom.value) _avoidBottom.value = next;
+  }
+
   // Open ⇄ closed morph. 0 = just the disc, 1 = full window.
   late final AnimationController _anim = AnimationController(
     vsync: this,
@@ -111,6 +141,7 @@ class _ChatDockState extends ConsumerState<ChatDock>
     _panelPos.dispose();
     _panelSize.dispose();
     _maximized.dispose();
+    _avoidBottom.dispose();
     super.dispose();
   }
 
@@ -168,7 +199,9 @@ class _ChatDockState extends ConsumerState<ChatDock>
             ?.fold<int>(0, (sum, c) => sum + c.unreadCount) ??
         0;
 
-    return LayoutBuilder(
+    return ValueListenableBuilder<double>(
+      valueListenable: _avoidBottom,
+      builder: (context, avoidBottom, _) => LayoutBuilder(
       builder: (context, constraints) {
         final full = Size(constraints.maxWidth, constraints.maxHeight);
 
@@ -192,13 +225,28 @@ class _ChatDockState extends ConsumerState<ChatDock>
         // area — the same two numbers the Scaffold subtracts — and it applies
         // to the CLAMP as well as the default, because a disc dragged under
         // the bar is a disc that cannot be tapped.
-        final reserved = MlWindowClass.forWidth(full.width).usesBottomNav
+        final navReserve = MlWindowClass.forWidth(full.width).usesBottomNav
             ? kMlBottomNavHeight + MediaQuery.viewPaddingOf(context).bottom
             : 0.0;
-        final area = Size(full.width, math.max(0, full.height - reserved));
 
         final discInAppBar = widget.launcherInAppBarOnPhone &&
             MlWindowClass.forWidth(full.width).usesBottomNav;
+
+        // KEEP OFF THE PAGE'S COMPOSER, TOO.
+        //
+        // The full-page thread (`/chat/:id`) has its composer at the bottom
+        // of the window, and the launcher's default spot was 22 px above the
+        // bottom edge — on top of Send. Measured in a browser on 2026-08-22:
+        // the 66 px disc covered 61% of the 44 px send button, painted above
+        // it. The page reports its composer's measured rectangle through
+        // [ChatDockAvoid]; the reserve is how far that reaches up from this
+        // dock's bottom, so the disc (and a window opened from it) sits above
+        // the composer at any window size, text scale or reply-bar height.
+        // Not applied when the launcher lives in the top bar: there is no
+        // disc, and the phone's window opens full screen over the page.
+        final reserved =
+            math.max(navReserve, discInAppBar ? 0.0 : avoidBottom);
+        final area = Size(full.width, math.max(0, full.height - reserved));
 
         final defaultFab =
             Offset(area.width - _fabSize - 22, area.height - _fabSize - 22);
@@ -385,6 +433,7 @@ class _ChatDockState extends ConsumerState<ChatDock>
           ),
         );
       },
+    ),
     );
   }
 }
@@ -6258,6 +6307,98 @@ extension _StatusPillDot on _StatusPill {
         return MlTokens.green600;
       default:
         return MlTokens.blue600;
+    }
+  }
+}
+
+/// Marks a page's own bottom-anchored control — a composer — that the nearest
+/// [ChatDock]'s floating launcher must not sit on.
+///
+/// The dock wraps the whole shell and cannot see the page's layout, so the
+/// page tells it: after each paint this reports the child's rectangle in
+/// global coordinates, and the dock moves its launcher (and the window it
+/// opens) above whatever part of the rectangle reaches its bottom strip. The
+/// report is removed when the child leaves the tree. With no dock above it,
+/// this is a plain pass-through.
+class ChatDockAvoid extends StatefulWidget {
+  const ChatDockAvoid({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<ChatDockAvoid> createState() => _ChatDockAvoidState();
+}
+
+class _ChatDockAvoidState extends State<ChatDockAvoid> {
+  _ChatDockState? _dock;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final dock = context.findAncestorStateOfType<_ChatDockState>();
+    if (!identical(dock, _dock)) {
+      final old = _dock;
+      if (old != null) {
+        SchedulerBinding.instance
+            .addPostFrameCallback((_) => old._clearAvoid(this));
+      }
+      _dock = dock;
+    }
+  }
+
+  @override
+  void dispose() {
+    final dock = _dock;
+    // Never notify the dock while the tree is being torn down.
+    if (dock != null) {
+      SchedulerBinding.instance
+          .addPostFrameCallback((_) => dock._clearAvoid(this));
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_dock == null) return widget.child;
+    return _RectReporter(
+      onRect: (rect) {
+        if (mounted) _dock?._setAvoid(this, rect);
+      },
+      child: widget.child,
+    );
+  }
+}
+
+class _RectReporter extends SingleChildRenderObjectWidget {
+  const _RectReporter({required this.onRect, super.child});
+
+  final ValueChanged<Rect> onRect;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderRectReporter(onRect);
+
+  @override
+  void updateRenderObject(
+          BuildContext context, _RenderRectReporter renderObject) =>
+      renderObject.onRect = onRect;
+}
+
+class _RenderRectReporter extends RenderProxyBox {
+  _RenderRectReporter(this.onRect);
+
+  ValueChanged<Rect> onRect;
+  Rect? _last;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    final rect = localToGlobal(Offset.zero) & size;
+    if (rect != _last) {
+      _last = rect;
+      // Reported after the frame: the dock rebuilds from it, and a rebuild
+      // may not be requested from inside paint.
+      SchedulerBinding.instance.addPostFrameCallback((_) => onRect(rect));
     }
   }
 }
