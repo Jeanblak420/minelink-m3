@@ -61,6 +61,7 @@ class OvFleetDistributionCard extends StatelessWidget {
         tokens: t,
         slices: data.slices,
         centreValue: data.utilisedPercent,
+        caption: data.centreCaption,
       ),
     );
 
@@ -70,7 +71,7 @@ class OvFleetDistributionCard extends StatelessWidget {
       children: [
         OvCardHeader(
           tokens: t,
-          label: 'Fleet distribution',
+          label: data.title,
           trailing: OvPill(
             tokens: t,
             label: data.totalLabel,
@@ -86,7 +87,7 @@ class OvFleetDistributionCard extends StatelessWidget {
           Center(child: donut),
         if (data.slices.isEmpty)
           Text(
-            'No fleet on file for any transporter',
+            data.emptyText,
             style: t.s(size: 12, color: t.inkMid),
           )
         else

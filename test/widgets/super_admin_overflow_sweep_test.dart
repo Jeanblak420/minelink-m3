@@ -54,7 +54,6 @@ import 'package:flutter_application_1/features/super_admin/screens/register_comp
 import 'package:flutter_application_1/features/super_admin/screens/request_tracking_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/route_marketplace_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/super_admin_dashboard_v2_screen.dart';
-import 'package:flutter_application_1/features/super_admin/screens/super_admin_org_insights_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/token_history_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/token_requests_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/user_preferences_screen.dart';
@@ -309,13 +308,13 @@ void main() {
     uiPrefsProvider.overrideWith((ref) => UiPrefsNotifier(null)),
   ];
 
-  group('org insights (legacy layout)', () {
+  group('org insights (v2 overview, every party)', () {
     for (final orgType in ['buyer', 'mineSupplier', 'transporter']) {
       testWidgets('$orgType survives every width x text scale',
           (tester) async {
         await sweep(
           tester,
-          () => SuperAdminOrgInsightsScreen(orgType: orgType),
+          () => TransportersOverviewV2Screen(party: InsightsParty.parse(orgType)),
           overrides: insightsOverrides(orgType),
         );
       });
@@ -324,7 +323,7 @@ void main() {
     testWidgets('buyer survives bold text', (tester) async {
       await sweep(
         tester,
-        () => const SuperAdminOrgInsightsScreen(orgType: 'buyer'),
+        () => const TransportersOverviewV2Screen(party: InsightsParty.buyer),
         overrides: insightsOverrides('buyer'),
         boldText: true,
       );

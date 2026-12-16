@@ -20,8 +20,11 @@ import 'package:flutter_application_1/core/design/components/ml_meta.dart';
 /// Transporters overview — the layout from the 2026-08-09 "Replacing old views
 /// and screens" drop, fed from live data instead of the drop's sample dataset.
 ///
-/// Mounted at `/super-admin/insights/transporter` only; buyer and mine/supplier
-/// keep the previous layout until their own versions land.
+/// Mounted at `/super-admin/insights/:orgType` for all three org types. Buyers
+/// and mines/suppliers moved onto it 2026-12-14 (Jean: "move to new please"),
+/// retiring the v1 `SuperAdminOrgInsightsScreen`, so one visual language runs
+/// under the Insights nav group. [party] decides which recon column attributes
+/// a load, and what stands where a fleet would on a party that has none.
 ///
 /// Every figure on screen is derived from [monthlyInsightsBundleProvider] (the
 /// per-company monthly RPC) and [rawReconRowsProvider] (weighbridge rows).
@@ -31,15 +34,19 @@ import 'package:flutter_application_1/core/design/components/ml_meta.dart';
 /// admin console a fabricated tonnage is worse than a blank; see
 /// [TransportersOverviewMapper] for each substitution.
 class TransportersOverviewV2Screen extends ConsumerWidget {
-  const TransportersOverviewV2Screen({super.key});
+  const TransportersOverviewV2Screen({
+    super.key,
+    this.party = InsightsParty.transporter,
+  });
 
-  /// Transporter targets are an org-type commitment, so this screen reads the
-  /// same scope `/super-admin/targets/org-type/transporter` writes.
-  static const TargetScope _targetScope = TargetScope.orgType('transporter');
+  final InsightsParty party;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bundleAsync = ref.watch(monthlyInsightsBundleProvider('transporter'));
+    // Targets are an org-type commitment, so this screen reads the same scope
+    // `/super-admin/targets/org-type/<type>` writes.
+    final targetScope = TargetScope.orgType(party.wire);
+    final bundleAsync = ref.watch(monthlyInsightsBundleProvider(party.wire));
     final rows = ref.watch(rawReconRowsProvider(null)).valueOrNull ??
         const <RawReconRow>[];
 
@@ -47,7 +54,7 @@ class TransportersOverviewV2Screen extends ConsumerWidget {
     // writes to — so the dashed line here and the dial there are one number.
     // Null until somebody sets one, and null draws no line and no caption:
     // a target nobody chose must not look like a target somebody did.
-    final targets = ref.watch(targetsProvider(_targetScope)).valueOrNull;
+    final targets = ref.watch(targetsProvider(targetScope)).valueOrNull;
     final monthTarget = targets == null || targets.months.isEmpty
         ? null
         : targets
@@ -57,9 +64,10 @@ class TransportersOverviewV2Screen extends ConsumerWidget {
     return bundleAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => _Error(
+        title: "Couldn't load ${party.singular} insights",
         message: friendlyError(e),
         onRetry: () =>
-            ref.invalidate(monthlyInsightsBundleProvider('transporter')),
+            ref.invalidate(monthlyInsightsBundleProvider(party.wire)),
       ),
       data: (bundle) {
         final data = TransportersOverviewMapper.build(
@@ -70,19 +78,24 @@ class TransportersOverviewV2Screen extends ConsumerWidget {
           // at zero.
           targetTons:
               (monthTarget != null && monthTarget > 0) ? monthTarget : null,
+          party: party,
         );
         return TransportersOverviewBody(
           data: data,
           // "Open workspace" opens that transporter's read-only company
           // mirror — the same destination the previous layout used.
           onOpenWorkspace: (row) => context.go(
-            '/super-admin/insights/transporter/company/${row.id}',
+            '/super-admin/insights/${party.wire}/company/${row.id}',
           ),
           // `push`, not `go`: the board is a drill-down, so the console's back
           // button should return to this overview rather than to whatever came
           // before it.
-          onOpenLeaderboard: () =>
-              context.push('/super-admin/insights/transporter/leaderboard'),
+          // The full board exists for transporters only; elsewhere the card
+          // stays a summary with no chevron rather than a link to nowhere.
+          onOpenLeaderboard: party.hasFleet
+              ? () =>
+                  context.push('/super-admin/insights/transporter/leaderboard')
+              : null,
         );
       },
     );
@@ -90,8 +103,13 @@ class TransportersOverviewV2Screen extends ConsumerWidget {
 }
 
 class _Error extends StatelessWidget {
-  const _Error({required this.message, required this.onRetry});
+  const _Error({
+    required this.title,
+    required this.message,
+    required this.onRetry,
+  });
 
+  final String title;
   final String message;
   final VoidCallback onRetry;
 
@@ -108,7 +126,7 @@ class _Error extends StatelessWidget {
           Icon(Icons.error_outline_rounded, size: 34, color: t.bad),
           const SizedBox(height: 12),
           Text(
-            "Couldn't load transporter insights",
+            title,
             style: t.s(size: 16, weight: FontWeight.w700, color: t.inkHi),
           ),
           const SizedBox(height: 6),
@@ -123,6 +141,47 @@ class _Error extends StatelessWidget {
       ),
     );
   }
+}
+
+// ===========================================================================
+// Party — which side of a load an overview is about
+// ===========================================================================
+
+/// The three org types an insights overview can be about. One load has a
+/// mine, a buyer and a transporter, so the same weighbridge row counts once on
+/// each overview — attributed by a different column each time.
+enum InsightsParty {
+  transporter('transporter', 'transporter', 'transporters', 'Transporters'),
+  buyer('buyer', 'buyer', 'buyers', 'Buyers'),
+  mineSupplier(
+      'mineSupplier', 'mine / supplier', 'mines & suppliers', 'Mines & suppliers');
+
+  const InsightsParty(this.wire, this.singular, this.plural, this.title);
+
+  /// The org-type key the routes, the RPC and the targets store use.
+  final String wire;
+  final String singular;
+  final String plural;
+
+  /// Plural, capitalised: a stat label.
+  final String title;
+
+  /// Only transporters run a fleet; the other two have nothing to utilise.
+  bool get hasFleet => this == InsightsParty.transporter;
+
+  static InsightsParty parse(String? wire) => switch (wire) {
+        'buyer' => InsightsParty.buyer,
+        'mineSupplier' || 'mine_supplier' || 'mine' => InsightsParty.mineSupplier,
+        _ => InsightsParty.transporter,
+      };
+
+  /// The recon-row column naming this party: the transporter, the CUSTOMER,
+  /// or the SOURCE.
+  String? nameOf(RawReconRow r) => switch (this) {
+        InsightsParty.transporter => r.transporterName,
+        InsightsParty.buyer => r.customerName,
+        InsightsParty.mineSupplier => r.sourceName,
+      };
 }
 
 // ===========================================================================
@@ -162,9 +221,10 @@ abstract final class TransportersOverviewMapper {
   static bool _sameMonth(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month;
 
-  /// Weighbridge rows attributed to a transporter.
-  static List<RawReconRow> _transporterRows(List<RawReconRow> rows) =>
-      rows.where((r) => (r.transporterName ?? '').isNotEmpty).toList();
+  /// Weighbridge rows attributed to a company of [party].
+  static List<RawReconRow> _partyRows(
+          List<RawReconRow> rows, InsightsParty party) =>
+      rows.where((r) => (party.nameOf(r) ?? '').isNotEmpty).toList();
 
   /// Daily net-mass totals across [month], one entry per elapsed day.
   ///
@@ -177,6 +237,7 @@ abstract final class TransportersOverviewMapper {
     required DateTime now,
     int? days,
     String? company,
+    InsightsParty party = InsightsParty.transporter,
   }) {
     final last = days ??
         (_sameMonth(month, now)
@@ -185,7 +246,7 @@ abstract final class TransportersOverviewMapper {
     final out = List<double>.filled(last, 0);
     for (final r in rows) {
       if (!_sameMonth(r.tripDate, month)) continue;
-      if (company != null && r.transporterName != company) continue;
+      if (company != null && party.nameOf(r) != company) continue;
       final i = r.tripDate.day - 1;
       if (i >= 0 && i < last) out[i] += r.netMass ?? 0;
     }
@@ -250,13 +311,14 @@ abstract final class TransportersOverviewMapper {
     required List<RawReconRow> rows,
     double? targetTons,
     DateTime? now,
+    InsightsParty party = InsightsParty.transporter,
   }) {
     final today = now ?? MlTime.now();
     final thisMonth = DateTime(today.year, today.month);
     final lastMonth = DateTime(today.year, today.month - 1);
     final monthName = _months[today.month - 1];
     final periodLabel = '$monthName ${today.year} · MTD';
-    final tRows = _transporterRows(rows);
+    final tRows = _partyRows(rows, party);
     final monthRows =
         tRows.where((r) => _sameMonth(r.tripDate, thisMonth)).toList();
 
@@ -313,7 +375,7 @@ abstract final class TransportersOverviewMapper {
       if (reg == null || reg.isEmpty) continue;
       activeTrucks.add(reg);
       trucksByCompany
-          .putIfAbsent(r.transporterName!, () => <String>{})
+          .putIfAbsent(party.nameOf(r)!, () => <String>{})
           .add(reg);
     }
     final utilisedPct = fleetTotal > 0
@@ -365,7 +427,7 @@ abstract final class TransportersOverviewMapper {
     final transporters = <TransporterRow>[];
     for (var i = 0; i < companies.length && i < 6; i++) {
       final c = companies[i];
-      final lastSeen = _lastActive(tRows, c.companyName);
+      final lastSeen = _lastActive(tRows, c.companyName, party);
       final closed = c.completedWaybills + c.pendingWaybills;
       final util = c.fleetVehicles > 0
           ? (((trucksByCompany[c.companyName]?.length ?? 0) / c.fleetVehicles) *
@@ -376,7 +438,8 @@ abstract final class TransportersOverviewMapper {
 
       // PoD coverage is real: completed trips this month that carry a photo.
       final done =
-          monthRows.where((r) => r.transporterName == c.companyName && r.tripStatus == 'completed');
+          monthRows.where((r) =>
+              party.nameOf(r) == c.companyName && r.tripStatus == 'completed');
       final withPod = done.where((r) => r.podPhotoPath != null).length;
       final podPct = done.isEmpty ? null : (withPod / done.length * 100).round();
 
@@ -407,15 +470,37 @@ abstract final class TransportersOverviewMapper {
           fleet: c.fleetVehicles,
           routes: c.routesDistinct,
           lastActive: lastSeen == null ? null : _ago(lastSeen, today),
+          // A buyer or mine has no drivers or fleet of its own to count, and
+          // "0 fleet" would read as a fact about it rather than a column that
+          // does not apply.
+          meta: party.hasFleet
+              ? null
+              : [
+                  mlCount(c.employees, 'employee'),
+                  mlCount(c.routesDistinct, 'route'),
+                  mlCount(c.loadsCount, 'load'),
+                  lastSeen == null
+                      ? 'never active'
+                      : 'last active ${_ago(lastSeen, today)}',
+                ],
           tempo: _dailyTons(tRows, thisMonth,
-              now: today, days: 15, company: c.companyName),
+              now: today, days: 15, company: c.companyName, party: party),
           trips: '${c.trips}',
           tons: _dec1(c.tonsMoved),
           tonsValue: c.tonsMoved,
           waybillsDone: '${c.completedWaybills}',
           waybillsOpen: c.pendingWaybills,
           meters: [
-            OvMeterSpec('Utilisation', util),
+            // Trucks used of fleet on file means nothing for a party with no
+            // fleet; proof-of-delivery coverage is that party's equivalent
+            // measure of whether its loads were closed out properly.
+            //
+            // With no completed load to judge it is left out, not drawn at 0%:
+            // "nothing delivered yet" must not read as "every POD missing".
+            if (party.hasFleet)
+              OvMeterSpec('Utilisation', util)
+            else if (podPct != null)
+              OvMeterSpec('PoD coverage', podPct),
             // Not "on-time" — no scheduled-vs-actual data exists to compute
             // that, so the second meter reports waybill close-out instead.
             OvMeterSpec(
@@ -428,21 +513,30 @@ abstract final class TransportersOverviewMapper {
     }
 
     // ---- donut: fleet split across companies ------------------------------
+    // For a party with no fleet the same card splits the month's TONNAGE
+    // across its companies, and its centre reports how many of them moved
+    // anything at all — the nearest honest analogue of fleet utilisation.
+    int sizeOf(CompanyMonthlyOpsStats c) =>
+        party.hasFleet ? c.fleetVehicles : c.tonsMoved.round();
     final byFleet = [...bundle.companies]
-      ..sort((a, b) => b.fleetVehicles.compareTo(a.fleetVehicles));
-    final withFleet = byFleet.where((c) => c.fleetVehicles > 0).toList();
+      ..sort((a, b) => sizeOf(b).compareTo(sizeOf(a)));
+    final withFleet = byFleet.where((c) => sizeOf(c) > 0).toList();
     final named =
         withFleet.length > _sliceTones.length ? _sliceTones.length - 1 : withFleet.length;
     final slices = <FleetSlice>[
       for (var i = 0; i < named; i++)
         FleetSlice(
           label: withFleet[i].companyName,
-          count: withFleet[i].fleetVehicles,
+          count: sizeOf(withFleet[i]),
           tone: _sliceTones[i],
         ),
     ];
     final rest =
-        withFleet.skip(named).fold<int>(0, (s, c) => s + c.fleetVehicles);
+        withFleet.skip(named).fold<int>(0, (s, c) => s + sizeOf(c));
+    final activeCompanies = bundle.companies.where((c) => c.trips > 0).length;
+    final activePct = bundle.companies.isEmpty
+        ? 0
+        : (activeCompanies / bundle.companies.length * 100).round();
     if (rest > 0) {
       slices.add(FleetSlice(
         label: 'Other (${withFleet.length - named})',
@@ -479,8 +573,10 @@ abstract final class TransportersOverviewMapper {
     final noPod = monthRows
         .where((r) => r.tripStatus == 'completed' && r.podPhotoPath == null)
         .length;
-    final idle =
-        bundle.companies.where((c) => c.fleetVehicles > 0 && c.trips == 0);
+    // Idle = has something on file that should be moving, and nothing moved.
+    final idle = bundle.companies.where((c) =>
+        (party.hasFleet ? c.fleetVehicles : c.routesDistinct) > 0 &&
+        c.trips == 0);
 
     final alerts = <AlertItem>[];
     if (variance > 0) {
@@ -515,8 +611,11 @@ abstract final class TransportersOverviewMapper {
         tone: OvTone.warn,
         icon: Icons.local_shipping_outlined,
         title: '${c.companyName} has run no trips',
-        body: '${mlCount(c.fleetVehicles, 'vehicle')} on file, no movement '
-            'recorded.',
+        body: party.hasFleet
+            ? '${mlCount(c.fleetVehicles, 'vehicle')} on file, no movement '
+                'recorded.'
+            : '${mlCount(c.routesDistinct, 'route')} on file, no load '
+                'recorded.',
         age: monthName,
       ));
     }
@@ -548,11 +647,21 @@ abstract final class TransportersOverviewMapper {
     final headlineScaled = (tons * 10).round();
 
     return OverviewData(
-      fleet: FleetDistribution(
-        slices: slices,
-        totalLabel: '$fleetTotal total',
-        utilisedPercent: utilisedPct,
-      ),
+      fleet: party.hasFleet
+          ? FleetDistribution(
+              slices: slices,
+              totalLabel: '$fleetTotal total',
+              utilisedPercent: utilisedPct,
+            )
+          : FleetDistribution(
+              slices: slices,
+              totalLabel: _tons(tons),
+              utilisedPercent: activePct,
+              title: 'Tonnage split',
+              emptyText: 'No tonnage recorded for any ${party.singular} '
+                  'this month',
+              centreCaption: 'ACTIVE',
+            ),
       tons: TonsMoved(
         value: mlThousands(headlineScaled ~/ 10),
         valueSuffix: '.${(headlineScaled % 10).abs()} t',
@@ -604,7 +713,9 @@ abstract final class TransportersOverviewMapper {
             tone: OvTone.violet,
             label: 'Trucks active',
             value: '${activeTrucks.length}',
-            trailing: fleetTotal > 0 ? '· of $fleetTotal on file' : null,
+            trailing: party.hasFleet && fleetTotal > 0
+                ? '· of $fleetTotal on file'
+                : null,
           ),
         ],
         footer: [
@@ -667,7 +778,7 @@ abstract final class TransportersOverviewMapper {
           ),
           TrendStat(
             value: '${bundle.aggregate.companyCount}',
-            label: 'Transporters',
+            label: party.title,
           ),
           TrendStat(value: mlThousands(loads), label: 'Loads', tone: OvTone.sky),
           TrendStat(
@@ -680,7 +791,15 @@ abstract final class TransportersOverviewMapper {
             label: 'PODs missing',
             tone: noPod > 0 ? OvTone.warn : OvTone.ink,
           ),
-          TrendStat(value: mlThousands(fleetTotal), label: 'Fleet on file'),
+          if (party.hasFleet)
+            TrendStat(value: mlThousands(fleetTotal), label: 'Fleet on file')
+          else
+            TrendStat(
+              value: mlThousands(
+                bundle.companies.fold<int>(0, (s, c) => s + c.routesDistinct),
+              ),
+              label: 'Routes',
+            ),
         ],
       ),
       leaderboard: Leaderboard(
@@ -689,13 +808,17 @@ abstract final class TransportersOverviewMapper {
       ),
       alerts: alerts,
       topTransportersSubtitle: 'Ranked by tons moved · $periodLabel',
+      listTitle: 'Top ${party.plural}',
+      emptyListText: 'No ${party.singular} activity this month',
+      listNoun: party.plural,
     );
   }
 
-  static DateTime? _lastActive(List<RawReconRow> rows, String company) {
+  static DateTime? _lastActive(
+      List<RawReconRow> rows, String company, InsightsParty party) {
     DateTime? latest;
     for (final r in rows) {
-      if (r.transporterName != company) continue;
+      if (party.nameOf(r) != company) continue;
       for (final t in [r.timeOut, r.timeIn, r.tripDate]) {
         if (t != null && (latest == null || t.isAfter(latest))) latest = t;
       }

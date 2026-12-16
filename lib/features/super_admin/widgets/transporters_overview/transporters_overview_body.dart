@@ -143,6 +143,7 @@ class _TransportersOverviewBodyState extends State<TransportersOverviewBody> {
         const SizedBox(height: 20),
         _TopTransportersHeader(
           tokens: t,
+          title: d.listTitle,
           subtitle: d.topTransportersSubtitle,
           count: d.transporters.length,
           selected: _filter,
@@ -150,7 +151,12 @@ class _TransportersOverviewBodyState extends State<TransportersOverviewBody> {
         ),
         const SizedBox(height: 14),
         if (visible.isEmpty)
-          _EmptyList(tokens: t, filter: _filter)
+          _EmptyList(
+            tokens: t,
+            filter: _filter,
+            emptyText: d.emptyListText,
+            noun: d.listNoun,
+          )
         else
           for (var i = 0; i < visible.length; i++) ...[
             if (i > 0) const SizedBox(height: 14),
@@ -194,6 +200,7 @@ class _TransportersOverviewBodyState extends State<TransportersOverviewBody> {
 class _TopTransportersHeader extends StatelessWidget {
   const _TopTransportersHeader({
     required this.tokens,
+    required this.title,
     required this.subtitle,
     required this.count,
     required this.selected,
@@ -201,6 +208,7 @@ class _TopTransportersHeader extends StatelessWidget {
   });
 
   final MlOv tokens;
+  final String title;
   final String subtitle;
   final int count;
   final OvTransporterFilter selected;
@@ -220,7 +228,7 @@ class _TopTransportersHeader extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Top transporters',
+              title,
               style: t.f(size: 19, weight: FontWeight.w500, letterSpacing: -0.19),
             ),
             const SizedBox(height: 2),
@@ -324,10 +332,17 @@ class _FilterChip extends StatelessWidget {
 /// Shown when a filter matches nothing — an empty list should say why it is
 /// empty, not just stop.
 class _EmptyList extends StatelessWidget {
-  const _EmptyList({required this.tokens, required this.filter});
+  const _EmptyList({
+    required this.tokens,
+    required this.filter,
+    required this.emptyText,
+    required this.noun,
+  });
 
   final MlOv tokens;
   final OvTransporterFilter filter;
+  final String emptyText;
+  final String noun;
 
   @override
   Widget build(BuildContext context) {
@@ -342,8 +357,8 @@ class _EmptyList extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             filter == OvTransporterFilter.all
-                ? 'No transporter activity this month'
-                : 'No transporters match “${filter.label}”',
+                ? emptyText
+                : 'No $noun match “${filter.label}”',
             textAlign: TextAlign.center,
             style: t.s(size: 13, weight: FontWeight.w600, color: t.ink),
           ),

@@ -138,7 +138,6 @@ import 'package:flutter_application_1/features/super_admin/screens/user_preferen
 import 'package:flutter_application_1/features/super_admin/screens/request_tracking_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/token_requests_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/margin_ledger_screen.dart';
-import 'package:flutter_application_1/features/super_admin/screens/super_admin_org_insights_screen.dart';
 import 'package:flutter_application_1/features/portal/screens/transporter_portal_dashboard_screen.dart';
 import 'package:flutter_application_1/features/portal/nav/portal_nav.dart';
 import 'package:flutter_application_1/features/profile_setup/screens/profile_setup_screen.dart';
@@ -2847,12 +2846,14 @@ void main() {
       );
     });
 
-    testWidgets('org insights — transporters, desktop dark', (tester) async {
+    // Buyers, since 2026-12-14: all three org types render the v2 overview
+    // now, and transporters already have their own captures below.
+    testWidgets('org insights — buyers, desktop dark', (tester) async {
       await shoot(
         tester,
         console(
           brightness: Brightness.dark,
-          body: const SuperAdminOrgInsightsScreen(orgType: 'transporter'),
+          body: const TransportersOverviewV2Screen(party: InsightsParty.buyer),
           extraOverrides: [
             ...consoleCaptureOverrides(),
             // The board reads the raw recon rows for its own derivations, so it
@@ -2877,7 +2878,7 @@ void main() {
         tester,
         console(
           brightness: Brightness.dark,
-          body: const SuperAdminOrgInsightsScreen(orgType: 'mineSupplier'),
+          body: const TransportersOverviewV2Screen(party: InsightsParty.mineSupplier),
           extraOverrides: [
             ...consoleCaptureOverrides(),
             ...portalCaptureOverrides(),
@@ -2888,12 +2889,9 @@ void main() {
       );
     });
 
-    // The TRANSPORTER org type does not get the screen above.
-    // `/super-admin/insights/transporter` routes to the v2 overview instead
-    // (the 2026-08-09 "Replacing old views and screens" drop), so the picture
-    // named `screen-org-insights-*` is of the layout buyers and mines get and
-    // of a screen no admin reaches for transporters. The one they DO reach
-    // had never been rendered at any width.
+    // Until 2026-12-14 the two captures above were of the v1 board that
+    // buyers and mines got, and transporters got the v2 overview below.
+    // All three now share the v2 overview (Jean: "move to new please").
     testWidgets('transporters overview v2 — desktop dark', (tester) async {
       await shoot(
         tester,

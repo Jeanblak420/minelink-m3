@@ -35,7 +35,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_application_1/core/theme/app_theme.dart';
 import 'package:flutter_application_1/features/super_admin/screens/request_tracking_screen.dart';
-import 'package:flutter_application_1/features/super_admin/screens/super_admin_org_insights_screen.dart';
+import 'package:flutter_application_1/features/super_admin/screens/transporters_overview_v2_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/targets_platform_screen.dart';
 
 import '../fixtures/console_capture_fixtures.dart';
@@ -129,7 +129,7 @@ void main() {
   testWidgets('org insights draws its rate meters', (tester) async {
     await pump(
       tester,
-      const SuperAdminOrgInsightsScreen(orgType: 'transporter'),
+      const TransportersOverviewV2Screen(party: InsightsParty.transporter),
       const Size(1600, 2400),
     );
     expectEveryFillPainted(tester, 'the org-insights board');

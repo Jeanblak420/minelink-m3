@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 ///   SaSparkline            super_admin_dashboard_widgets.dart <- ZERO callers
 ///   _SparkPainter          employee_register_screen.dart
 ///   _AreaSparkPainter      employee_profile_screen.dart
-///   _SparkPainter          super_admin_org_insights_screen.dart
+///   _SparkPainter          super_admin_org_insights_screen.dart (retired 2026-12-14)
 ///
 /// SaSparkline turned out to be dead — a whole implementation, painter and all,
 /// that nothing called. It is deleted rather than merged.

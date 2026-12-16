@@ -31,6 +31,7 @@ class OvFleetDonut extends StatelessWidget {
     required this.tokens,
     required this.slices,
     required this.centreValue,
+    this.caption = 'UTILISED',
     this.size = 160,
     this.stroke = 18,
   });
@@ -40,6 +41,9 @@ class OvFleetDonut extends StatelessWidget {
 
   /// Utilisation percent. Rendered "33%" over "UTILISED".
   final int centreValue;
+
+  /// The word under the percentage.
+  final String caption;
   final double size;
   final double stroke;
 
@@ -75,7 +79,7 @@ class OvFleetDonut extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'UTILISED',
+                caption,
                 style: t.s(size: 10, color: t.inkMid, letterSpacing: 1.2),
               ),
             ],

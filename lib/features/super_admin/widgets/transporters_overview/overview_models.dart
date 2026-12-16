@@ -52,7 +52,20 @@ class FleetDistribution {
     required this.slices,
     required this.totalLabel,
     required this.utilisedPercent,
+    this.title = 'Fleet distribution',
+    this.emptyText = 'No fleet on file for any transporter',
+    this.centreCaption = 'UTILISED',
   });
+
+  /// Card heading. Buyers and mines have no fleet, so on their overviews the
+  /// same card splits the month's tonnage instead and says so.
+  final String title;
+
+  /// Shown under the donut when there are no slices.
+  final String emptyText;
+
+  /// The word under the centre percentage.
+  final String centreCaption;
 
   final List<FleetSlice> slices;
 
@@ -229,7 +242,14 @@ class TransporterRow {
     required this.waybillsDone,
     required this.waybillsOpen,
     required this.meters,
+    this.meta,
   });
+
+  /// The dot-separated facts under the name. Null gives the transporter line
+  /// (employees · drivers · fleet · routes · last active); buyers and mines
+  /// pass their own, because "0 drivers · 0 fleet" on a buyer is not a fact
+  /// about that buyer, it is a column that does not apply.
+  final List<String>? meta;
 
   /// Company id. Empty means the card offers no workspace link rather than a
   /// button that goes nowhere.
@@ -418,7 +438,19 @@ class OverviewData {
     required this.leaderboard,
     required this.alerts,
     required this.topTransportersSubtitle,
+    this.listTitle = 'Top transporters',
+    this.emptyListText = 'No transporter activity this month',
+    this.listNoun = 'transporters',
   });
+
+  /// "Top transporters" / "Top buyers" / "Top mines & suppliers".
+  final String listTitle;
+
+  /// The list's empty state with the "All" filter on.
+  final String emptyListText;
+
+  /// Plural noun for the filtered empty state: "No buyers match …".
+  final String listNoun;
 
   final FleetDistribution fleet;
   final TonsMoved tons;

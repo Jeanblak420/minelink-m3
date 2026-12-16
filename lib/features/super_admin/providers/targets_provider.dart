@@ -117,7 +117,10 @@ final targetsProvider =
   unawaited(fetch());
 
   // A write can ask for an immediate re-read without costing a resubscribe.
-  ref.watch(targetsFeedRegistryProvider).register(scope, run);
+  // Held, not re-read in onDispose: when the whole container is torn down the
+  // registry may already be gone, and `ref.read` there throws "read a provider
+  // from a ProviderContainer that was already disposed".
+  final registry = ref.watch(targetsFeedRegistryProvider)..register(scope, run);
 
   final channel = SupabaseConfig.client.channel('targets:$scope')
     ..onPostgresChanges(
@@ -150,7 +153,7 @@ final targetsProvider =
     disposed = true;
     fast?.cancel();
     slow?.cancel();
-    ref.read(targetsFeedRegistryProvider).unregister(scope);
+    registry.unregister(scope);
     SupabaseConfig.client.removeChannel(channel);
     controller.close();
   });

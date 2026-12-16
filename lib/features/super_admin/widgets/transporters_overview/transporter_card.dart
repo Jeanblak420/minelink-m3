@@ -137,7 +137,7 @@ class _Identity extends StatelessWidget {
               const SizedBox(height: 4),
               _DotList(
                 tokens: t,
-                parts: [
+                parts: row.meta ?? [
                   mlCount(row.employees, 'employee'),
                   mlCount(row.drivers, 'driver'),
                   '${row.fleet} fleet',

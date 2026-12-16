@@ -77,7 +77,6 @@ import 'package:flutter_application_1/features/chat/screens/messages_screen.dart
 import 'package:flutter_application_1/features/operations/screens/operations_hub_screen.dart';
 import 'package:flutter_application_1/features/auth/models/user_type.dart';
 import 'package:flutter_application_1/features/super_admin/screens/super_admin_dashboard_v2_screen.dart';
-import 'package:flutter_application_1/features/super_admin/screens/super_admin_org_insights_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/transporters_overview_v2_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/transporter_leaderboard_screen.dart';
 import 'package:flutter_application_1/features/super_admin/screens/targets_platform_screen.dart';
@@ -1444,23 +1443,21 @@ class AppRouter {
           GoRoute(
             path: '/super-admin/insights/:orgType',
             builder: (context, state) {
-              final orgType = state.pathParameters['orgType'] ?? 'transporter';
-              // Transporters moved to the v2 overview (2026-08-09
-              // "Replacing old views and screens" drop). Buyer and
-              // mine/supplier keep the previous layout until their own
-              // versions land.
-              if (orgType == 'transporter') {
-                return const TransportersOverviewV2Screen();
-              }
-              // Keyed by org type. Buyers and Mines are this one route with a
+              final party =
+                  InsightsParty.parse(state.pathParameters['orgType']);
+              // All three org types render the v2 overview. Transporters
+              // moved in the 2026-08-09 drop; buyers and mines/suppliers on
+              // 2026-12-14 (Jean: "move to new please").
+              //
+              // Keyed by org type. The three are this one route with a
               // different parameter, so without a key the router kept the one
               // screen and only changed its argument — and Mines opened at the
               // bottom, wherever Buyers had been scrolled to (admin phone
               // audit, 2026-10-24). A key per type gives each its own state
               // and scroll position. insights_open_at_top_test.dart holds it.
-              return SuperAdminOrgInsightsScreen(
-                key: ValueKey('insights-$orgType'),
-                orgType: orgType,
+              return TransportersOverviewV2Screen(
+                key: ValueKey('insights-${party.wire}'),
+                party: party,
               );
             },
           ),

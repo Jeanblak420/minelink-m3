@@ -14,7 +14,7 @@ import 'package:flutter_application_1/core/design/tokens/ml_tokens.dart';
 /// ## It is [MlGlass.dark], and that was not obvious
 ///
 /// Almost every member below forwards to the existing glass palette. That is
-/// the finding, not an implementation detail: `super_admin_org_insights_screen`
+/// the finding, not an implementation detail: `super_admin_org_insights_screen` (retired 2026-12-14)
 /// and `super_admin_company_mirror_screen` each carried a **private
 /// `_CrPalette` class of the same name**, transcribed by hand from two
 /// different mocks, and between them they restated twenty-three values that

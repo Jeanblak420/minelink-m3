@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:flutter_application_1/core/theme/app_theme.dart';
-import 'package:flutter_application_1/features/super_admin/screens/super_admin_org_insights_screen.dart';
+import 'package:flutter_application_1/features/super_admin/screens/transporters_overview_v2_screen.dart';
 
 import '../../fixtures/console_capture_fixtures.dart';
 import '../../fixtures/portal_capture_fixtures.dart';
@@ -74,7 +74,7 @@ void main() {
   testWidgets('Mines opens at the top after scrolling Buyers', (tester) async {
     expect(
         await _mineOpensAt(tester,
-            (t) => SuperAdminOrgInsightsScreen(key: ValueKey('insights-$t'), orgType: t)),
+            (t) => TransportersOverviewV2Screen(key: ValueKey('insights-$t'), party: InsightsParty.parse(t))),
         0);
   });
 
@@ -82,13 +82,13 @@ void main() {
     // The route builder is not reachable without the whole authenticated
     // router; its source is. If the key is dropped, this fails.
     final src = File('lib/core/routing/app_router.dart').readAsStringSync();
-    expect(src, contains("key: ValueKey('insights-\$orgType')"));
+    expect(src, contains("key: ValueKey('insights-\${party.wire}')"));
   });
 
   testWidgets('the test bites: unkeyed, Mines keeps Buyers\u2019 scroll', (tester) async {
     expect(
         await _mineOpensAt(
-            tester, (t) => SuperAdminOrgInsightsScreen(orgType: t)),
+            tester, (t) => TransportersOverviewV2Screen(party: InsightsParty.parse(t))),
         greaterThan(0));
   });
 }
