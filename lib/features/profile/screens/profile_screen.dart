@@ -566,6 +566,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             readOnly: true,
             enabled: false,
           ),
+          const SizedBox(height: 16),
+          // The header above says "reference is read-only", and until
+          // 2026-12-14 the reference was nowhere on the page: the model never
+          // read `reg_ref`. A dash until the server has issued one.
+          TextFormField(
+            key: const ValueKey('profile-company-reference'),
+            initialValue: (company.regRef ?? '').trim().isEmpty
+                ? '—'
+                : company.regRef!.trim(),
+            decoration: const InputDecoration(
+              labelText: 'Company reference',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.tag_rounded),
+            ),
+            readOnly: true,
+            enabled: false,
+          ),
           const SizedBox(height: 24),
           const MlSectionTitle('Account owner (login)',
               icon: Icons.person_rounded,

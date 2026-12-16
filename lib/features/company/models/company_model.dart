@@ -16,6 +16,11 @@ class Company {
   final String? vatNumber;
   final String? physicalAddress;
 
+  /// The company reference (`companies.reg_ref`), issued by the server
+  /// (`company_reg_ref_guard`) and never entered. Read only: it is absent
+  /// from [toJson] on purpose, so no save can ever send it back.
+  final String? regRef;
+
   Company({
     required this.id,
     required this.userId,
@@ -31,6 +36,7 @@ class Company {
     this.registrationNumber,
     this.vatNumber,
     this.physicalAddress,
+    this.regRef,
   });
 
   /// TOLERANT on every field, per the house rule for anything that crosses
@@ -74,6 +80,7 @@ class Company {
       registrationNumber: json['registration_number'],
       vatNumber: json['vat_number'],
       physicalAddress: json['physical_address'],
+      regRef: json['reg_ref'] as String?,
     );
   }
 
@@ -127,6 +134,8 @@ class Company {
       registrationNumber: registrationNumber ?? this.registrationNumber,
       vatNumber: vatNumber ?? this.vatNumber,
       physicalAddress: physicalAddress ?? this.physicalAddress,
+      // Carried, never set: it is issued, not edited.
+      regRef: regRef,
     );
   }
 }

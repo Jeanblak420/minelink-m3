@@ -202,7 +202,9 @@ Ticks follow this file's rules: evidence line, failing-first test.
 - [x] The token dialog's confirm button is labelled 'Confirm' instead of the action (P9-21)
   → "Generate token", on a step titled "Review the token"
   ✅ 2026-12-14 · this commit · `token_dialog_names_its_action_test` drives fill → Review and fails with "Confirm" restored · dialog overflow sweep and renders 327/327 green
-- [ ] Profile does not show `reg_ref` (`profile_screen.dart:521`)
+- [x] Profile does not show `reg_ref` (`profile_screen.dart:521`)
+  → The `Company` model never read `reg_ref`, though the section header has always said "reference is read-only". It now reads it, carries it through `copyWith`, and never writes it back in `toJson`. The profile shows a read-only "Company reference" (a dash until one is issued).
+  ✅ 2026-12-14 · this commit · `profile_shows_company_reference_test` (4) fails when the read is removed and when the write is added back · three profile goldens regenerated and read (one new field, nothing else moved) · full suite 3119 passed, 1 skipped
 
 **Missing pieces of a flow**
 - [ ] Navigator-pushed screens have no URL, so a refresh or a shared link loses them (P4-24)

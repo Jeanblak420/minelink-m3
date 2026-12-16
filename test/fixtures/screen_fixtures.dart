@@ -79,6 +79,8 @@ Company fixtureCompany({
       orgType: orgType,
       createdAt: _fixtureDate,
       physicalAddress: '1 Fixture Road, Fixtureville, Gauteng',
+      // The shape production issues: three letters, three digits (WAL001).
+      regRef: 'ROA001',
     );
 
 Employee fixtureEmployee({
