@@ -135,9 +135,10 @@ Jean's go-ahead, 2026-12-14: he pasted this list with *"you can then also addres
   ✅ 2026-12-14 · commit 682028b · `20261214102000`: AFTER trigger on `routes` copies the flag down, BEFORE trigger on the request forces the route's value, plus a one-time reconcile · probe passed both ways; `list_transporter_dispatches` reads `routes.seal_required`
 - [x] `stockpiles` missing from the realtime publication
   ✅ 2026-12-14 · commits 682028b, fdd6cf6 · `20261214103000` · `orderStockpileProvider` is now a `.stream()` provider, so the live fill really is live
-- [~] The transporter can read the buyer's `rate` server-side
+- [x] The transporter can read the buyer's `rate` server-side
   ✅ half, 2026-12-14 · commit fdd6cf6 · `20261214106000` strips `rate` out of the dispatch transactions (3 rows cleaned, 0 left); `20261214107000` adds `list_transporter_dispatches`, a 27-key allow-list with no rate, price or admin notes; M3 reads that RPC instead of the table · probe: other companies refused
-  ⏸ The RLS policy `transportation_requests_select_dispatched` still lets transporter staff SELECT the whole row. M3 no longer needs it, but the **shipping app's** transporter inbox does (`transportation_requests!inner(*)`, its `request_service.dart:401`), so dropping it breaks that app. Decision for Jean, below.
+  ✅ other half, 2026-12-17 · Jean: *"please go ahead"* · `20261217100000` drops `transportation_requests_select_dispatched` (the `can_view_request_via_dispatch` helper is kept, so a rollback is one `create policy`). Probe as a real Test Haulage Co user, all rolled back: raw rows visible **2 → 0** (both had carried a price of R600); `list_transporter_dispatches` still returns 2, carrying only their own `transporter_price_per_ton` R550 and no price, rate or notes; a requester still sees its own request (1). No views, invoker-rights functions or other policies used it. Ledger 10 rows = 10 files; health 7/7.
+  ⚠️ Accepted cost: the **shipping app's** transporter inbox (`transportation_requests!inner(*)`, its `request_service.dart:401`) shows no dispatched requests until it reads the RPC the same way.
 - [x] Nothing rate-limits `crash_reports`
   ✅ 2026-12-14 · commit fdd6cf6 · `20261214104000`: a BEFORE INSERT throttle that keeps one row per fingerprint and at most 60 distinct per user per 10 minutes, and counts what it refused · probe: 100 identical errors kept 1, 100 distinct kept 59
 - [x] The waybill names the person by `display_name`
@@ -164,7 +165,9 @@ Jean's go-ahead, 2026-12-14: he pasted this list with *"you can then also addres
 
 ## Decisions only Jean can make *(not tasks until answered)*
 
-- **Drop `transportation_requests_select_dispatched`?** (Phase 5, item 4.) Recommended: yes. M3 reads the allow-listed RPC, and minelink.org/app is M3. The cost is that the shipping app's transporter inbox stops loading dispatched requests until that app moves to the same RPC.
+*(none open)*
+
+**Answered 2026-12-17**: drop `transportation_requests_select_dispatched` → *"please go ahead"*, done (`20261217100000`). Push to GitHub → *"please go ahead"*.
 
 **Answered 2026-12-14** *(kept so nobody re-asks)*:
 - Chat dock on `/chat/:id`: *"fix layout please"* → done in `7613b3b`. The composer reports its rectangle and the dock keeps above it.
